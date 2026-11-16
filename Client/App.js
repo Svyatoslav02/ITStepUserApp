@@ -224,9 +224,10 @@ export default function App() {
 
   return (
     <AppContext.Provider value={contextValue}>
-      {!isCityReady || !isSavedPlacesReady ? (
-      {!isCityReady || !isDayPlanReady ? (
-        <View style={[styles.container, styles.loading, { backgroundColor: theme.bg }]}><ActivityIndicator color={theme.accent} /></View>
+      {!isCityReady || !isSavedPlacesReady || !isDayPlanReady ? (
+        <View style={[styles.container, styles.loading, { backgroundColor: theme.bg }]}>
+          <ActivityIndicator color={theme.accent} />
+        </View>
       ) : (
         <NavigationContainer>
           <Stack.Navigator

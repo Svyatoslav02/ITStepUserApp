@@ -17,7 +17,16 @@ import { openPlaceInMaps, sharePlace } from '../utils/placeActions';
 import { EmptyState, ErrorState, LoadingState } from './components/StateViews';
 
 const Saved = ({ navigation, route }) => {
-  const { likedPlaces, setLikedPlaces, isDarkMode, selectedCity, theme } = useContext(AppContext);
+  const {
+    likedPlaces,
+    setLikedPlaces,
+    isDarkMode,
+    selectedCity,
+    theme,
+    savedPlacesError,
+    isRetryingSavedPlaces,
+    retrySavedPlaces,
+  } = useContext(AppContext);
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
   const { data, categories, isLoading, error, retry } = useCityData(city, 'uk');
   const placesData = data?.places || [];
@@ -26,7 +35,6 @@ const Saved = ({ navigation, route }) => {
 
   const t = {
     favorites: 'Обрані місця',
-    noFavorites: 'У цій категорії немає обраних місць.',
     noFavorites: 'Немає обраних місць',
     back: 'Назад',
     rating: 'Рейтинг',
@@ -87,7 +95,7 @@ const Saved = ({ navigation, route }) => {
     Animated.stagger(50, animationArray).start();
   }, [animations]);
 
-  if (isLoading || error || !data || placesData.length === 0) {
+  if (savedPlacesError || isRetryingSavedPlaces || isLoading || error || !data || placesData.length === 0) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
         <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
@@ -100,15 +108,25 @@ const Saved = ({ navigation, route }) => {
             <Text style={[styles.changeCityText, { color: theme.bannerText }]}>{t.changeCity}</Text>
           </TouchableOpacity>
         </View>
-        {isLoading ? <LoadingState message="Завантаження обраних місць…" theme={theme} /> : null}
-        {!isLoading && (error || !data) ? (
+        {isRetryingSavedPlaces ? <LoadingState message="Завантаження обраних місць…" theme={theme} /> : null}
+        {!isRetryingSavedPlaces && savedPlacesError ? (
+          <ErrorState
+            message="Не вдалося прочитати збережені місця з пристрою. Спробуйте ще раз."
+            onRetry={retrySavedPlaces}
+            theme={theme}
+          />
+        ) : null}
+        {!isRetryingSavedPlaces && !savedPlacesError && isLoading ? (
+          <LoadingState message="Завантаження даних міста…" theme={theme} />
+        ) : null}
+        {!isRetryingSavedPlaces && !savedPlacesError && !isLoading && (error || !data) ? (
           <ErrorState
             message="Не вдалося завантажити обрані місця. Перевірте інтернет-з’єднання."
             onRetry={retry}
             theme={theme}
           />
         ) : null}
-        {!isLoading && !error && data && placesData.length === 0 ? (
+        {!isRetryingSavedPlaces && !savedPlacesError && !isLoading && !error && data && placesData.length === 0 ? (
           <EmptyState message={t.noPlaces} theme={theme} framed={false} />
         ) : null}
       </SafeAreaView>

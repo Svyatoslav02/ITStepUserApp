@@ -15,6 +15,7 @@ import AppContext from '../AppContext';
 import useCityData from '../services/useCityData';
 import { openPlaceInMaps, sharePlace } from '../utils/placeActions';
 import { EmptyState, ErrorState, LoadingState } from './components/StateViews';
+import PlanPickerModal from './components/PlanPickerModal';
 
 const Saved = ({ navigation, route }) => {
   const {
@@ -26,12 +27,17 @@ const Saved = ({ navigation, route }) => {
     savedPlacesError,
     isRetryingSavedPlaces,
     retrySavedPlaces,
+
+    dayPlans = [],
+    addDayPlanStopToPlan,
   } = useContext(AppContext);
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
   const { data, categories, isLoading, error, retry } = useCityData(city, 'uk');
   const placesData = data?.places || [];
   const [placesFilter, setPlacesFilter] = useState('food');
   const scrollViewRef = useRef(null);
+  const [isPlanPickerVisible, setIsPlanPickerVisible] = useState(false);
+  const [selectedPlaceForPlan, setSelectedPlaceForPlan] = useState(null);
 
   const t = {
     favorites: 'Обрані місця',
@@ -56,6 +62,16 @@ const Saved = ({ navigation, route }) => {
       next.has(id) ? next.delete(id) : next.add(id);
       return next;
     });
+  };
+
+  const openPlanPicker = (place) => {
+    setSelectedPlaceForPlan(place);
+    setIsPlanPickerVisible(true);
+  };
+
+  const closePlanPicker = () => {
+    setIsPlanPickerVisible(false);
+    setSelectedPlaceForPlan(null);
   };
 
   const filteredFavorites = useMemo(
@@ -137,7 +153,7 @@ const Saved = ({ navigation, route }) => {
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
       <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
       <View style={[styles.header, { backgroundColor: theme.bannerBackground }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton}>
           <MaterialCommunityIcons name="chevron-left" size={28} color={theme.bannerText} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.bannerText }]}>{t.favorites}</Text>
@@ -245,12 +261,59 @@ const Saved = ({ navigation, route }) => {
                       ) : null}
                     </View>
                   ) : null}
+
+                  <TouchableOpacity
+                    onPress={() => openPlanPicker(item)}
+                    style={[
+                      styles.addToPlanButton,
+                      { backgroundColor: theme.accent },
+                    ]}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Додати ${item.name || 'місце'} до плану`}
+                  >
+                    <MaterialCommunityIcons
+                      name="calendar-plus"
+                      size={19}
+                      color={theme.favBtnText}
+                    />
+
+                    <Text
+                      style={[
+                        styles.addToPlanButtonText,
+                        { color: theme.favBtnText },
+                      ]}
+                    >
+                      Додати до плану
+                    </Text>
+                  </TouchableOpacity>
                 </View>
               </View>
             </Animated.View>
           ))
         )}
       </ScrollView>
+
+      <PlanPickerModal
+        visible={isPlanPickerVisible}
+        plans={dayPlans}
+        city={city}
+        place={selectedPlaceForPlan}
+        theme={theme}
+        onClose={closePlanPicker}
+        onSelect={(planId) =>
+          addDayPlanStopToPlan(
+            planId,
+            city,
+            selectedPlaceForPlan
+          )
+        }
+        onCreatePlan={() => {
+          closePlanPicker();
+          navigation.navigate('DayPlans');
+        }}
+      />
+
     </SafeAreaView>
   );
 };
@@ -341,6 +404,22 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: '#fbbf24',
+  },
+  addToPlanButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    marginTop: 14,
+  },
+
+  addToPlanButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    marginLeft: 8,
   },
 });
 

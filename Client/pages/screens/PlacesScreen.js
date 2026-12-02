@@ -10,7 +10,6 @@ import {
 import { MaterialCommunityIcons, Feather as Icon } from '@expo/vector-icons';
 import { openPlaceInMaps, sharePlace } from '../../utils/placeActions';
 import { EmptyState } from '../components/StateViews';
-import { getDayPlanStopKey } from '../../services/useDayPlan';
 
 const DEFAULT_PLACE_FILTERS = [
   { id: 'food', icon: 'silverware-fork-knife' },
@@ -20,7 +19,7 @@ const DEFAULT_PLACE_FILTERS = [
   { id: 'entertainment', icon: 'movie-open' },
 ];
 
-const PlaceCard = memo(({ place, city, liked, isInDayPlan, onAddToDayPlan, onPlacePress, onToggleLike, theme }) => (
+const PlaceCard = memo(({ place, city, liked, onAddToDayPlan, onPlacePress, onToggleLike, theme }) => (
   <View style={[s.card, { backgroundColor: theme.card }]}>
     <View style={s.imageContainer}>
       {place.photos?.[0] || place.image ? <Image source={{ uri: place.photos?.[0] || place.image }} style={s.image} /> : null}
@@ -62,18 +61,16 @@ const PlaceCard = memo(({ place, city, liked, isInDayPlan, onAddToDayPlan, onPla
       <TouchableOpacity
         onPress={() => onAddToDayPlan(place)}
         accessibilityRole="button"
-        accessibilityState={{ disabled: isInDayPlan }}
-        accessibilityLabel={isInDayPlan ? 'У плані дня' : `Додати ${place.name || 'місце'} до плану дня`}
-        disabled={isInDayPlan}
-        style={[s.planButton, { opacity: isInDayPlan ? 0.65 : 1 }]}
+        accessibilityLabel={`Додати ${place.name || 'місце'} до плану`}
+        style={s.planButton}
         activeOpacity={0.8}
       >
         <MaterialCommunityIcons
-          name={isInDayPlan ? 'calendar-check' : 'calendar-plus'}
+          name="calendar-plus"
           size={18}
           color="#fbbf24"
         />
-        <Text style={s.planButtonText}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
+        <Text style={s.planButtonText}>До плану</Text>
       </TouchableOpacity>
     </View>
 
@@ -116,7 +113,6 @@ const PlacesScreen = memo(({
   theme,
   t,
   likedPlaces,
-  dayPlanKeys,
   onAddToDayPlan,
   onToggleLike,
   onPlacePress,
@@ -170,7 +166,6 @@ const PlacesScreen = memo(({
             place={place}
             city={city}
             liked={likedPlaces.has(place.id)}
-            isInDayPlan={dayPlanKeys.has(getDayPlanStopKey(city, place.id))}
             onAddToDayPlan={onAddToDayPlan}
             onPlacePress={onPlacePress}
             onToggleLike={onToggleLike}

@@ -17,6 +17,16 @@ import { EmptyState } from './components/StateViews';
 import { openPlaceInMaps } from '../utils/placeActions';
 import { calculateDistanceMeters, formatDistance } from '../utils/dayPlanDistance';
 
+const formatPlanDate = (value) => {
+  if (!value) return 'Дата не вказана';
+
+  const [year, month, day] = value.split('-');
+
+  if (!year || !month || !day) return value;
+
+  return `${day}.${month}.${year}`;
+};
+
 function DayPlanStop({
   stop,
   index,
@@ -150,21 +160,51 @@ function DayPlanStop({
   );
 }
 
-export default function DayPlan({ navigation }) {
+export default function DayPlan({ navigation, route }) {
   const {
-    dayPlan,
-    moveDayPlanStop,
-    removeDayPlanStop,
-    updateDayPlanVisitMinutes,
+    dayPlans = [],
+    moveDayPlanStopInPlan,
+    removeDayPlanStopFromPlan,
+    updateDayPlanVisitMinutesInPlan,
     dayPlanStorageError,
     isDarkMode,
     theme,
-    selectedCity,
   } = useContext(AppContext);
 
+  // Get the selected plan ID from navigation parameters.
+  const { planId } = route.params || {};
+
+  // Find only the plan opened by the user.
+  const plan = dayPlans.find((item) => item.id === planId);
+
+  const stops = plan?.stops || [];
+
+  // Bind all operations to the currently opened plan.
+  const moveStop = (city, placeId, direction) => {
+    moveDayPlanStopInPlan(plan.id, city, placeId, direction);
+  };
+
+  const removeStop = (city, placeId) => {
+    removeDayPlanStopFromPlan(plan.id, city, placeId);
+  };
+
+  const updateVisitMinutes = (city, placeId, minutes) => {
+    updateDayPlanVisitMinutesInPlan(
+      plan.id,
+      city,
+      placeId,
+      minutes
+    );
+  };
+
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: theme.bg }]}
+    >
+      <StatusBar
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+      />
+
       <View style={[styles.header, { backgroundColor: theme.banner }]}>
         <TouchableOpacity
           accessibilityLabel="Назад"
@@ -174,48 +214,90 @@ export default function DayPlan({ navigation }) {
         >
           <Icon name="chevron-left" size={24} color={theme.bannerText} />
         </TouchableOpacity>
+
         <View style={styles.headerTitleBlock}>
-          <Text style={[styles.headerTitle, { color: theme.bannerText }]}>План дня</Text>
+          <Text
+            numberOfLines={1}
+            style={[styles.headerTitle, { color: theme.bannerText }]}
+          >
+            {plan?.title || 'План подорожі'}
+          </Text>
+
           <Text style={[styles.headerSubtitle, { color: theme.text2 }]}>
-            {selectedCity || 'Ваш маршрут'}
+            {plan ? formatPlanDate(plan.date) : 'План недоступний'}
           </Text>
         </View>
-        <Text style={[styles.stopCount, { color: theme.bannerText }]}>{dayPlan.length}</Text>
+
+        <Text style={[styles.stopCount, { color: theme.bannerText }]}>
+          {stops.length}
+        </Text>
       </View>
 
       {dayPlanStorageError ? (
-        <View style={[styles.storageWarning, { backgroundColor: theme.card }]}>
+        <View
+          style={[styles.storageWarning, { backgroundColor: theme.card }]}
+        >
           <Icon name="alert-circle" size={20} color="#ef4444" />
+
           <Text style={[styles.storageWarningText, { color: theme.text }]}>
-            Не вдалося прочитати або зберегти план на пристрої. Зміни можуть не зберегтися після закриття застосунку.
+            Не вдалося прочитати або зберегти плани.
+            Зміни можуть не зберегтися після закриття застосунку.
           </Text>
         </View>
       ) : null}
 
-      {dayPlan.length === 0 ? (
+      {!plan ? (
         <View style={styles.emptyContainer}>
-          <EmptyState message="Додайте місця до плану дня зі списку місць." theme={theme} framed={false} />
+          <EmptyState
+            message="Цей план не знайдено або його було видалено."
+            theme={theme}
+            framed={false}
+          />
+
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => navigation.goBack()}
             style={[styles.browseButton, { backgroundColor: theme.accent }]}
           >
-            <Text style={[styles.browseButtonText, { color: theme.favBtnText }]}>До списку місць</Text>
+            <Text style={[styles.browseButtonText, { color: theme.favBtnText }]}>
+              До моїх планів
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : stops.length === 0 ? (
+        <View style={styles.emptyContainer}>
+          <EmptyState
+            message="У цьому плані поки немає місць. Додайте цікаві локації до своєї подорожі."
+            theme={theme}
+            framed={false}
+          />
+
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => navigation.goBack()}
+            style={[styles.browseButton, { backgroundColor: theme.accent }]}
+          >
+            <Text style={[styles.browseButtonText, { color: theme.favBtnText }]}>
+              До моїх планів
+            </Text>
           </TouchableOpacity>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
-          {dayPlan.map((stop, index) => (
+        <ScrollView
+          contentContainerStyle={styles.list}
+          keyboardShouldPersistTaps="handled"
+        >
+          {stops.map((stop, index) => (
             <DayPlanStop
               key={`${stop.city}-${stop.placeId}`}
               stop={stop}
               index={index}
-              totalStops={dayPlan.length}
-              nextStop={dayPlan[index + 1] || null}
+              totalStops={stops.length}
+              nextStop={stops[index + 1] || null}
               theme={theme}
-              moveStop={moveDayPlanStop}
-              removeStop={removeDayPlanStop}
-              updateVisitMinutes={updateDayPlanVisitMinutes}
+              moveStop={moveStop}
+              removeStop={removeStop}
+              updateVisitMinutes={updateVisitMinutes}
             />
           ))}
         </ScrollView>

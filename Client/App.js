@@ -35,6 +35,7 @@ import {
   loadSavedPlaceIds,
   saveSavedPlaceIds,
 } from './services/savedPlacesStorage';
+import DayPlans from './pages/DayPlans';
 
 const Stack = createStackNavigator();
 const SELECTED_CITY_KEY = 'selectedCity';
@@ -131,13 +132,16 @@ export default function App() {
   const [isRetryingSavedPlaces, setIsRetryingSavedPlaces] = useState(false);
   const savedPlacesWriteQueue = useRef(Promise.resolve());
   const {
-    stops: dayPlan,
+    plans: dayPlans,
     isReady: isDayPlanReady,
     storageError: dayPlanStorageError,
-    addStop: addDayPlanStop,
-    removeStop: removeDayPlanStop,
-    moveStop: moveDayPlanStop,
-    updateVisitMinutes: updateDayPlanVisitMinutes,
+
+    createPlan: createDayPlan,
+    deletePlan: deleteDayPlan,
+    addStopToPlan: addDayPlanStopToPlan,
+    removeStopFromPlan: removeDayPlanStopFromPlan,
+    moveStopInPlan: moveDayPlanStopInPlan,
+    updateVisitMinutesInPlan: updateDayPlanVisitMinutesInPlan,
   } = useDayPlan();
   const [selectedCity, setSelectedCityState] = useState(null);
   const [isCityReady, setIsCityReady] = useState(false);
@@ -195,35 +199,49 @@ export default function App() {
   const contextValue = useMemo(() => ({
     isDarkMode,
     setIsDarkMode,
+
     likedPlaces,
     setLikedPlaces,
+
+    // Saved places error handling
     savedPlacesError,
     isRetryingSavedPlaces,
     retrySavedPlaces,
-    dayPlan,
+
     dayPlanStorageError,
-    addDayPlanStop,
-    removeDayPlanStop,
-    moveDayPlanStop,
-    updateDayPlanVisitMinutes,
+
+    dayPlans,
+    createDayPlan,
+    deleteDayPlan,
+    addDayPlanStopToPlan,
+    removeDayPlanStopFromPlan,
+    moveDayPlanStopInPlan,
+    updateDayPlanVisitMinutesInPlan,
+
     selectedCity,
     setSelectedCity,
     theme,
   }), [
-    addDayPlanStop,
-    dayPlan,
-    dayPlanStorageError,
     isDarkMode,
     likedPlaces,
+
     savedPlacesError,
     isRetryingSavedPlaces,
     retrySavedPlaces,
-    moveDayPlanStop,
-    removeDayPlanStop,
+
+    dayPlanStorageError,
+
+    dayPlans,
+    createDayPlan,
+    deleteDayPlan,
+    addDayPlanStopToPlan,
+    removeDayPlanStopFromPlan,
+    moveDayPlanStopInPlan,
+    updateDayPlanVisitMinutesInPlan,
+
     selectedCity,
     setSelectedCity,
     theme,
-    updateDayPlanVisitMinutes,
   ]);
 
   return (
@@ -244,6 +262,7 @@ export default function App() {
             <Stack.Screen name="PlaceDetails" component={PlaceDetails} />
             <Stack.Screen name="DayPlan" component={DayPlan} />
             <Stack.Screen name="Contacts" component={Contacts} />
+            <Stack.Screen name="DayPlans" component={DayPlans} />
           </Stack.Navigator>
         </NavigationContainer>
       )}

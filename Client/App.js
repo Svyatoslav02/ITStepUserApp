@@ -7,7 +7,6 @@ import React, {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Platform,
   SafeAreaView,
@@ -128,6 +127,8 @@ export default function App() {
   const [likedPlaces, setLikedPlaces] = useState(new Set());
   const [isSavedPlacesReady, setIsSavedPlacesReady] = useState(false);
   const [canPersistSavedPlaces, setCanPersistSavedPlaces] = useState(false);
+  const [savedPlacesError, setSavedPlacesError] = useState(false);
+  const [isRetryingSavedPlaces, setIsRetryingSavedPlaces] = useState(false);
   const savedPlacesWriteQueue = useRef(Promise.resolve());
   const {
     stops: dayPlan,
@@ -151,32 +152,29 @@ export default function App() {
       .catch(() => { if (isActive) setIsCityReady(true); });
     return () => { isActive = false; };
   }, []);
-  useEffect(() => {
-    let isActive = true;
+  const restoreSavedPlaces = useCallback(async ({ isRetry = false } = {}) => {
+    setSavedPlacesError(false);
+    if (isRetry) setIsRetryingSavedPlaces(true);
 
-    const restoreSavedPlaces = async () => {
-      try {
-        const savedIds = await loadSavedPlaceIds();
-
-        if (!isActive) return;
-
-        setLikedPlaces(new Set(savedIds));
-        setCanPersistSavedPlaces(true);
-      } catch (error) {
-        console.error('Невдалося завантажити збережені місця:', error);
-      } finally {
-        if (isActive) {
-          setIsSavedPlacesReady(true);
-        }
-      }
-    };
-
-    restoreSavedPlaces();
-
-    return () => {
-      isActive = false;
-    };
+    try {
+      const savedIds = await loadSavedPlaceIds();
+      setLikedPlaces(new Set(savedIds));
+      setCanPersistSavedPlaces(true);
+    } catch (error) {
+      console.error('Невдалося завантажити збережені місця:', error);
+      setSavedPlacesError(true);
+    } finally {
+      setIsSavedPlacesReady(true);
+      if (isRetry) setIsRetryingSavedPlaces(false);
+    }
   }, []);
+  useEffect(() => {
+    restoreSavedPlaces();
+  }, [restoreSavedPlaces]);
+  const retrySavedPlaces = useCallback(
+    () => restoreSavedPlaces({ isRetry: true }),
+    [restoreSavedPlaces]
+  );
   useEffect(() => {
     if (!canPersistSavedPlaces) return;
 
@@ -199,6 +197,9 @@ export default function App() {
     setIsDarkMode,
     likedPlaces,
     setLikedPlaces,
+    savedPlacesError,
+    isRetryingSavedPlaces,
+    retrySavedPlaces,
     dayPlan,
     dayPlanStorageError,
     addDayPlanStop,
@@ -214,6 +215,9 @@ export default function App() {
     dayPlanStorageError,
     isDarkMode,
     likedPlaces,
+    savedPlacesError,
+    isRetryingSavedPlaces,
+    retrySavedPlaces,
     moveDayPlanStop,
     removeDayPlanStop,
     selectedCity,
@@ -225,7 +229,9 @@ export default function App() {
   return (
     <AppContext.Provider value={contextValue}>
       {!isCityReady || !isSavedPlacesReady || !isDayPlanReady ? (
-        <View style={[styles.container, styles.loading, { backgroundColor: theme.bg }]}><ActivityIndicator color={theme.accent} /></View>
+        <View style={[styles.container, styles.loading, { backgroundColor: theme.bg }]}>
+          <LoadingState message="Підготовка застосунку…" theme={theme} />
+        </View>
       ) : (
         <NavigationContainer>
           <Stack.Navigator

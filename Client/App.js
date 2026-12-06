@@ -1,7 +1,12 @@
 import 'react-native-gesture-handler';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Platform,
   SafeAreaView,
@@ -18,13 +23,19 @@ import { createStackNavigator } from '@react-navigation/stack';
 import MainPage from './pages/MainPage';
 import Saved from './pages/Saved';
 import PlaceDetails from './pages/PlaceDetails';
+import DayPlan from './pages/DayPlan';
 import Contacts from './pages/Contacts';
 import SuggestPlace from './pages/SuggestPlace';
 import AppContext from './AppContext';
 import useCities from './services/useCities';
+import useDayPlan from './services/useDayPlan';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getCities } from './services/cityService';
 import { EmptyState, ErrorState, LoadingState } from './pages/components/StateViews';
+import {
+  loadSavedPlaceIds,
+  saveSavedPlaceIds,
+} from './services/savedPlacesStorage';
 
 const Stack = createStackNavigator();
 const SELECTED_CITY_KEY = 'selectedCity';
@@ -115,6 +126,20 @@ function CitySelectScreen({ navigation }) {
 export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [likedPlaces, setLikedPlaces] = useState(new Set());
+  const [isSavedPlacesReady, setIsSavedPlacesReady] = useState(false);
+  const [canPersistSavedPlaces, setCanPersistSavedPlaces] = useState(false);
+  const [savedPlacesError, setSavedPlacesError] = useState(false);
+  const [isRetryingSavedPlaces, setIsRetryingSavedPlaces] = useState(false);
+  const savedPlacesWriteQueue = useRef(Promise.resolve());
+  const {
+    stops: dayPlan,
+    isReady: isDayPlanReady,
+    storageError: dayPlanStorageError,
+    addStop: addDayPlanStop,
+    removeStop: removeDayPlanStop,
+    moveStop: moveDayPlanStop,
+    updateVisitMinutes: updateDayPlanVisitMinutes,
+  } = useDayPlan();
   const [selectedCity, setSelectedCityState] = useState(null);
   const [isCityReady, setIsCityReady] = useState(false);
   useEffect(() => {
@@ -128,6 +153,41 @@ export default function App() {
       .catch(() => { if (isActive) setIsCityReady(true); });
     return () => { isActive = false; };
   }, []);
+  const restoreSavedPlaces = useCallback(async ({ isRetry = false } = {}) => {
+    setSavedPlacesError(false);
+    if (isRetry) setIsRetryingSavedPlaces(true);
+
+    try {
+      const savedIds = await loadSavedPlaceIds();
+      setLikedPlaces(new Set(savedIds));
+      setCanPersistSavedPlaces(true);
+    } catch (error) {
+      console.error('Невдалося завантажити збережені місця:', error);
+      setSavedPlacesError(true);
+    } finally {
+      setIsSavedPlacesReady(true);
+      if (isRetry) setIsRetryingSavedPlaces(false);
+    }
+  }, []);
+  useEffect(() => {
+    restoreSavedPlaces();
+  }, [restoreSavedPlaces]);
+  const retrySavedPlaces = useCallback(
+    () => restoreSavedPlaces({ isRetry: true }),
+    [restoreSavedPlaces]
+  );
+  useEffect(() => {
+    if (!canPersistSavedPlaces) return;
+
+    const savedIds = [...likedPlaces];
+
+    savedPlacesWriteQueue.current = savedPlacesWriteQueue.current
+      .catch(() => undefined)
+      .then(() => saveSavedPlaceIds(savedIds))
+      .catch((error) => {
+        console.error('Невдалося зберегти збережені місця:', error);
+      });
+  }, [likedPlaces, canPersistSavedPlaces]);
   const setSelectedCity = useCallback(async (city) => {
     await AsyncStorage.setItem(SELECTED_CITY_KEY, city);
     setSelectedCityState(city);
@@ -138,15 +198,41 @@ export default function App() {
     setIsDarkMode,
     likedPlaces,
     setLikedPlaces,
+    savedPlacesError,
+    isRetryingSavedPlaces,
+    retrySavedPlaces,
+    dayPlan,
+    dayPlanStorageError,
+    addDayPlanStop,
+    removeDayPlanStop,
+    moveDayPlanStop,
+    updateDayPlanVisitMinutes,
     selectedCity,
     setSelectedCity,
     theme,
-  }), [isDarkMode, likedPlaces, selectedCity, setSelectedCity, theme]);
+  }), [
+    addDayPlanStop,
+    dayPlan,
+    dayPlanStorageError,
+    isDarkMode,
+    likedPlaces,
+    savedPlacesError,
+    isRetryingSavedPlaces,
+    retrySavedPlaces,
+    moveDayPlanStop,
+    removeDayPlanStop,
+    selectedCity,
+    setSelectedCity,
+    theme,
+    updateDayPlanVisitMinutes,
+  ]);
 
   return (
     <AppContext.Provider value={contextValue}>
-      {!isCityReady ? (
-        <View style={[styles.container, styles.loading, { backgroundColor: theme.bg }]}><ActivityIndicator color={theme.accent} /></View>
+      {!isCityReady || !isSavedPlacesReady || !isDayPlanReady ? (
+        <View style={[styles.container, styles.loading, { backgroundColor: theme.bg }]}>
+          <LoadingState message="Підготовка застосунку…" theme={theme} />
+        </View>
       ) : (
         <NavigationContainer>
           <Stack.Navigator
@@ -157,6 +243,7 @@ export default function App() {
             <Stack.Screen name="Main" component={MainPage} initialParams={{ city: selectedCity }} />
             <Stack.Screen name="Saved" component={Saved} />
             <Stack.Screen name="PlaceDetails" component={PlaceDetails} />
+            <Stack.Screen name="DayPlan" component={DayPlan} />
             <Stack.Screen name="Contacts" component={Contacts} />
             <Stack.Screen name="SuggestPlace" component={SuggestPlace} />
           </Stack.Navigator>

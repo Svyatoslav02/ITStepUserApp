@@ -117,6 +117,9 @@ export default function useUserLocation() {
     try {
       permission = await Location.getForegroundPermissionsAsync();
     } catch {
+      requestIdRef.current += 1;
+      coordinatesRef.current = null;
+      setCoordinates(null);
       setCanAskAgain(false);
       setPermissionStatus('unavailable');
       setLocationStatus('unavailable');
@@ -145,6 +148,9 @@ export default function useUserLocation() {
     try {
       await Linking.openSettings();
     } catch {
+      requestIdRef.current += 1;
+      coordinatesRef.current = null;
+      setCoordinates(null);
       setPermissionStatus('unavailable');
       setLocationStatus('unavailable');
     }

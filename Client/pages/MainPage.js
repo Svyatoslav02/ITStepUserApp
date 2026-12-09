@@ -22,7 +22,7 @@ import { ErrorState, LoadingState } from './components/StateViews';
 import HistoryScreen from './screens/HistoryScreen';
 import PlacesScreen from './screens/PlacesScreen';
 import WeatherWidget from './Weather';
-import { getDayPlanStopKey } from '../services/useDayPlan';
+import PlanPickerModal from './components/PlanPickerModal';
 
 const Tab = createBottomTabNavigator();
 const CityTabsContext = createContext(null);
@@ -53,8 +53,7 @@ const PlacesTabScreen = memo(() => {
   const {
     categories,
     data,
-    dayPlanKeys,
-    addDayPlanStop,
+    openPlanPicker,
     likedPlaces,
     openPlaceDetails,
     placesFilter,
@@ -64,19 +63,14 @@ const PlacesTabScreen = memo(() => {
     t,
     toggleLike,
   } = useCityTabs();
-  const addPlaceToDayPlan = useCallback(
-    (place) => addDayPlanStop(selectedCity, place),
-    [addDayPlanStop, selectedCity]
-  );
 
   return (
     <PlacesScreen
       places={data.places}
       city={selectedCity}
       categories={categories}
-      dayPlanKeys={dayPlanKeys}
       likedPlaces={likedPlaces}
-      onAddToDayPlan={addPlaceToDayPlan}
+      onAddToDayPlan={openPlanPicker}
       onFilterChange={setPlacesFilter}
       onPlacePress={openPlaceDetails}
       onToggleLike={toggleLike}
@@ -117,18 +111,26 @@ export default function MainPage({ navigation, route }) {
     setIsDarkMode,
     likedPlaces,
     setLikedPlaces,
-    dayPlan,
-    addDayPlanStop,
+    dayPlans = [],
+    addDayPlanStopToPlan,
     selectedCity: storedCity,
     theme,
   } = useContext(AppContext);
   const selectedCity = route.params?.city || storedCity || 'Івано-Франківськ';
   const [placesFilter, setPlacesFilter] = useState('food');
+  const [isPlanPickerVisible, setIsPlanPickerVisible] = useState(false);
+  const [selectedPlaceForPlan, setSelectedPlaceForPlan] = useState(null);
+
+  const openPlanPicker = useCallback((place) => {
+    setSelectedPlaceForPlan(place);
+    setIsPlanPickerVisible(true);
+  }, []);
+
+  const closePlanPicker = useCallback(() => {
+    setIsPlanPickerVisible(false);
+    setSelectedPlaceForPlan(null);
+  }, []);
   const { data, categories, isLoading, error, retry } = useCityData(selectedCity, 'uk');
-  const dayPlanKeys = useMemo(
-    () => new Set(dayPlan.map((stop) => getDayPlanStopKey(stop.city, stop.placeId))),
-    [dayPlan]
-  );
   const t = useMemo(() => ({
     history: 'Історія',
     places: 'Місця',
@@ -166,8 +168,7 @@ export default function MainPage({ navigation, route }) {
   const cityTabsValue = useMemo(() => ({
     categories,
     data,
-    dayPlanKeys,
-    addDayPlanStop,
+    openPlanPicker,
     likedPlaces,
     openPlaceDetails,
     placesFilter,
@@ -179,8 +180,7 @@ export default function MainPage({ navigation, route }) {
   }), [
     categories,
     data,
-    dayPlanKeys,
-    addDayPlanStop,
+    openPlanPicker,
     likedPlaces,
     openPlaceDetails,
     placesFilter,
@@ -249,19 +249,46 @@ export default function MainPage({ navigation, route }) {
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.favoritesButton, { backgroundColor: theme.card }]}
-          onPress={() => navigation.navigate('DayPlan')}
+          onPress={() => navigation.navigate('DayPlans')}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel={`План дня, зупинок: ${dayPlan.length}`}
+          accessibilityLabel={`Мої плани: ${dayPlans.length}`}
         >
-          <Icon name="calendar" size={20} color={theme.text} style={{ marginRight: 6 }} />
-          <Text style={[styles.favoritesText, { color: theme.text }]}>План дня ({dayPlan.length})</Text>
+          <Icon
+            name="calendar"
+            size={20}
+            color={theme.text}
+            style={{ marginRight: 6 }}
+          />
+          <Text style={[styles.favoritesText, { color: theme.text }]}>
+            Мої плани ({dayPlans.length})
+          </Text>
         </TouchableOpacity>
       </View>
 
       <CityTabsContext.Provider value={cityTabsValue}>
         <CityTabs />
       </CityTabsContext.Provider>
+
+      <PlanPickerModal
+        visible={isPlanPickerVisible}
+        plans={dayPlans}
+        city={selectedCity}
+        place={selectedPlaceForPlan}
+        theme={theme}
+        onClose={closePlanPicker}
+        onSelect={(planId) =>
+          addDayPlanStopToPlan(
+            planId,
+            selectedCity,
+            selectedPlaceForPlan
+          )
+        }
+        onCreatePlan={() => {
+          closePlanPicker();
+          navigation.navigate('DayPlans');
+        }}
+      />
 
     </SafeAreaView>
   );

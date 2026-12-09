@@ -1,9 +1,10 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { Image, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Feather as Icon } from '@expo/vector-icons';
 import AppContext from '../AppContext';
 import usePlace from '../services/usePlace';
 import { EmptyState, ErrorState, LoadingState } from './components/StateViews';
+import PlanPickerModal from './components/PlanPickerModal';
 
 const getDisplayLines = (value) => {
   if (typeof value === 'string') return value.trim() ? [value.trim()] : [];
@@ -17,13 +18,18 @@ const getDisplayLines = (value) => {
 };
 
 export default function PlaceDetails({ navigation, route }) {
-  const { isDarkMode, theme, selectedCity, dayPlan, addDayPlanStop } = useContext(AppContext);
+  const {
+    isDarkMode,
+    theme,
+    selectedCity,
+    dayPlans = [],
+    addDayPlanStopToPlan,
+  } = useContext(AppContext);
+
+  const [isPlanPickerVisible, setIsPlanPickerVisible] = useState(false);
   const { placeId } = route.params;
   const city = selectedCity || route.params.city;
   const { place, isLoading, error, retry } = usePlace(city, placeId, 'uk');
-  const isInDayPlan = dayPlan.some(
-    (stop) => stop.city === city && String(stop.placeId) === String(placeId)
-  );
 
   if (isLoading || error || !place) {
     return (
@@ -96,18 +102,38 @@ export default function PlaceDetails({ navigation, route }) {
           ))}
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityState={{ disabled: isInDayPlan }}
-            disabled={isInDayPlan}
-            onPress={() => addDayPlanStop(city, place)}
-            style={[styles.dayPlanButton, { backgroundColor: theme.accent, opacity: isInDayPlan ? 0.65 : 1 }]}
+            onPress={() => setIsPlanPickerVisible(true)}
+            style={[
+              styles.dayPlanButton,
+              { backgroundColor: theme.accent },
+            ]}
           >
-            <Icon name={isInDayPlan ? 'check-circle' : 'calendar'} size={19} color={theme.favBtnText} />
+            <Icon
+              name="calendar-plus"
+              size={19}
+              color={theme.favBtnText}
+            />
             <Text style={[styles.dayPlanButtonText, { color: theme.favBtnText }]}>
-              {isInDayPlan ? 'Уже в плані дня' : 'Додати до плану дня'}
+              Додати до плану
             </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
+      <PlanPickerModal
+        visible={isPlanPickerVisible}
+        plans={dayPlans}
+        city={city}
+        place={place}
+        theme={theme}
+        onClose={() => setIsPlanPickerVisible(false)}
+        onSelect={(planId) =>
+          addDayPlanStopToPlan(planId, city, place)
+        }
+        onCreatePlan={() => {
+          setIsPlanPickerVisible(false);
+          navigation.navigate('DayPlans');
+        }}
+      />
     </SafeAreaView>
   );
 }

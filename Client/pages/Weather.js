@@ -1,34 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import { Feather as Icon } from '@expo/vector-icons';
 import { ErrorState, LoadingState } from './components/StateViews';
+import WeatherIcon from './components/WeatherIcon';
 
 const API_KEY = process.env.EXPO_PUBLIC_OPENWEATHER_API_KEY;
 const UPDATE_INTERVAL_MS = 30 * 60 * 1000;
-
-const getWeatherIcon = (iconCode) => {
-  const iconMap = {
-    '01d': 'sun',
-    '01n': 'moon',
-    '02d': 'cloud',
-    '02n': 'cloud',
-    '03d': 'cloud',
-    '03n': 'cloud',
-    '04d': 'cloud',
-    '04n': 'cloud',
-    '09d': 'cloud-drizzle',
-    '09n': 'cloud-drizzle',
-    '10d': 'cloud-rain',
-    '10n': 'cloud-rain',
-    '11d': 'cloud-lightning',
-    '11n': 'cloud-lightning',
-    '13d': 'cloud-snow',
-    '13n': 'cloud-snow',
-    '50d': 'cloud',
-    '50n': 'cloud',
-  };
-  return iconMap[iconCode] || 'cloud';
-};
 
 const isValidCoordinate = (value) => Number.isFinite(Number(value));
 
@@ -55,15 +32,17 @@ const toWeatherViewModel = (data) => {
   }
 
   return {
-    temp: `${Math.round(temperature)}°C`,
+    temp: `${Math.round(temperature) > 0 ? '+' : ''}${Math.round(temperature)}°C`,
     humidity: `${humidity}%`,
     wind: `${Math.round(windSpeed * 3.6)} км/год`,
-    icon: getWeatherIcon(weather.icon),
+    icon: weather.icon,
     description: weather.description,
   };
 };
 
 const WeatherWidget = ({ theme, t, coordinates }) => {
+  const { width } = useWindowDimensions();
+  const compact = width < 380;
   const [weatherData, setWeatherData] = useState(null);
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -139,48 +118,47 @@ const WeatherWidget = ({ theme, t, coordinates }) => {
   }
 
   return (
-    <View style={[s.weatherContainer, { backgroundColor: theme.card }]}>
-      <View style={s.weatherHeader}>
-        <Icon name={weatherData.icon} size={28} color={theme.accent} />
-        <Text style={[s.weatherTitle, { color: theme.text }]}>
-          {t.currentWeather}
-        </Text>
-      </View>
-      <View style={s.weatherDetails}>
-        {[
-          { label: t.temperature, value: weatherData.temp },
-          { label: t.humidity, value: weatherData.humidity },
-          { label: t.wind, value: weatherData.wind },
-        ].map(({ label, value }) => (
-          <View key={label} style={s.weatherRow}>
-            <Text style={[s.weatherLabel, { color: theme.text2 }]}>{label}:</Text>
-            <Text style={[s.weatherValue, { color: theme.text }]}>{value}</Text>
+    <View style={[s.frame, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
+      <View style={s.banner}>
+        <View style={[s.weatherIcon, { width: compact ? 48 : 60 }]}>
+          <WeatherIcon code={weatherData.icon} size={compact ? 34 : 40} theme={theme} />
+        </View>
+        <View style={s.details}>
+          <View style={s.summary}>
+            <Text accessibilityLabel={`${t.temperature}: ${weatherData.temp}`} style={[s.temperature, { fontSize: compact ? 27 : 30, color: theme.text, fontFamily: theme.fonts.heading }]}>{weatherData.temp}</Text>
+            <View style={[s.metrics, { gap: compact ? 8 : 12 }]}>
+              <View style={s.metric} accessibilityLabel={`${t.humidity}: ${weatherData.humidity}`}>
+                <Icon name="droplet" size={compact ? 20 : 24} color={theme.text} />
+                <Text style={[s.value, { fontSize: compact ? 14 : 16, color: theme.text, fontFamily: theme.fonts.heading }]}>{weatherData.humidity}</Text>
+              </View>
+              <View style={s.metric} accessibilityLabel={`${t.wind}: ${weatherData.wind}`}>
+                <Icon name="wind" size={compact ? 20 : 24} color={theme.text} />
+                <Text style={[s.value, { fontSize: compact ? 14 : 16, color: theme.text, fontFamily: theme.fonts.heading }]}>{weatherData.wind}</Text>
+              </View>
+            </View>
           </View>
-        ))}
+          {weatherData.description ? (
+            <Text style={[s.condition, { color: theme.text2, fontFamily: theme.fonts.heading }]}>
+              {weatherData.description.charAt(0).toLocaleUpperCase('uk-UA') + weatherData.description.slice(1)}
+            </Text>
+          ) : null}
+        </View>
       </View>
     </View>
   );
 };
 
 const s = StyleSheet.create({
-  weatherContainer: {
-    paddingVertical: 24,
-    paddingHorizontal: 28,
-    borderRadius: 16,
-    marginHorizontal: 16,
-    marginVertical: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  weatherHeader: { flexDirection: 'row', marginBottom: 18 },
-  weatherTitle: { fontSize: 22, fontWeight: '700', marginLeft: 10, lineHeight: 32 },
-  weatherDetails: { borderTopWidth: 1, borderTopColor: '#333', paddingTop: 14 },
-  weatherRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
-  weatherLabel: { fontSize: 16, fontWeight: '600' },
-  weatherValue: { fontSize: 16, fontWeight: '700' },
+  frame: { borderWidth: 2, marginHorizontal: 20, marginBottom: 24 },
+  banner: { flexDirection: 'row', minHeight: 58 },
+  weatherIcon: { alignItems: 'center', justifyContent: 'center', paddingLeft: 8 },
+  details: { flex: 1, minWidth: 0, paddingHorizontal: 10, paddingVertical: 4, justifyContent: 'center' },
+  summary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  temperature: { lineHeight: 30, includeFontPadding: false, flexShrink: 0 },
+  condition: { fontSize: 14, lineHeight: 18 },
+  metrics: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
+  metric: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  value: { lineHeight: 22 },
 });
 
 export default WeatherWidget;

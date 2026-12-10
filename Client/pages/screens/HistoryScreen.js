@@ -1,71 +1,59 @@
-import React, { memo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Image,
-} from 'react-native';
+import React, { memo, useState } from 'react';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import PageIntro from '../components/PageIntro';
 
-const HistoryScreen = memo(({ items, theme, t }) => {
-  if (!items || items.length === 0) {
-    return (
-      <View style={[s.card, { backgroundColor: theme.card }]}>
-        <Text style={[s.title, { color: theme.text }]}>
-          {t.history} {t.unavailable}
-        </Text>
-      </View>
-    );
-  }
-
+const HistoryCard = memo(({ item, index, theme }) => {
+  const [imageFailed, setImageFailed] = useState(false);
+  const paragraphs = typeof item.text === 'string' ? item.text.split(/\n\s*\n/).map((text) => text.trim()).filter(Boolean) : [];
   return (
-    <ScrollView
-      contentContainerStyle={s.section}
-      showsVerticalScrollIndicator={false}
-      scrollEventThrottle={16}
-    >
-      {items.map((item, index) => (
-        <View key={`${item.title}-${index}`} style={[s.historyCard, { backgroundColor: theme.card }]}>
-          {item.image && <Image source={{ uri: item.image }} style={s.historyImage} />}
-          <Text style={[s.historyTitle, { color: theme.text }]}>{item.title}</Text>
-          {item.text.split('\n').map((para, idx) => (
-            <Text key={idx} style={[s.historyText, { color: theme.text2 }]}>
-              {para.trim()}
-            </Text>
-          ))}
+    <View>
+    <View style={[styles.illustrationSpace, { alignItems: index % 2 === 0 ? 'flex-start' : 'flex-end' }]}>
+      <Image source={require('../../assets/ivano-frankivsk-silhouette.png')} style={styles.illustration} resizeMode="contain" pointerEvents="none" accessible={false} />
+    </View>
+    <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
+      {item.image && !imageFailed ? (
+        <View style={styles.imageArea}>
+          <Image source={{ uri: item.image }} style={styles.image} onError={() => setImageFailed(true)} />
         </View>
-      ))}
-    </ScrollView>
+      ) : null}
+      <View style={styles.cardContent}>
+        <Text accessibilityRole="header" style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{item.title}</Text>
+        {paragraphs.map((paragraph, paragraphIndex) => (
+          <Text key={paragraphIndex} style={[styles.paragraph, { color: theme.text2, fontFamily: theme.fonts.body }]}>{paragraph}</Text>
+        ))}
+        {item.image && !imageFailed && item.imageCredit && item.imageSource ? (
+          <Pressable onPress={() => Linking.openURL(item.imageSource)} accessibilityRole="link" accessibilityLabel={item.imageCredit}>
+            <Text style={[styles.credit, { color: theme.text2, fontFamily: theme.fonts.body }]}>{item.imageCredit}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+    </View>
   );
 });
 
-const s = StyleSheet.create({
-  section: { flexGrow: 1, paddingBottom: 48, paddingHorizontal: 18 },
-  card: {
-    padding: 18,
-    borderRadius: 12,
-    marginHorizontal: 18,
-    marginVertical: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 7,
-    elevation: 7,
-  },
-  title: { fontSize: 20, fontWeight: '700', marginBottom: 14 },
-  historyCard: {
-    padding: 20,
-    borderRadius: 14,
-    marginVertical: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 6,
-  },
-  historyTitle: { fontSize: 22, fontWeight: '800', marginBottom: 12, letterSpacing: 0.5 },
-  historyText: { fontSize: 16, fontWeight: '500', lineHeight: 24, marginBottom: 10 },
-  historyImage: { width: '100%', height: 240, borderRadius: 16, marginBottom: 16, resizeMode: 'cover' },
+const HistoryScreen = memo(({ items, theme }) => (
+  <ScrollView style={[styles.scroll, { backgroundColor: theme.bg }]} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <View>
+      <PageIntro title="ІСТОРІЯ МІСТА" description="Дізнайтеся, як виникало та змінювалося місто." />
+    </View>
+    {items?.length ? items.map((item, index) => <HistoryCard key={item.id || `${item.title}-${index}`} item={item} index={index} theme={theme} />) :
+      <Text style={[styles.paragraph, { color: theme.text2, fontFamily: theme.fonts.body }]}>Історія цього міста поки недоступна.</Text>}
+  </ScrollView>
+));
+
+const styles = StyleSheet.create({
+  scroll: { flex: 1, minHeight: 0 },
+  content: { paddingHorizontal: 20, paddingRight: 24, paddingBottom: 40, gap: 12 },
+  illustrationSpace: { height: 86, justifyContent: 'flex-end', paddingBottom: 4 },
+  illustration: { width: 160, height: 78, opacity: 0.38 },
+  card: { borderWidth: 2 },
+  imageArea: { marginHorizontal: 8, marginTop: 8 },
+  image: { width: '100%', aspectRatio: 1.8, resizeMode: 'cover' },
+  cardContent: { padding: 12, gap: 12 },
+  credit: { fontSize: 11, lineHeight: 16 },
+  title: { fontSize: 32, lineHeight: 36 },
+  paragraph: { fontSize: 15, lineHeight: 23, textAlign: 'justify' },
 });
 
 export default HistoryScreen;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getCategories, getCityContent, getCityHistory, getPlaces } from './cityService';
+import { getAccommodation, getCategories, getCityContent, getCityHistory, getPlaces } from './cityService';
 
 export default function useCityData(city, language = 'uk') {
   const [result, setResult] = useState({ data: null, categories: [], isLoading: true, error: null });
@@ -15,11 +15,12 @@ export default function useCityData(city, language = 'uk') {
       getPlaces(city, language),
       getCityHistory(city, language),
       getCityContent(city, language),
-    ]).then(([categories, places, history, content]) => {
+      getAccommodation(city, language),
+    ]).then(([categories, places, history, content, accommodation]) => {
       if (isActive) {
         setResult({
           categories,
-          data: { ...content, places, history },
+          data: { ...content, places, history, accommodation },
           isLoading: false,
           error: null,
         });

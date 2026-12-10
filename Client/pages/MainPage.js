@@ -1,154 +1,109 @@
-import React, {
-  createContext,
-  memo,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from 'react';
-import {
-  SafeAreaView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { SafeAreaView, StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Feather as Icon } from '@expo/vector-icons';
 import AppContext from '../AppContext';
+import CityTabBar from '../navigation/CityTabBar';
+import CityHeader from '../navigation/CityHeader';
 import useCityData from '../services/useCityData';
+import { getDayPlanStopKey } from '../services/useDayPlan';
 import { ErrorState, LoadingState } from './components/StateViews';
+import AccommodationScreen from './screens/AccommodationScreen';
 import HistoryScreen from './screens/HistoryScreen';
 import PlacesScreen from './screens/PlacesScreen';
+import DayPlan from './DayPlan';
+import Saved from './Saved';
 import WeatherWidget from './Weather';
-import { getDayPlanStopKey } from '../services/useDayPlan';
+import Contacts from './Contacts';
 
 const Tab = createBottomTabNavigator();
 const CityTabsContext = createContext(null);
 
-const TAB_ICONS = {
-  History: 'clock',
-  Places: 'map',
-  Accommodation: 'moon',
-  Events: 'calendar',
+const labels = {
+  history: 'Історія',
+  places: 'Місця',
+  accommodation: 'Ночівля',
+  emptyPlaces: 'За цим фільтром місць поки немає.',
+  placesUnavailable: 'За цим фільтром житла поки немає.',
+  weather: 'Погода',
+  currentWeather: 'Поточна погода',
+  temperature: 'Температура',
+  humidity: 'Вологість',
+  wind: 'Вітер',
+  unavailable: 'недоступна',
 };
 
-function useCityTabs() {
-  const context = useContext(CityTabsContext);
-  if (!context) {
-    throw new Error('City tabs context is missing');
-  }
+function CitySection({ children }) {
+  const { selectedCity, theme, navigation, isLoading, error, data, retry } = useContext(CityTabsContext);
 
-  return context;
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+      <CityHeader city={selectedCity} navigation={navigation} />
+      {isLoading ? <LoadingState message="Завантаження даних міста…" theme={theme} /> : error || !data ? (
+        <ErrorState message="Не вдалося завантажити дані міста. Перевірте інтернет-з’єднання." onRetry={retry} theme={theme} />
+      ) : children}
+    </SafeAreaView>
+  );
 }
 
-const HistoryTabScreen = memo(() => {
-  const { data, theme, t } = useCityTabs();
-
-  return <HistoryScreen items={data.history} theme={theme} t={t} />;
-});
-
-const PlacesTabScreen = memo(() => {
-  const {
-    categories,
-    data,
-    dayPlanKeys,
-    addDayPlanStop,
-    likedPlaces,
-    openPlaceDetails,
-    placesFilter,
-    selectedCity,
-    setPlacesFilter,
-    theme,
-    t,
-    toggleLike,
-  } = useCityTabs();
-  const addPlaceToDayPlan = useCallback(
-    (place) => addDayPlanStop(selectedCity, place),
-    [addDayPlanStop, selectedCity]
-  );
+function PlacesTabScreen() {
+  const context = useContext(CityTabsContext);
+  const { data, selectedCity, theme, placesFilter, setPlacesFilter } = context;
 
   return (
-    <PlacesScreen
-      places={data.places}
-      city={selectedCity}
-      categories={categories}
-      dayPlanKeys={dayPlanKeys}
-      likedPlaces={likedPlaces}
-      onAddToDayPlan={addPlaceToDayPlan}
-      onFilterChange={setPlacesFilter}
-      onPlacePress={openPlaceDetails}
-      onToggleLike={toggleLike}
-      selectedFilter={placesFilter}
-      theme={theme}
-      t={t}
-    />
+    <CitySection>
+      <PlacesScreen
+        places={data?.places.filter((place) => place.category !== 'hotels') || []}
+        city={selectedCity}
+        categories={context.categories.filter((category) => category.id !== 'hotels')}
+        likedPlaces={context.likedPlaces}
+        dayPlanKeys={context.dayPlanKeys}
+        onToggleDayPlan={context.toggleDayPlan}
+        onToggleLike={context.toggleLike}
+        onPlacePress={context.openPlaceDetails}
+        selectedFilter={placesFilter}
+        onFilterChange={setPlacesFilter}
+        header={<WeatherWidget coordinates={data?.coordinates} theme={theme} t={labels} />}
+        theme={theme}
+        t={labels}
+      />
+    </CitySection>
   );
-});
+}
 
-const CityTabs = memo(() => {
-  const { theme, t } = useCityTabs();
+function AccommodationTabScreen() {
+  const context = useContext(CityTabsContext);
 
   return (
-    <Tab.Navigator
-      detachInactiveScreens={false}
-      screenOptions={({ route: tabRoute }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: theme.accent,
-        tabBarInactiveTintColor: theme.text2,
-        tabBarStyle: { backgroundColor: theme.card, borderTopColor: theme.text2 },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
-        unmountOnBlur: false,
-        tabBarIcon: ({ color, size }) => (
-          <Icon name={TAB_ICONS[tabRoute.name]} size={size} color={color} />
-        ),
-      })}
-    >
-      <Tab.Screen name="History" component={HistoryTabScreen} options={{ title: t.history }} />
-      <Tab.Screen name="Places" component={PlacesTabScreen} options={{ title: t.places }} />
-    </Tab.Navigator>
+    <CitySection>
+      <AccommodationScreen
+        accommodation={context.data?.accommodation || []}
+        city={context.selectedCity}
+        selectedFilter={context.accommodationFilter}
+        onFilterChange={context.setAccommodationFilter}
+        onPlacePress={context.openPlaceDetails}
+        likedPlaces={context.likedPlaces}
+        dayPlanKeys={context.dayPlanKeys}
+        onToggleDayPlan={context.toggleDayPlan}
+        onToggleLike={context.toggleLike}
+        theme={context.theme}
+        t={labels}
+      />
+    </CitySection>
   );
-});
+}
+
+function HistoryTabScreen() {
+  const { data, theme } = useContext(CityTabsContext);
+  return <CitySection><HistoryScreen items={data?.history} theme={theme} t={labels} /></CitySection>;
+}
 
 export default function MainPage({ navigation, route }) {
-  const {
-    isDarkMode,
-    setIsDarkMode,
-    likedPlaces,
-    setLikedPlaces,
-    dayPlan,
-    addDayPlanStop,
-    selectedCity: storedCity,
-    theme,
-  } = useContext(AppContext);
-  const selectedCity = route.params?.city || storedCity || 'Івано-Франківськ';
-  const [placesFilter, setPlacesFilter] = useState('food');
-  const { data, categories, isLoading, error, retry } = useCityData(selectedCity, 'uk');
-  const dayPlanKeys = useMemo(
-    () => new Set(dayPlan.map((stop) => getDayPlanStopKey(stop.city, stop.placeId))),
-    [dayPlan]
-  );
-  const t = useMemo(() => ({
-    history: 'Історія',
-    places: 'Місця',
-    emptyPlaces: 'За цим фільтром місць поки немає.',
-    favoritesButton: 'Обрані місця',
-    weather: 'Погода',
-    currentWeather: 'Поточна погода',
-    temperature: 'Температура',
-    humidity: 'Вологість',
-    wind: 'Вітер',
-    food: 'Їжа',
-    culture: 'Культура',
-    nature: 'Природа',
-    shopping: 'Шопінг',
-    entertainment: 'Розваги',
-    unavailable: 'недоступна',
-    rating: 'Рейтинг',
-    address: 'Адреса',
-    description: 'Опис',
-  }), []);
+  const { likedPlaces, setLikedPlaces, dayPlan, addDayPlanStop, removeDayPlanStop, selectedCity: storedCity, theme } = useContext(AppContext);
+  const selectedCity = storedCity || route.params?.city;
+  const [placesFilter, setPlacesFilter] = useState('all');
+  const [accommodationFilter, setAccommodationFilter] = useState('all');
+  const cityData = useCityData(selectedCity, 'uk');
+  const dayPlanKeys = useMemo(() => new Set(dayPlan.map((stop) => getDayPlanStopKey(stop.city, stop.placeId))), [dayPlan]);
 
   const toggleLike = useCallback((id) => {
     setLikedPlaces((current) => {
@@ -162,120 +117,52 @@ export default function MainPage({ navigation, route }) {
     (place) => navigation.navigate('PlaceDetails', { placeId: place.id, city: selectedCity }),
     [navigation, selectedCity]
   );
+  const toggleDayPlan = useCallback((place) => {
+    if (dayPlanKeys.has(getDayPlanStopKey(selectedCity, place.id))) {
+      removeDayPlanStop(selectedCity, place.id);
+    } else {
+      addDayPlanStop(selectedCity, place);
+    }
+  }, [addDayPlanStop, removeDayPlanStop, selectedCity, dayPlanKeys]);
 
-  const cityTabsValue = useMemo(() => ({
-    categories,
-    data,
-    dayPlanKeys,
-    addDayPlanStop,
-    likedPlaces,
-    openPlaceDetails,
-    placesFilter,
+  const contextValue = useMemo(() => ({
+    ...cityData,
     selectedCity,
+    navigation,
+    theme,
+    likedPlaces,
+    dayPlanKeys,
+    placesFilter,
     setPlacesFilter,
-    theme,
-    t,
+    accommodationFilter,
+    setAccommodationFilter,
     toggleLike,
-  }), [
-    categories,
-    data,
-    dayPlanKeys,
-    addDayPlanStop,
-    likedPlaces,
     openPlaceDetails,
-    placesFilter,
-    selectedCity,
-    theme,
-    t,
-    toggleLike,
-  ]);
-
-  if (isLoading) {
-    return (
-      <SafeAreaView style={[styles.container, styles.loading, { backgroundColor: theme.bg }]}>
-        <LoadingState message="Завантаження даних міста…" theme={theme} />
-      </SafeAreaView>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <SafeAreaView style={[styles.container, styles.loading, { backgroundColor: theme.bg }]}>
-        <ErrorState
-          message="Не вдалося завантажити дані міста. Перевірте інтернет-з’єднання."
-          onRetry={retry}
-          theme={theme}
-        />
-      </SafeAreaView>
-    );
-  }
+    toggleDayPlan,
+  }), [cityData.data, cityData.categories, cityData.isLoading, cityData.error, cityData.retry, selectedCity, navigation, theme, likedPlaces, dayPlanKeys, placesFilter, accommodationFilter, toggleLike, openPlaceDetails, toggleDayPlan]);
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <View style={[styles.header, { backgroundColor: theme.banner }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton} accessibilityLabel="Назад">
-          <Icon name="chevron-left" size={24} color={theme.bannerText} />
-        </TouchableOpacity>
-        <Text numberOfLines={1} style={[styles.headerTitle, { color: theme.bannerText }]}>{selectedCity}</Text>
-        <View style={styles.controls}>
-          <TouchableOpacity onPress={() => navigation.navigate('CitySelect')} style={styles.changeCityButton} accessibilityRole="button">
-            <Text style={[styles.changeCityText, { color: theme.bannerText }]}>Змінити місто</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Contacts')}
-            style={styles.iconButton}
-            accessibilityRole="button"
-            accessibilityLabel="Контакти"
-          >
-            <Icon name="mail" size={23} color={theme.bannerText} />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => setIsDarkMode(!isDarkMode)} style={styles.iconButton}>
-            <Icon name={isDarkMode ? 'sun' : 'moon'} size={24} color={theme.bannerText} />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      <WeatherWidget coordinates={data.coordinates} theme={theme} t={t} />
-
-      <View style={styles.favoritesRow}>
-        <TouchableOpacity
-          style={[styles.favoritesButton, { backgroundColor: theme.favBtnBg }]}
-          onPress={() => navigation.navigate('Saved', { city: selectedCity })}
-          activeOpacity={0.8}
+    <View style={[styles.container, { backgroundColor: theme.bg }]}>
+      <CityTabsContext.Provider value={contextValue}>
+        <Tab.Navigator
+          initialRouteName="Places"
+          backBehavior="history"
+          detachInactiveScreens={false}
+          tabBar={(props) => <CityTabBar {...props} />}
+          screenOptions={{ headerShown: false, animation: 'none', sceneStyle: { backgroundColor: theme.bg } }}
         >
-          <Icon name="heart" size={20} color={theme.favBtnText} style={{ marginRight: 6 }} />
-          <Text style={[styles.favoritesText, { color: theme.favBtnText }]}>{t.favoritesButton}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.favoritesButton, { backgroundColor: theme.card }]}
-          onPress={() => navigation.navigate('DayPlan')}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          accessibilityLabel={`План дня, зупинок: ${dayPlan.length}`}
-        >
-          <Icon name="calendar" size={20} color={theme.text} style={{ marginRight: 6 }} />
-          <Text style={[styles.favoritesText, { color: theme.text }]}>План дня ({dayPlan.length})</Text>
-        </TouchableOpacity>
-      </View>
-
-      <CityTabsContext.Provider value={cityTabsValue}>
-        <CityTabs />
+          <Tab.Screen name="Places" component={PlacesTabScreen} options={{ title: 'Місця' }} />
+          <Tab.Screen name="Accommodation" component={AccommodationTabScreen} options={{ title: 'Ночівля' }} />
+          <Tab.Screen name="DayPlan" component={DayPlan} options={{ title: 'План' }} />
+          <Tab.Screen name="History" component={HistoryTabScreen} options={{ title: 'Історія' }} />
+          <Tab.Screen name="Saved" component={Saved} options={{ title: 'Обране' }} />
+          <Tab.Screen name="Contacts" component={Contacts} options={{ title: 'Контакти' }} />
+        </Tab.Navigator>
       </CityTabsContext.Provider>
-
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 12, borderRadius: 12, margin: 12, elevation: 5 },
-  iconButton: { padding: 6, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, fontSize: 20, fontWeight: '700', letterSpacing: 0.4, marginLeft: 4 },
-  controls: { flexDirection: 'row', alignItems: 'center' },
-  changeCityButton: { paddingVertical: 6, paddingHorizontal: 8 },
-  changeCityText: { fontSize: 13, fontWeight: '700' },
-  favoritesRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 4 },
-  favoritesButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 9, paddingHorizontal: 8, marginHorizontal: 4, borderRadius: 12 },
-  favoritesText: { fontSize: 13, fontWeight: '700' },
+  container: { flex: 1, minHeight: 0 },
 });

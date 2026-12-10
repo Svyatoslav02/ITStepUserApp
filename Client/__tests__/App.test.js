@@ -6,8 +6,12 @@ import App from '../App';
 const KEY = '@ITStepUserApp:savedPlaces:v1';
 
 jest.mock('react-native-gesture-handler', () => ({}));
-jest.mock('@expo/vector-icons', () => ({ Feather: () => null }));
-jest.mock('@react-navigation/native', () => ({ NavigationContainer: ({ children }) => children }));
+jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
+jest.mock('@expo/vector-icons', () => ({ Feather: () => null, MaterialCommunityIcons: () => null }));
+jest.mock('@react-navigation/native', () => ({
+  DefaultTheme: { colors: {} },
+  NavigationContainer: ({ children }) => children,
+}));
 jest.mock('@react-navigation/stack', () => ({
   createStackNavigator: () => ({
     Navigator: ({ children, initialRouteName }) => {
@@ -108,6 +112,6 @@ test('does not overwrite existing favorites if restoring storage fails', async (
 test('returns to city selection if the saved city is no longer available', async () => {
   await AsyncStorage.setItem('selectedCity', 'Removed city');
   render(<App />);
-  expect(await screen.findByText('Оберіть місто')).toBeOnTheScreen();
+  expect(await screen.findByRole('header', { name: 'КУДИ ЇДЕМО?' })).toBeOnTheScreen();
   expect(screen.queryByTestId('favorites')).not.toBeOnTheScreen();
 });

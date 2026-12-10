@@ -23,24 +23,24 @@ export async function getCategories(language = 'uk') {
   return categories.map(({ id, icon, uk, en }) => ({ id, icon, name: language === 'en' ? en : uk }));
 }
 
-export async function getPlaces(city, language = 'uk') {
-  const cityRecord = cityData[city];
-  const places = getLocalized(cityRecord?.places, language) ?? [];
-  const hotels = getLocalized(cityRecord?.hotels, language) ?? [];
+export async function getAccommodation(city, language = 'uk') {
+  const hotels = getLocalized(cityData[city]?.hotels, language) ?? [];
+  return hotels.map((hotel) => ({
+    ...hotel,
+    name: hotel.name || hotel.title || 'Місце без назви',
+    category: hotel.category || hotel.type || 'hotel',
+    photos: hotel.photos || (hotel.image ? [hotel.image] : []),
+    reviewCount: hotel.reviewCount ?? hotel.reviews?.length ?? 0,
+    coordinates: hotel.coordinates ?? null,
+    contacts: hotel.contacts ?? null,
+    workingHours: hotel.workingHours ?? null,
+  }));
+}
 
-  return [
-    ...places,
-    ...hotels.map((hotel) => ({
-      ...hotel,
-      name: hotel.name || hotel.title || 'Місце без назви',
-      category: 'hotels',
-      photos: hotel.photos || (hotel.image ? [hotel.image] : []),
-      reviewCount: hotel.reviewCount ?? hotel.reviews?.length ?? 0,
-      coordinates: hotel.coordinates ?? null,
-      contacts: hotel.contacts ?? null,
-      workingHours: hotel.workingHours ?? null,
-    })),
-  ];
+export async function getPlaces(city, language = 'uk') {
+  const places = getLocalized(cityData[city]?.places, language) ?? [];
+  const accommodation = await getAccommodation(city, language);
+  return [...places, ...accommodation.map((hotel) => ({ ...hotel, category: 'hotels' }))];
 }
 
 export async function getPlace(city, placeId, language = 'uk') {

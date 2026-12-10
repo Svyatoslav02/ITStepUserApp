@@ -1,259 +1,183 @@
-import React, { useContext, useEffect, useState } from 'react';
-import {
-  Alert,
-  Image,
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { Feather as Icon, MaterialCommunityIcons } from '@expo/vector-icons';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { Alert, Image, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AppContext from '../AppContext';
-import { EmptyState } from './components/StateViews';
+import CityHeader from '../navigation/CityHeader';
+import PageIntro from './components/PageIntro';
+import placeTypography from './components/placeTypography';
+import StarRating from './components/StarRating';
 import { openPlaceInMaps } from '../utils/placeActions';
 import { calculateDistanceMeters, formatDistance } from '../utils/dayPlanDistance';
+import { getPlace } from '../services/cityService';
+import { getDayPlanStopKey } from '../services/useDayPlan';
 
-function DayPlanStop({
-  stop,
-  index,
-  totalStops,
-  nextStop,
-  theme,
-  moveStop,
-  removeStop,
-  updateVisitMinutes,
-}) {
-  const [visitTimeDraft, setVisitTimeDraft] = useState(String(stop.visitMinutes));
-  const distanceToNext = nextStop
-    ? calculateDistanceMeters(stop.coordinates, nextStop.coordinates)
-    : null;
+const raised = (theme, pressed, background, shadow = theme.border) => ({
+  backgroundColor: background,
+  borderColor: theme.border,
+  boxShadow: pressed ? '0px 0px 0px transparent' : `3px 3px 0px ${shadow}`,
+  transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
+});
 
-  useEffect(() => {
-    setVisitTimeDraft(String(stop.visitMinutes));
-  }, [stop.visitMinutes]);
+function PlanButton({ theme, icon, label, onPress, disabled, primary, compact, accent, destructive }) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
+      style={({ pressed }) => [styles.button, compact && styles.iconButton, raised(theme, pressed, accent ? theme.red : primary || destructive ? theme.text : theme.card, primary || destructive ? theme.red : theme.border), disabled && styles.disabled]}>
+      <Icon name={icon} size={compact ? 19 : 20} color={primary || accent || destructive ? '#FFFFFF' : theme.text} />
+      {!compact ? <Text style={[styles.buttonText, { color: primary || accent ? '#FFFFFF' : theme.text, fontFamily: theme.fonts.heading }]}>{label}</Text> : null}
+    </Pressable>
+  );
+}
 
-  const saveVisitTime = () => {
-    const minutes = Number.parseInt(visitTimeDraft, 10);
-    if (!Number.isFinite(minutes)) {
-      setVisitTimeDraft(String(stop.visitMinutes));
-      return;
-    }
+function DayPlanStop({ stop, description, rating, index, totalStops, nextStop, theme, moveStop, removeStop, updateVisitMinutes }) {
+  const [draft, setDraft] = useState(String(stop.visitMinutes));
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const [timeFocused, setTimeFocused] = useState(false);
+  const timeInput = useRef(null);
+  const distance = nextStop ? calculateDistanceMeters(stop.coordinates, nextStop.coordinates) : null;
+  useEffect(() => { setDraft(String(stop.visitMinutes)); }, [stop.visitMinutes]);
+  useEffect(() => { setPhotoFailed(false); }, [stop.photo]);
 
-    const safeMinutes = Math.min(480, Math.max(5, minutes));
-    setVisitTimeDraft(String(safeMinutes));
-    updateVisitMinutes(stop.city, stop.placeId, safeMinutes);
+  const saveTime = () => {
+    const minutes = Number.parseInt(draft, 10);
+    if (!Number.isFinite(minutes)) { setDraft(String(stop.visitMinutes)); return; }
+    const value = Math.min(480, Math.max(5, minutes));
+    setDraft(String(value));
+    updateVisitMinutes(stop.city, stop.placeId, value);
   };
-
-  const handleOpenInMaps = async () => {
-    try {
-      await openPlaceInMaps(stop, stop.city);
-    } catch {
-      Alert.alert('Не вдалося відкрити карту', 'Спробуйте відкрити це місце ще раз.');
-    }
+  const openMap = async () => {
+    try { await openPlaceInMaps(stop, stop.city); }
+    catch { Alert.alert('Не вдалося відкрити карту', 'Спробуйте ще раз.'); }
   };
 
   return (
-    <View style={[styles.stopCard, { backgroundColor: theme.card }]}>
-      <View style={styles.stopHeader}>
-        {stop.photo ? <Image source={{ uri: stop.photo }} style={styles.stopImage} /> : null}
-        <View style={styles.stopTitleBlock}>
-          <Text style={[styles.stopNumber, { color: theme.accent }]}>Зупинка {index + 1}</Text>
-          <Text style={[styles.stopTitle, { color: theme.text }]} numberOfLines={2}>
-            {stop.name}
-          </Text>
-          {stop.address ? (
-            <Text style={[styles.stopAddress, { color: theme.text2 }]} numberOfLines={2}>
-              {stop.address}
-            </Text>
-          ) : null}
+    <View>
+      <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
+        {stop.photo && !photoFailed ? <Image source={{ uri: stop.photo }} style={styles.photo} onError={() => setPhotoFailed(true)} /> : null}
+        <View style={styles.placeInfo}>
+            <View style={styles.cardHeading}>
+              <StarRating rating={rating} theme={theme} />
+              <Text style={[styles.placeName, placeTypography.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{stop.name}</Text>
+            </View>
+            {description ? <Text numberOfLines={2} style={[placeTypography.description, { color: theme.text2, fontFamily: theme.fonts.body }]}>{description}</Text> : null}
+            {stop.address ? <View style={styles.addressRow}><Icon name="map-marker-outline" size={18} color={theme.text2} /><Text style={[styles.address, placeTypography.address, { color: theme.text2, fontFamily: theme.fonts.body }]}>{stop.address}</Text></View> : null}
+            <View style={styles.timeRow}>
+              <View style={styles.timeLabel}><Icon name="clock-outline" size={20} color={theme.red} />
+                <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>Час на місці</Text></View>
+              <View accessible={false} style={[styles.timeDivider, { backgroundColor: theme.text2 }]} />
+              <Pressable hitSlop={2} onPress={() => timeInput.current?.focus()} accessibilityRole="button" accessibilityLabel={`Змінити час відвідування: ${stop.name}`} style={[styles.timeControl, { borderColor: timeFocused ? theme.red : theme.border, backgroundColor: theme.bg }]}>
+              <Icon name="pencil-outline" size={18} color={theme.text2} />
+              <TextInput ref={timeInput} accessibilityLabel={`Час відвідування: ${stop.name}, хвилин`} keyboardType="number-pad" maxLength={3}
+                onFocus={() => setTimeFocused(true)} onBlur={() => { setTimeFocused(false); saveTime(); }} onChangeText={(value) => setDraft(value.replace(/\D/g, ''))} onSubmitEditing={saveTime}
+                returnKeyType="done" selectTextOnFocus value={draft}
+                style={[styles.timeInput, { color: theme.text, fontFamily: theme.fonts.body }]} />
+              <Text style={[styles.minutes, { color: theme.text2, fontFamily: theme.fonts.body }]}>хв</Text>
+              </Pressable>
+            </View>
+        </View>
+        <View style={styles.actions}>
+          <PlanButton theme={theme} compact icon="arrow-up" label="Перемістити зупинку вгору" disabled={index === 0} onPress={() => moveStop(stop.city, stop.placeId, -1)} />
+          <PlanButton theme={theme} compact icon="arrow-down" label="Перемістити зупинку вниз" disabled={index === totalStops - 1} onPress={() => moveStop(stop.city, stop.placeId, 1)} />
+          <PlanButton theme={theme} accent icon="map-marker-outline" label="Google Maps" onPress={openMap} />
+          <PlanButton theme={theme} compact destructive icon="trash-can-outline" label={`Видалити ${stop.name} з плану`} onPress={() => removeStop(stop.city, stop.placeId)} />
         </View>
       </View>
-
-      <View style={styles.visitTimeRow}>
-        <Text style={[styles.label, { color: theme.text2 }]}>Час на місці, хв:</Text>
-        <TextInput
-          accessibilityLabel={`Час відвідування: ${stop.name}`}
-          keyboardType="number-pad"
-          maxLength={3}
-          onBlur={saveVisitTime}
-          onChangeText={(value) => setVisitTimeDraft(value.replace(/\D/g, ''))}
-          onSubmitEditing={saveVisitTime}
-          returnKeyType="done"
-          selectTextOnFocus
-          style={[styles.visitTimeInput, { color: theme.text, borderColor: theme.text2 }]}
-          value={visitTimeDraft}
-        />
-      </View>
-
-      {nextStop ? (
-        <View style={[styles.distanceRow, { borderTopColor: theme.text2 }]}>
-          <MaterialCommunityIcons name="map-marker-distance" size={20} color={theme.accent} />
-          <Text style={[styles.distanceText, { color: theme.text2 }]}>
-            {distanceToNext === null
-              ? `До «${nextStop.name}»: відстань недоступна без координат`
-              : `До «${nextStop.name}»: ≈ ${formatDistance(distanceToNext)} по прямій`}
-          </Text>
-        </View>
-      ) : (
-        <View style={[styles.distanceRow, { borderTopColor: theme.text2 }]}>
-          <MaterialCommunityIcons name="flag-checkered" size={20} color={theme.accent} />
-          <Text style={[styles.distanceText, { color: theme.text2 }]}>Остання зупинка</Text>
-        </View>
-      )}
-
-      <View style={styles.actionsRow}>
-        <View style={styles.orderActions}>
-          <TouchableOpacity
-            accessibilityLabel="Перемістити зупинку вгору"
-            accessibilityRole="button"
-            accessibilityState={{ disabled: index === 0 }}
-            disabled={index === 0}
-            onPress={() => moveStop(stop.city, stop.placeId, -1)}
-            style={[styles.orderButton, { borderColor: theme.text2, opacity: index === 0 ? 0.4 : 1 }]}
-          >
-            <Icon name="arrow-up" size={19} color={theme.text} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            accessibilityLabel="Перемістити зупинку вниз"
-            accessibilityRole="button"
-            accessibilityState={{ disabled: index === totalStops - 1 }}
-            disabled={index === totalStops - 1}
-            onPress={() => moveStop(stop.city, stop.placeId, 1)}
-            style={[styles.orderButton, { borderColor: theme.text2, opacity: index === totalStops - 1 ? 0.4 : 1 }]}
-          >
-            <Icon name="arrow-down" size={19} color={theme.text} />
-          </TouchableOpacity>
-        </View>
-        <TouchableOpacity
-          accessibilityLabel={`Відкрити ${stop.name} у Google Maps`}
-          accessibilityRole="button"
-          onPress={handleOpenInMaps}
-          style={[styles.mapButton, { backgroundColor: theme.accent }]}
-        >
-          <Icon name="map-pin" size={17} color={theme.favBtnText} />
-          <Text style={[styles.mapButtonText, { color: theme.favBtnText }]}>Google Maps</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          accessibilityLabel={`Видалити ${stop.name} з плану`}
-          accessibilityRole="button"
-          onPress={() => removeStop(stop.city, stop.placeId)}
-          style={[styles.removeButton, { borderColor: '#ef4444' }]}
-        >
-          <Icon name="trash-2" size={18} color="#ef4444" />
-        </TouchableOpacity>
-      </View>
+      {nextStop ? <View style={styles.connection}>
+        <Icon name="map-marker-distance" size={20} color={theme.red} />
+        <Text style={[styles.connectionText, { color: theme.text2, fontFamily: theme.fonts.body }]}>До наступної зупинки: ≈ {formatDistance(distance ?? 800)}{distance !== null ? ' по прямій' : ''}</Text>
+      </View> : null}
     </View>
   );
 }
 
 export default function DayPlan({ navigation }) {
-  const {
-    dayPlan,
-    moveDayPlanStop,
-    removeDayPlanStop,
-    updateDayPlanVisitMinutes,
-    dayPlanStorageError,
-    isDarkMode,
-    theme,
-    selectedCity,
-  } = useContext(AppContext);
+  const { width } = useWindowDimensions();
+  const silhouetteWidth = Math.min(240, (width - 40) * 0.58) * 0.7;
+  const { dayPlan, moveDayPlanStop, removeDayPlanStop, updateDayPlanVisitMinutes, dayPlanStorageError, theme, selectedCity } = useContext(AppContext);
+  const [placeDetails, setPlaceDetails] = useState({});
+  const stopKeys = JSON.stringify(dayPlan.map((stop) => [stop.city, stop.placeId]));
+  useEffect(() => {
+    let active = true;
+    const stops = JSON.parse(stopKeys);
+    Promise.all(stops.map(async ([city, id]) => {
+      try { return [getDayPlanStopKey(city, id), await getPlace(city, id, 'uk')]; }
+      catch { return [getDayPlanStopKey(city, id), null]; }
+    })).then((entries) => { if (active) setPlaceDetails(Object.fromEntries(entries)); });
+    return () => { active = false; };
+  }, [stopKeys]);
+  const totalMinutes = dayPlan.reduce((sum, stop) => sum + stop.visitMinutes, 0);
+  const duration = [Math.floor(totalMinutes / 60) ? `${Math.floor(totalMinutes / 60)} год` : '', totalMinutes % 60 ? `${totalMinutes % 60} хв` : ''].filter(Boolean).join(' ');
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <View style={[styles.header, { backgroundColor: theme.banner }]}>
-        <TouchableOpacity
-          accessibilityLabel="Назад"
-          accessibilityRole="button"
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}
-        >
-          <Icon name="chevron-left" size={24} color={theme.bannerText} />
-        </TouchableOpacity>
-        <View style={styles.headerTitleBlock}>
-          <Text style={[styles.headerTitle, { color: theme.bannerText }]}>План дня</Text>
-          <Text style={[styles.headerSubtitle, { color: theme.text2 }]}>
-            {selectedCity || 'Ваш маршрут'}
-          </Text>
+      <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
+      <CityHeader city={selectedCity} navigation={navigation} />
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <View style={styles.intro}>
+          {dayPlan.length > 0 ? <Image source={require('../assets/ivano-frankivsk-silhouette.png')} style={[styles.citySilhouette, { width: silhouetteWidth, height: silhouetteWidth * 989 / 1590 }]} resizeMode="contain" pointerEvents="none" accessible={false} /> : null}
+          <PageIntro title="ПЛАН ДНЯ" description="Зберіть місця, які хочете відвідати, у зручному порядку." />
         </View>
-        <Text style={[styles.stopCount, { color: theme.bannerText }]}>{dayPlan.length}</Text>
-      </View>
-
-      {dayPlanStorageError ? (
-        <View style={[styles.storageWarning, { backgroundColor: theme.card }]}>
-          <Icon name="alert-circle" size={20} color="#ef4444" />
-          <Text style={[styles.storageWarningText, { color: theme.text }]}>
-            Не вдалося прочитати або зберегти план на пристрої. Зміни можуть не зберегтися після закриття застосунку.
-          </Text>
-        </View>
-      ) : null}
-
-      {dayPlan.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <EmptyState message="Додайте місця до плану дня зі списку місць." theme={theme} framed={false} />
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => navigation.goBack()}
-            style={[styles.browseButton, { backgroundColor: theme.accent }]}
-          >
-            <Text style={[styles.browseButtonText, { color: theme.favBtnText }]}>До списку місць</Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
-          {dayPlan.map((stop, index) => (
-            <DayPlanStop
-              key={`${stop.city}-${stop.placeId}`}
-              stop={stop}
-              index={index}
-              totalStops={dayPlan.length}
-              nextStop={dayPlan[index + 1] || null}
-              theme={theme}
-              moveStop={moveDayPlanStop}
-              removeStop={removeDayPlanStop}
-              updateVisitMinutes={updateDayPlanVisitMinutes}
-            />
-          ))}
-        </ScrollView>
-      )}
+        {dayPlanStorageError ? <View accessibilityRole="alert" style={[styles.warning, { backgroundColor: theme.card, borderColor: theme.red }]}><Icon name="alert-circle-outline" size={22} color={theme.red} /><Text style={[styles.warningText, { color: theme.text, fontFamily: theme.fonts.body }]}>Не вдалося прочитати або зберегти план. Зміни можуть не зберегтися.</Text></View> : null}
+        {dayPlan.length ? <>
+          <View style={[styles.summary, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
+            <View style={styles.summaryItem}><Icon name="map-marker-outline" size={26} color={theme.red} /><View style={styles.summaryContent}><Text style={[styles.summaryLabel, { color: theme.text2, fontFamily: theme.fonts.body }]}>Зупинок</Text><Text style={[styles.summaryValue, { color: theme.text, fontFamily: theme.fonts.heading }]}>{dayPlan.length}</Text></View></View>
+            <View style={[styles.summaryDivider, { backgroundColor: theme.border }]} />
+            <View style={styles.summaryItem}><Icon name="clock-outline" size={26} color={theme.red} /><View style={styles.summaryContent}><Text style={[styles.summaryLabel, { color: theme.text2, fontFamily: theme.fonts.body }]}>Час на місцях</Text><Text style={[styles.summaryValue, { color: theme.text, fontFamily: theme.fonts.heading }]}>{duration}</Text></View></View>
+          </View>
+          <View style={styles.route}>
+            <Text style={[styles.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>ВАШ МАРШРУТ</Text>
+            <View style={styles.list}>{dayPlan.map((stop, index) => <DayPlanStop key={getDayPlanStopKey(stop.city, stop.placeId)} stop={stop} description={placeDetails[getDayPlanStopKey(stop.city, stop.placeId)]?.description} rating={placeDetails[getDayPlanStopKey(stop.city, stop.placeId)]?.rating} index={index} totalStops={dayPlan.length} nextStop={dayPlan[index + 1]} theme={theme} moveStop={moveDayPlanStop} removeStop={removeDayPlanStop} updateVisitMinutes={updateDayPlanVisitMinutes} />)}</View>
+          </View>
+          <PlanButton theme={theme} icon="plus" label="Додати місця" onPress={() => navigation.navigate('Places')} />
+        </> : <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
+          <Icon name="calendar-outline" size={36} color={theme.red} />
+          <Text style={[styles.emptyTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>СПЛАНУЙТЕ СВІЙ ДЕНЬ</Text>
+          <Text style={[styles.emptyText, { color: theme.text2, fontFamily: theme.fonts.body }]}>Додайте місця, які хочете відвідати. Тут можна змінити їхній порядок і час на кожній зупинці.</Text>
+          <PlanButton theme={theme} icon="plus" label="Знайти місця" primary onPress={() => navigation.navigate('Places')} />
+        </View>}
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', padding: 14, margin: 12, borderRadius: 12, elevation: 5 },
-  backButton: { padding: 6 },
-  headerTitleBlock: { flex: 1, marginLeft: 6 },
-  headerTitle: { fontSize: 20, fontWeight: '700' },
-  headerSubtitle: { fontSize: 13, marginTop: 2 },
-  stopCount: { fontSize: 18, fontWeight: '700', paddingHorizontal: 8 },
-  storageWarning: { flexDirection: 'row', alignItems: 'center', padding: 12, marginHorizontal: 12, marginBottom: 8, borderRadius: 10 },
-  storageWarningText: { flex: 1, fontSize: 13, lineHeight: 18, marginLeft: 8 },
-  list: { paddingHorizontal: 12, paddingBottom: 32 },
-  stopCard: { borderRadius: 14, padding: 14, marginBottom: 12, elevation: 3 },
-  stopHeader: { flexDirection: 'row', alignItems: 'center' },
-  stopImage: { width: 64, height: 64, borderRadius: 10, marginRight: 12 },
-  stopTitleBlock: { flex: 1 },
-  stopNumber: { fontSize: 13, fontWeight: '700', marginBottom: 3 },
-  stopTitle: { fontSize: 17, fontWeight: '700' },
-  stopAddress: { fontSize: 13, marginTop: 4 },
-  visitTimeRow: { flexDirection: 'row', alignItems: 'center', marginTop: 14 },
-  label: { fontSize: 14, fontWeight: '600', marginRight: 10 },
-  visitTimeInput: { minWidth: 64, paddingVertical: 5, paddingHorizontal: 8, borderWidth: 1, borderRadius: 8, textAlign: 'center', fontSize: 16 },
-  distanceRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, marginTop: 12 },
-  distanceText: { flex: 1, fontSize: 13, marginLeft: 8, lineHeight: 18 },
-  actionsRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
-  orderActions: { flexDirection: 'row', marginRight: 'auto' },
-  orderButton: { width: 38, height: 38, borderWidth: 1, borderRadius: 9, alignItems: 'center', justifyContent: 'center', marginRight: 7 },
-  mapButton: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, paddingHorizontal: 11, borderRadius: 9, marginRight: 8 },
-  mapButtonText: { fontSize: 13, fontWeight: '700', marginLeft: 6 },
-  removeButton: { width: 38, height: 38, borderWidth: 1, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  emptyContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  browseButton: { paddingVertical: 11, paddingHorizontal: 18, borderRadius: 10, marginTop: 14 },
-  browseButtonText: { fontSize: 15, fontWeight: '700' },
+  container: { flex: 1, minHeight: 0 },
+  scroll: { flex: 1, minHeight: 0 },
+  content: { paddingHorizontal: 20, paddingRight: 24, paddingBottom: 40, gap: 24 },
+  intro: { position: 'relative' },
+  citySilhouette: { position: 'absolute', right: 0, bottom: -20, opacity: 0.38 },
+  warning: { borderWidth: 2, padding: 12, flexDirection: 'row', gap: 10, alignItems: 'center' },
+  warningText: { flex: 1, fontSize: 14, lineHeight: 20 },
+  summary: { borderWidth: 2, paddingHorizontal: 14, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  summaryItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  summaryContent: { flex: 1, minWidth: 0 },
+  summaryDivider: { width: 1, height: 34, opacity: 0.2 },
+  summaryLabel: { fontSize: 14, lineHeight: 19 },
+  summaryValue: { fontSize: 23, lineHeight: 27 },
+  sectionTitle: { fontSize: 24, lineHeight: 28 },
+  route: { gap: 16 },
+  list: { gap: 16 },
+  card: { borderWidth: 2, padding: 8, gap: 12 },
+  photo: { width: '100%', aspectRatio: 1.95, resizeMode: 'cover' },
+  placeInfo: { minWidth: 0, gap: 6, paddingHorizontal: 4 },
+  cardHeading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
+  placeName: { flex: 1, minWidth: 140 },
+  addressRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
+  address: { flex: 1 },
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
+  timeLabel: { flexShrink: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  timeDivider: { flex: 1, minWidth: 8, height: 1, opacity: 0.3 },
+  label: { flexShrink: 1, fontSize: 16 },
+  timeControl: { borderWidth: 2, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6 },
+  timeInput: { width: 36, minHeight: 36, paddingHorizontal: 2, paddingVertical: 4, textAlign: 'center', fontSize: 15, ...Platform.select({ web: { outlineStyle: 'none', borderRadius: 0 } }) },
+  minutes: { fontSize: 13 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 4, paddingRight: 7, paddingBottom: 3 },
+  button: { minHeight: 44, flex: 1, minWidth: 130, paddingHorizontal: 10, borderWidth: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
+  iconButton: { flex: 0, width: 44, minWidth: 44, paddingHorizontal: 0 },
+  buttonText: { fontSize: 18 },
+  disabled: { opacity: 0.4 },
+  connection: { marginTop: 12, paddingHorizontal: 6, paddingBottom: 4, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  connectionText: { flex: 1, fontSize: 14, lineHeight: 20 },
+  empty: { padding: 18, borderWidth: 2, gap: 14, alignItems: 'flex-start' },
+  emptyTitle: { fontSize: 24, lineHeight: 28 },
+  emptyText: { fontSize: 15, lineHeight: 22 },
 });

@@ -12,7 +12,9 @@ const cityData = {
       uk: [
         {
           title: 'Заснування міста',
-          image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Ivano-FrankivskRatusha.jpg/1920px-Ivano-FrankivskRatusha.jpg',
+          image: 'https://upload.wikimedia.org/wikipedia/commons/4/48/%D0%A0%D0%B0%D1%82%D1%83%D1%88%D0%B0_%D0%B2_%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D1%83.jpg',
+          imageCredit: 'Фото: Ryzhkov Sergey / Wikimedia Commons, CC BY-SA 4.0',
+          imageSource: 'https://commons.wikimedia.org/wiki/File:Ратуша_в_Івано-Франківську.jpg',
           text: `Івано-Франківськ, до 1962 року знаний як Станиславів, розташований на Покутській рівнинній території південно-західної України, між річками Бистриця Надвірнянська та Бистриця Солотвинська.
 
 Це обласний центр Івано-Франківської області, важливий економічний і культурний центр Прикарпаття та один із трьох головних центрів історико-географічного регіону Галичина.
@@ -25,7 +27,9 @@ const cityData = {
         },
         {
           title: 'Фортеця та містобудування',
-          image: 'https://upload.wikimedia.org/wikipedia/commons/f/f7/%D0%91%D1%83%D0%B4%D1%96%D0%B2%D0%BD%D0%B8%D1%86%D1%82%D0%B2%D0%BE_%D1%87%D0%B5%D1%82%D0%B2%D0%B5%D1%80%D1%82%D0%BE%D1%97_%D1%80%D0%B0%D1%82%D1%83%D1%88%D1%96_%D0%B2_%D0%A1%D1%82%D0%B0%D0%BD%D1%96%D1%81%D0%BB%D0%B0%D0%B2%D0%BE%D0%B2%D1%96.jpg',
+          image: 'https://upload.wikimedia.org/wikipedia/commons/4/47/Town_hall%2C_Ivano-Frankivsk.jpg',
+          imageCredit: 'Фото: Andrii Prokopov86 / Wikimedia Commons, CC BY-SA 4.0',
+          imageSource: 'https://commons.wikimedia.org/wiki/File:Town_hall,_Ivano-Frankivsk.jpg',
           text: `Фортеця Станиславова мала унікальну для Східної Європи структуру. Оборонні мури з дубовими палями, земляний вал шириною до 30 метрів, широкий рів, бастіони й редути — усе було зведено за стандартами французької військової інженерії.
 
 Основу містобудування становила площа Ринок та ратуша — адміністративний і архітектурний центр. У 1672 році дерев'яні укріплення замінено на муровані, зведено кам’яні брами: Галицьку та Тисменицьку.
@@ -34,7 +38,9 @@ const cityData = {
         },
         {
           title: 'Цікаві факти про Івано-Франківськ',
-          image: 'https://ukr-prokat.com/wp-content/uploads/2020/08/ivano-frankivsk.jpg',
+          image: 'https://upload.wikimedia.org/wikipedia/commons/0/0c/Ivano-Frankivsk_town_hall.jpg',
+          imageCredit: 'Фото: Xsandriel / Wikimedia Commons, CC BY-SA 4.0',
+          imageSource: 'https://commons.wikimedia.org/wiki/File:Ivano-Frankivsk_town_hall.jpg',
           text: `Гуляючи по Івано-Франківську, ви часто зустрінете назви «Станіслав» або «Станіславів». Це стара назва міста, якою воно користувалось з 1662 до 1962 року. Нову назву — Івано-Франківськ — отримало 9 листопада 1962 року на честь 300-річчя міста та українського письменника Івана Франка.
 
 Насправді, поселення на цій території існували ще раніше — Княгиня і Заболоття були тут задовго до 1662 року.
@@ -66,7 +72,7 @@ const cityData = {
           workingHours: null,
           description: 'Затишний ресторан із балканською кухнею, коктейлями та можливістю перегляду спортивних трансляцій у стильному інтер’єрі з цегляними стінами.',
           rating: 4.7,
-          photos: ['https://lh3.googleusercontent.com/p/AF1QipNpBp_Ldp0GYgpwtTmKxWf9ayP5VOeddWnHA_sI=s1360-w1360-h1020-rw'],
+          photos: ['https://beerclub10.if.ua/wp-content/uploads/2024/11/IMG_3078-44.webp'],
           address: 'Вул. Шашкевича, 4, Івано-Франківськ, Івано-Франківська область, 76018',
         },
         {

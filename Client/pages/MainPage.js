@@ -5,12 +5,12 @@ import AppContext from '../AppContext';
 import CityTabBar from '../navigation/CityTabBar';
 import CityHeader from '../navigation/CityHeader';
 import useCityData from '../services/useCityData';
-import { getDayPlanStopKey } from '../services/useDayPlan';
 import { ErrorState, LoadingState } from './components/StateViews';
 import AccommodationScreen from './screens/AccommodationScreen';
 import HistoryScreen from './screens/HistoryScreen';
 import PlacesScreen from './screens/PlacesScreen';
-import DayPlan from './DayPlan';
+import DayPlans from './DayPlans';
+import usePlacePlans from '../services/usePlacePlans';
 import Saved from './Saved';
 import WeatherWidget from './Weather';
 import Contacts from './Contacts';
@@ -98,12 +98,12 @@ function HistoryTabScreen() {
 }
 
 export default function MainPage({ navigation, route }) {
-  const { likedPlaces, setLikedPlaces, dayPlan, addDayPlanStop, removeDayPlanStop, selectedCity: storedCity, theme } = useContext(AppContext);
+  const { likedPlaces, setLikedPlaces, selectedCity: storedCity, theme } = useContext(AppContext);
   const selectedCity = storedCity || route.params?.city;
   const [placesFilter, setPlacesFilter] = useState('all');
   const [accommodationFilter, setAccommodationFilter] = useState('all');
   const cityData = useCityData(selectedCity, 'uk');
-  const dayPlanKeys = useMemo(() => new Set(dayPlan.map((stop) => getDayPlanStopKey(stop.city, stop.placeId))), [dayPlan]);
+  const { dayPlanKeys, openPlanPicker: toggleDayPlan, planPicker } = usePlacePlans(navigation, selectedCity);
 
   const toggleLike = useCallback((id) => {
     setLikedPlaces((current) => {
@@ -117,13 +117,6 @@ export default function MainPage({ navigation, route }) {
     (place) => navigation.navigate('PlaceDetails', { placeId: place.id, city: selectedCity }),
     [navigation, selectedCity]
   );
-  const toggleDayPlan = useCallback((place) => {
-    if (dayPlanKeys.has(getDayPlanStopKey(selectedCity, place.id))) {
-      removeDayPlanStop(selectedCity, place.id);
-    } else {
-      addDayPlanStop(selectedCity, place);
-    }
-  }, [addDayPlanStop, removeDayPlanStop, selectedCity, dayPlanKeys]);
 
   const contextValue = useMemo(() => ({
     ...cityData,
@@ -153,12 +146,13 @@ export default function MainPage({ navigation, route }) {
         >
           <Tab.Screen name="Places" component={PlacesTabScreen} options={{ title: 'Місця' }} />
           <Tab.Screen name="Accommodation" component={AccommodationTabScreen} options={{ title: 'Ночівля' }} />
-          <Tab.Screen name="DayPlan" component={DayPlan} options={{ title: 'План' }} />
+          <Tab.Screen name="DayPlan" component={DayPlans} options={{ title: 'План' }} />
           <Tab.Screen name="History" component={HistoryTabScreen} options={{ title: 'Історія' }} />
           <Tab.Screen name="Saved" component={Saved} options={{ title: 'Обране' }} />
           <Tab.Screen name="Contacts" component={Contacts} options={{ title: 'Контакти' }} />
         </Tab.Navigator>
       </CityTabsContext.Provider>
+      {planPicker}
     </View>
   );
 }

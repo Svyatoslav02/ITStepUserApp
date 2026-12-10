@@ -89,10 +89,15 @@ function DayPlanStop({ stop, description, rating, index, totalStops, nextStop, t
   );
 }
 
-export default function DayPlan({ navigation }) {
+export default function DayPlan({ navigation, route }) {
   const { width } = useWindowDimensions();
   const silhouetteWidth = Math.min(240, (width - 40) * 0.58) * 0.7;
-  const { dayPlan, moveDayPlanStop, removeDayPlanStop, updateDayPlanVisitMinutes, dayPlanStorageError, theme, selectedCity } = useContext(AppContext);
+  const { dayPlans, moveDayPlanStopInPlan, removeDayPlanStopFromPlan, updateDayPlanVisitMinutesInPlan, dayPlanStorageError, theme, selectedCity } = useContext(AppContext);
+  const plan = dayPlans.find((item) => item.id === route.params?.planId);
+  const dayPlan = plan?.stops || [];
+  const moveDayPlanStop = (city, id, direction) => moveDayPlanStopInPlan(plan.id, city, id, direction);
+  const removeDayPlanStop = (city, id) => removeDayPlanStopFromPlan(plan.id, city, id);
+  const updateDayPlanVisitMinutes = (city, id, minutes) => updateDayPlanVisitMinutesInPlan(plan.id, city, id, minutes);
   const [placeDetails, setPlaceDetails] = useState({});
   const stopKeys = JSON.stringify(dayPlan.map((stop) => [stop.city, stop.placeId]));
   useEffect(() => {
@@ -112,9 +117,10 @@ export default function DayPlan({ navigation }) {
       <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
       <CityHeader city={selectedCity} navigation={navigation} />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <PlanButton theme={theme} icon="logout" label="Мої плани" primary onPress={() => navigation.goBack()} />
         <View style={styles.intro}>
           {dayPlan.length > 0 ? <Image source={require('../assets/ivano-frankivsk-silhouette.png')} style={[styles.citySilhouette, { width: silhouetteWidth, height: silhouetteWidth * 989 / 1590 }]} resizeMode="contain" pointerEvents="none" accessible={false} /> : null}
-          <PageIntro title="ПЛАН ДНЯ" description="Зберіть місця, які хочете відвідати, у зручному порядку." />
+          <PageIntro title={plan?.title || "ПЛАН НЕДОСТУПНИЙ"} description={plan?.date ? `Дата подорожі: ${plan.date.split("-").reverse().join(".")}` : "Зберіть місця, які хочете відвідати, у зручному порядку."} />
         </View>
         {dayPlanStorageError ? <View accessibilityRole="alert" style={[styles.warning, { backgroundColor: theme.card, borderColor: theme.red }]}><Icon name="alert-circle-outline" size={22} color={theme.red} /><Text style={[styles.warningText, { color: theme.text, fontFamily: theme.fonts.body }]}>Не вдалося прочитати або зберегти план. Зміни можуть не зберегтися.</Text></View> : null}
         {dayPlan.length ? <>
@@ -127,12 +133,12 @@ export default function DayPlan({ navigation }) {
             <Text style={[styles.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>ВАШ МАРШРУТ</Text>
             <View style={styles.list}>{dayPlan.map((stop, index) => <DayPlanStop key={getDayPlanStopKey(stop.city, stop.placeId)} stop={stop} description={placeDetails[getDayPlanStopKey(stop.city, stop.placeId)]?.description} rating={placeDetails[getDayPlanStopKey(stop.city, stop.placeId)]?.rating} index={index} totalStops={dayPlan.length} nextStop={dayPlan[index + 1]} theme={theme} moveStop={moveDayPlanStop} removeStop={removeDayPlanStop} updateVisitMinutes={updateDayPlanVisitMinutes} />)}</View>
           </View>
-          <PlanButton theme={theme} icon="plus" label="Додати місця" onPress={() => navigation.navigate('Places')} />
+          <PlanButton theme={theme} icon="plus" label="Додати місця" onPress={() => navigation.navigate('Main', { screen: 'Places' })} />
         </> : <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
           <Icon name="calendar-outline" size={36} color={theme.red} />
-          <Text style={[styles.emptyTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>СПЛАНУЙТЕ СВІЙ ДЕНЬ</Text>
-          <Text style={[styles.emptyText, { color: theme.text2, fontFamily: theme.fonts.body }]}>Додайте місця, які хочете відвідати. Тут можна змінити їхній порядок і час на кожній зупинці.</Text>
-          <PlanButton theme={theme} icon="plus" label="Знайти місця" primary onPress={() => navigation.navigate('Places')} />
+          <Text style={[styles.emptyTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{plan ? 'СПЛАНУЙТЕ СВІЙ ДЕНЬ' : 'ЦЕЙ ПЛАН НЕ ЗНАЙДЕНО'}</Text>
+          <Text style={[styles.emptyText, { color: theme.text2, fontFamily: theme.fonts.body }]}>{plan ? 'Додайте місця, які хочете відвідати. Тут можна змінити їхній порядок і час на кожній зупинці.' : 'Поверніться до списку та оберіть інший план.'}</Text>
+          <PlanButton theme={theme} icon="plus" label="Знайти місця" primary onPress={() => navigation.navigate('Main', { screen: 'Places' })} />
         </View>}
       </ScrollView>
     </SafeAreaView>

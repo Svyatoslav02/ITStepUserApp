@@ -25,7 +25,7 @@ jest.mock('@react-navigation/stack', () => ({
     Screen: () => null,
   }),
 }));
-jest.mock('../services/useDayPlan', () => () => ({ stops: [], isReady: true }));
+jest.mock('../services/useDayPlan', () => () => ({ plans: [], isReady: true }));
 jest.mock('../services/cityService', () => ({ getCities: jest.fn(async () => ['City']) }));
 jest.mock('../services/useCities', () => () => ({ cities: ['City'], isLoading: false }));
 jest.mock('../pages/Saved', () => () => null);

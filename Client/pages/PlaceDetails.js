@@ -4,6 +4,8 @@ import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AppContext from '../AppContext';
 import CityHeader from '../navigation/CityHeader';
 import usePlace from '../services/usePlace';
+import usePlacePlans from '../services/usePlacePlans';
+import { getDayPlanStopKey } from '../services/useDayPlan';
 import { EmptyState, ErrorState, LoadingState } from './components/StateViews';
 import FavoriteIcon from './components/FavoriteIcon';
 import StarRating from './components/StarRating';
@@ -26,13 +28,14 @@ const displayLines = (value) => {
 };
 
 export default function PlaceDetails({ navigation, route }) {
-  const { theme, selectedCity, dayPlan, addDayPlanStop, removeDayPlanStop, likedPlaces, setLikedPlaces } = useContext(AppContext);
+  const { theme, selectedCity, likedPlaces, setLikedPlaces } = useContext(AppContext);
   const { placeId } = route.params;
   const city = selectedCity || route.params.city;
   const { place, isLoading, error, retry } = usePlace(city, placeId, 'uk');
   const [failedPhoto, setFailedPhoto] = useState(null);
   const [failedAvatars, setFailedAvatars] = useState([]);
-  const isInDayPlan = dayPlan.some((stop) => stop.city === city && String(stop.placeId) === String(placeId));
+  const { dayPlanKeys, openPlanPicker, planPicker } = usePlacePlans(navigation, city);
+  const isInDayPlan = dayPlanKeys.has(getDayPlanStopKey(city, placeId));
   const liked = place ? likedPlaces.has(place.id) : false;
   const photo = place?.photos?.find(Boolean) || place?.image;
   const reviews = Array.isArray(place?.reviews) ? place.reviews.filter((review) => review && typeof review === 'object') : [];
@@ -86,7 +89,7 @@ export default function PlaceDetails({ navigation, route }) {
             <Text style={[styles.addressText, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.address}</Text>
           </View> : null}
           <View style={styles.actions}>
-            <Pressable onPress={() => isInDayPlan ? removeDayPlanStop(city, place.id) : addDayPlanStop(city, place)} accessibilityRole="button" accessibilityState={{ selected: isInDayPlan }} style={({ pressed }) => buttonStyle(pressed, isInDayPlan ? theme.text : theme.red, isInDayPlan ? theme.red : theme.border)}>
+            <Pressable onPress={() => openPlanPicker(place)} accessibilityRole="button" accessibilityState={{ selected: isInDayPlan }} style={({ pressed }) => buttonStyle(pressed, isInDayPlan ? theme.text : theme.red, isInDayPlan ? theme.red : theme.border)}>
               <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color="#FFFFFF" />
               <Text style={[styles.buttonText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
             </Pressable>
@@ -131,6 +134,7 @@ export default function PlaceDetails({ navigation, route }) {
             })}
           </View>
         </ScrollView>}
+      {planPicker}
     </SafeAreaView>
   );
 }

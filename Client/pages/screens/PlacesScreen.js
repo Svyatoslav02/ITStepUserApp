@@ -82,7 +82,7 @@ const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, 
           <Pressable
             onPress={() => onToggleDayPlan(place)}
             accessibilityRole="button"
-            accessibilityLabel={(isInDayPlan ? 'Прибрати з плану: ' : 'Додати до плану: ') + name}
+            accessibilityLabel={(isInDayPlan ? 'Вибрати інший план: ' : 'Додати до плану: ') + name}
             accessibilityState={{ selected: isInDayPlan }}
             style={({ pressed }) => [s.cardButton, { backgroundColor: isInDayPlan ? theme.text : theme.red }, raisedStyle(pressed, theme, isInDayPlan ? theme.red : theme.border)]}
           >

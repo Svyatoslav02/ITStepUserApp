@@ -11,6 +11,8 @@
     "test:ci": "jest --ci --runInBand --coverage"
   },
   "dependencies": {
+    "@expo-google-fonts/roboto": "^0.4.3",
+    "@expo-google-fonts/roboto-condensed": "^0.4.2",
     "@expo/metro-runtime": "~5.0.5",
     "@expo/vector-icons": "^14.1.0",
     "@react-native-async-storage/async-storage": "2.1.2",
@@ -19,6 +21,7 @@
     "@react-navigation/stack": "^7.12.0",
     "expo": "~53.0.27",
     "expo-asset": "~11.1.7",
+    "expo-font": "~13.3.2",
     "expo-status-bar": "~2.2.3",
     "react": "19.0.0",
     "react-dom": "19.0.0",
@@ -26,6 +29,7 @@
     "react-native-gesture-handler": "~2.24.0",
     "react-native-safe-area-context": "^5.4.0",
     "react-native-screens": "~4.11.1",
+    "react-native-svg": "15.11.2",
     "react-native-web": "^0.20.0"
   },
   "devDependencies": {

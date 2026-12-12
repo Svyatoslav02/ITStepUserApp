@@ -78,7 +78,7 @@ function FormField({
 }
 
 export default function SuggestPlace({ navigation, route }) {
-  const { theme, isDarkMode, selectedCity } = useContext(AppContext);
+  const { theme, selectedCity } = useContext(AppContext);
   const [city, setCity] = useState(route.params?.city || selectedCity || '');
   const [name, setName] = useState('');
   const [category, setCategory] = useState('');
@@ -149,7 +149,7 @@ export default function SuggestPlace({ navigation, route }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+      <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

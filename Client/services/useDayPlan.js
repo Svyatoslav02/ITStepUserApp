@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const DAY_PLAN_KEY = '@ITStepUserApp:dayPlan:v1';
+const DAY_PLANS_KEY = '@ITStepUserApp:dayPlans:v1';
+const LEGACY_DAY_PLAN_KEY = '@ITStepUserApp:dayPlan:v1';
+
 const DEFAULT_VISIT_MINUTES = 60;
 const MIN_VISIT_MINUTES = 5;
 const MAX_VISIT_MINUTES = 480;
@@ -9,18 +11,21 @@ const MAX_VISIT_MINUTES = 480;
 export const getDayPlanStopKey = (city, placeId) =>
   JSON.stringify([String(city), String(placeId)]);
 
+const createPlanId = () =>
+  `plan-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
 const getCoordinates = (place) => {
   const coordinates = place?.coordinates;
   const latitude = coordinates?.latitude ?? place?.latitude;
   const longitude = coordinates?.longitude ?? place?.longitude;
 
   if (
-    !Number.isFinite(latitude)
-    || !Number.isFinite(longitude)
-    || latitude < -90
-    || latitude > 90
-    || longitude < -180
-    || longitude > 180
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    longitude < -180 ||
+    longitude > 180
   ) {
     return null;
   }
@@ -30,20 +35,23 @@ const getCoordinates = (place) => {
 
 const normalizeStop = (stop) => {
   if (
-    !stop
-    || typeof stop.city !== 'string'
-    || stop.city.length === 0
-    || stop.placeId === undefined
-    || stop.placeId === null
+    !stop ||
+    typeof stop.city !== 'string' ||
+    !stop.city.trim() ||
+    stop.placeId === undefined ||
+    stop.placeId === null
   ) {
     return null;
   }
 
   const visitMinutes = Number.parseInt(stop.visitMinutes, 10);
+
   return {
-    city: stop.city,
+    city: stop.city.trim(),
     placeId: String(stop.placeId),
-    name: typeof stop.name === 'string' && stop.name.trim() ? stop.name : 'Місце без назви',
+    name: typeof stop.name === 'string' && stop.name.trim()
+      ? stop.name
+      : 'Місце без назви',
     address: typeof stop.address === 'string' ? stop.address : '',
     photo: typeof stop.photo === 'string' ? stop.photo : null,
     coordinates: getCoordinates(stop),
@@ -53,55 +61,152 @@ const normalizeStop = (stop) => {
   };
 };
 
+const normalizeStops = (stops) => {
+  const result = [];
+  const seen = new Set();
+
+  (Array.isArray(stops) ? stops : []).forEach((item) => {
+    const stop = normalizeStop(item);
+
+    if (!stop) return;
+
+    const key = getDayPlanStopKey(stop.city, stop.placeId);
+
+    if (seen.has(key)) return;
+
+    seen.add(key);
+    result.push(stop);
+  });
+
+  return result;
+};
+
+const normalizePlan = (plan) => {
+  if (!plan || typeof plan !== 'object') return null;
+
+  const date =
+    typeof plan.date === 'string' && plan.date.trim()
+      ? plan.date.trim()
+      : null;
+
+  const title =
+    typeof plan.title === 'string' && plan.title.trim()
+      ? plan.title.trim()
+      : date
+        ? `План на ${date}`
+        : 'Мій план';
+
+  return {
+    id: typeof plan.id === 'string' && plan.id
+      ? plan.id
+      : createPlanId(),
+    title,
+    date,
+    stops: normalizeStops(plan.stops),
+  };
+};
+
+const normalizePlans = (value) => {
+  if (!Array.isArray(value)) {
+    throw new Error('Stored day plans must be an array.');
+  }
+
+  const result = [];
+  const seenIds = new Set();
+
+  value.forEach((item) => {
+    const plan = normalizePlan(item);
+
+    if (!plan || seenIds.has(plan.id)) return;
+
+    seenIds.add(plan.id);
+    result.push(plan);
+  });
+
+  return result;
+};
+
+const loadPlans = async () => {
+  const storedPlans = await AsyncStorage.getItem(DAY_PLANS_KEY);
+
+  if (storedPlans !== null) {
+    return normalizePlans(JSON.parse(storedPlans));
+  }
+
+  const legacyValue = await AsyncStorage.getItem(LEGACY_DAY_PLAN_KEY);
+
+  if (legacyValue === null) {
+    return [];
+  }
+
+  const legacyStops = JSON.parse(legacyValue);
+
+  if (!Array.isArray(legacyStops)) {
+    throw new Error('Legacy day plan must be an array.');
+  }
+
+  const stops = normalizeStops(legacyStops);
+
+  if (stops.length === 0) {
+    return [];
+  }
+
+  return [{
+    id: 'legacy-day-plan',
+    title: 'Мій план',
+    date: null,
+    stops,
+  }];
+};
+
 export default function useDayPlan() {
-  const [stops, setStops] = useState([]);
+  const [plans, setPlans] = useState([]);
   const [isReady, setIsReady] = useState(false);
   const [canPersist, setCanPersist] = useState(false);
   const [storageError, setStorageError] = useState(false);
-  const stopsRef = useRef([]);
+
+  const plansRef = useRef([]);
   const writeQueueRef = useRef(Promise.resolve());
+
+  const commitPlans = useCallback((updater) => {
+    const nextPlans =
+      typeof updater === 'function'
+        ? updater(plansRef.current)
+        : updater;
+
+    plansRef.current = nextPlans;
+    setPlans(nextPlans);
+
+    return nextPlans;
+  }, []);
 
   useEffect(() => {
     let isActive = true;
 
-    const restoreStops = async () => {
+    const restorePlans = async () => {
       try {
-        const storedValue = await AsyncStorage.getItem(DAY_PLAN_KEY);
-        let parsedStops = [];
-
-        if (storedValue) {
-          const parsedValue = JSON.parse(storedValue);
-          if (!Array.isArray(parsedValue)) {
-            throw new Error('Stored day plan is not a list.');
-          }
-          parsedStops = parsedValue.map(normalizeStop).filter(Boolean);
-        }
-
-        const uniqueStops = parsedStops.filter((stop, index, list) => (
-          list.findIndex((candidate) => (
-            getDayPlanStopKey(candidate.city, candidate.placeId)
-            === getDayPlanStopKey(stop.city, stop.placeId)
-          )) === index
-        ));
+        const savedPlans = await loadPlans();
 
         if (!isActive) return;
-        stopsRef.current = uniqueStops;
-        setStops(uniqueStops);
+
+        plansRef.current = savedPlans;
+        setPlans(savedPlans);
         setCanPersist(true);
         setStorageError(false);
       } catch (error) {
         if (isActive) {
-          // Do not replace saved data with an empty list if reading storage failed.
           setCanPersist(false);
           setStorageError(true);
-          console.error('Не вдалося завантажити план дня:', error);
+          console.error('Не вдалося завантажити плани:', error);
         }
       } finally {
-        if (isActive) setIsReady(true);
+        if (isActive) {
+          setIsReady(true);
+        }
       }
     };
 
-    restoreStops();
+    restorePlans();
 
     return () => {
       isActive = false;
@@ -109,90 +214,193 @@ export default function useDayPlan() {
   }, []);
 
   useEffect(() => {
-    stopsRef.current = stops;
     if (!isReady || !canPersist) return;
+
+    const plansToSave = plans;
 
     writeQueueRef.current = writeQueueRef.current
       .catch(() => undefined)
-      .then(() => AsyncStorage.setItem(DAY_PLAN_KEY, JSON.stringify(stops)))
+      .then(() =>
+        AsyncStorage.setItem(
+          DAY_PLANS_KEY,
+          JSON.stringify(plansToSave)
+        )
+      )
       .then(() => setStorageError(false))
       .catch((error) => {
         setStorageError(true);
-        console.error('Не вдалося зберегти план дня:', error);
+        console.error('Не вдалося зберегти плани:', error);
       });
-  }, [canPersist, isReady, stops]);
+  }, [plans, isReady, canPersist]);
 
-  const addStop = useCallback((city, place) => {
-    if (!city || !place || place.id === undefined || place.id === null) return;
-    const key = getDayPlanStopKey(city, place.id);
-    if (stopsRef.current.some((stop) => getDayPlanStopKey(stop.city, stop.placeId) === key)) return;
+  const createPlan = useCallback(({ title = '', date = '' } = {}) => {
+    const normalizedTitle = title.trim();
+    const normalizedDate = date.trim();
 
-    const nextStops = [
-      ...stopsRef.current,
-      normalizeStop({
-        city,
-        placeId: place.id,
-        name: place.name || place.title,
-        address: place.address,
-        photo: place.photos?.[0] || place.image,
-        coordinates: getCoordinates(place),
-        visitMinutes: DEFAULT_VISIT_MINUTES,
-      }),
-    ].filter(Boolean);
+    if (!normalizedTitle && !normalizedDate) {
+      return null;
+    }
 
-    stopsRef.current = nextStops;
-    setStops(nextStops);
-  }, []);
+    const newPlan = {
+      id: createPlanId(),
+      title: normalizedTitle || `План на ${normalizedDate}`,
+      date: normalizedDate || null,
+      stops: [],
+    };
 
-  const removeStop = useCallback((city, placeId) => {
-    const key = getDayPlanStopKey(city, placeId);
-    const nextStops = stopsRef.current.filter(
-      (stop) => getDayPlanStopKey(stop.city, stop.placeId) !== key
+    commitPlans((current) => [...current, newPlan]);
+
+    return newPlan;
+  }, [commitPlans]);
+
+  const deletePlan = useCallback((planId) => {
+    commitPlans((current) =>
+      current.filter((plan) => plan.id !== planId)
     );
-    stopsRef.current = nextStops;
-    setStops(nextStops);
-  }, []);
+  }, [commitPlans]);
 
-  const moveStop = useCallback((city, placeId, direction) => {
-    if (direction !== -1 && direction !== 1) return;
-    const key = getDayPlanStopKey(city, placeId);
-    const currentIndex = stopsRef.current.findIndex(
-      (stop) => getDayPlanStopKey(stop.city, stop.placeId) === key
+  const addStopToPlan = useCallback((planId, city, place) => {
+    if (!planId || !city || !place || place.id == null) {
+      return false;
+    }
+
+    const stop = normalizeStop({
+      city,
+      placeId: place.id,
+      name: place.name || place.title,
+      address: place.address,
+      photo: place.photos?.[0] || place.image,
+      coordinates: place.coordinates,
+      visitMinutes: DEFAULT_VISIT_MINUTES,
+    });
+
+    if (!stop) return false;
+
+    const key = getDayPlanStopKey(stop.city, stop.placeId);
+    let added = false;
+
+    commitPlans((current) =>
+      current.map((plan) => {
+        if (plan.id !== planId) return plan;
+
+        const alreadyExists = plan.stops.some(
+          (item) =>
+            getDayPlanStopKey(item.city, item.placeId) === key
+        );
+
+        if (alreadyExists) return plan;
+
+        added = true;
+
+        return {
+          ...plan,
+          stops: [...plan.stops, stop],
+        };
+      })
     );
-    const nextIndex = currentIndex + direction;
-    if (currentIndex < 0 || nextIndex < 0 || nextIndex >= stopsRef.current.length) return;
 
-    const nextStops = [...stopsRef.current];
-    [nextStops[currentIndex], nextStops[nextIndex]] = [nextStops[nextIndex], nextStops[currentIndex]];
-    stopsRef.current = nextStops;
-    setStops(nextStops);
-  }, []);
+    return added;
+  }, [commitPlans]);
 
-  const updateVisitMinutes = useCallback((city, placeId, value) => {
-    const visitMinutes = Number.parseInt(value, 10);
-    if (!Number.isFinite(visitMinutes)) return;
-
+  const removeStopFromPlan = useCallback((planId, city, placeId) => {
     const key = getDayPlanStopKey(city, placeId);
-    const nextStops = stopsRef.current.map((stop) => (
-      getDayPlanStopKey(stop.city, stop.placeId) === key
-        ? {
-          ...stop,
-          visitMinutes: Math.min(MAX_VISIT_MINUTES, Math.max(MIN_VISIT_MINUTES, visitMinutes)),
-        }
-        : stop
-    ));
 
-    stopsRef.current = nextStops;
-    setStops(nextStops);
-  }, []);
+    commitPlans((current) =>
+      current.map((plan) =>
+        plan.id !== planId
+          ? plan
+          : {
+            ...plan,
+            stops: plan.stops.filter(
+              (stop) =>
+                getDayPlanStopKey(stop.city, stop.placeId) !== key
+            ),
+          }
+      )
+    );
+  }, [commitPlans]);
+
+  const moveStopInPlan = useCallback(
+    (planId, city, placeId, direction) => {
+      if (direction !== -1 && direction !== 1) return;
+
+      const key = getDayPlanStopKey(city, placeId);
+
+      commitPlans((current) =>
+        current.map((plan) => {
+          if (plan.id !== planId) return plan;
+
+          const index = plan.stops.findIndex(
+            (stop) =>
+              getDayPlanStopKey(stop.city, stop.placeId) === key
+          );
+
+          const nextIndex = index + direction;
+
+          if (
+            index < 0 ||
+            nextIndex < 0 ||
+            nextIndex >= plan.stops.length
+          ) {
+            return plan;
+          }
+
+          const nextStops = [...plan.stops];
+
+          [nextStops[index], nextStops[nextIndex]] = [
+            nextStops[nextIndex],
+            nextStops[index],
+          ];
+
+          return { ...plan, stops: nextStops };
+        })
+      );
+    },
+    [commitPlans]
+  );
+
+  const updateVisitMinutesInPlan = useCallback(
+    (planId, city, placeId, value) => {
+      const minutes = Number.parseInt(value, 10);
+
+      if (!Number.isFinite(minutes)) return;
+
+      const key = getDayPlanStopKey(city, placeId);
+
+      commitPlans((current) =>
+        current.map((plan) =>
+          plan.id !== planId
+            ? plan
+            : {
+              ...plan,
+              stops: plan.stops.map((stop) =>
+                getDayPlanStopKey(stop.city, stop.placeId) === key
+                  ? {
+                    ...stop,
+                    visitMinutes: Math.min(
+                      MAX_VISIT_MINUTES,
+                      Math.max(MIN_VISIT_MINUTES, minutes)
+                    ),
+                  }
+                  : stop
+              ),
+            }
+        )
+      );
+    },
+    [commitPlans]
+  );
 
   return {
-    stops,
+    plans,
     isReady,
     storageError,
-    addStop,
-    removeStop,
-    moveStop,
-    updateVisitMinutes,
+
+    createPlan,
+    deletePlan,
+    addStopToPlan,
+    removeStopFromPlan,
+    moveStopInPlan,
+    updateVisitMinutesInPlan,
   };
 }

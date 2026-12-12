@@ -16,11 +16,7 @@ React Native app built with Expo. To run it from a fresh clone:
    npm ci
    ```
 
-4. Copy `.env.example` to `.env` and put your own OpenWeather API key in `EXPO_PUBLIC_OPENWEATHER_API_KEY`. The app still starts without a key, but live weather will be unavailable.
-
-   ```bash
-   cp .env.example .env
-   ```
+4. `npm ci` creates `.env` from `.env.example` automatically when `.env` is missing, and keeps an existing `.env` untouched. Add your own OpenWeather API key to `EXPO_PUBLIC_OPENWEATHER_API_KEY` if you want live weather; the app still starts without a key.
 
 5. Start Expo and scan the QR code with Expo Go:
 

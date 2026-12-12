@@ -27,6 +27,7 @@
     },
     "plugins": [
       "expo-asset",
+      "expo-font",
       [
         "expo-location",
         {

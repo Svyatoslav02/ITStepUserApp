@@ -27,7 +27,13 @@
     },
     "plugins": [
       "expo-asset",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Ваше місцезнаходження потрібне, щоб визначати відстань до місць поруч."
+        }
+      ]
     ]
   }
 }

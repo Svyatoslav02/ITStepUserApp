@@ -12,6 +12,14 @@ export default function HeaderActions({ navigation, contactsActive = false }) {
         <MaterialCommunityIcons name="account-outline" size={28} color={theme.text} />
       </Pressable>
       <Pressable
+        onPress={() => navigation.navigate('SuggestPlace', { city: selectedCity || '' })}
+        accessibilityRole="button"
+        accessibilityLabel="Запропонувати відсутнє місце"
+        style={({ pressed }) => [styles.action, { opacity: pressed ? 0.7 : 1 }]}
+      >
+        <MaterialCommunityIcons name="map-marker-plus-outline" size={25} color={theme.text} />
+      </Pressable>
+      <Pressable
         onPress={() => selectedCity ? navigation.navigate('Main', { screen: 'Contacts' }) : navigation.navigate('Contacts')}
         disabled={contactsActive}
         accessibilityRole="button"

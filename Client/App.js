@@ -19,6 +19,7 @@ import Contacts from './pages/Contacts';
 import DayPlan from './pages/DayPlan';
 import DayPlans from './pages/DayPlans';
 import CitySelectScreen from './pages/CitySelectScreen';
+import SuggestPlace from './pages/SuggestPlace';
 import AppContext from './AppContext';
 import lightTheme from './theme';
 import useUserLocation from './services/useUserLocation';
@@ -181,6 +182,7 @@ export default function App() {
             <Stack.Screen name="Contacts" component={Contacts} />
             <Stack.Screen name="PlanDetails" component={DayPlan} />
             <Stack.Screen name="DayPlans" component={DayPlans} />
+            <Stack.Screen name="SuggestPlace" component={SuggestPlace} />
           </Stack.Navigator>
         </NavigationContainer>
       )}

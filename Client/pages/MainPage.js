@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { SafeAreaView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AppContext from '../AppContext';
 import CityTabBar from '../navigation/CityTabBar';
@@ -37,7 +38,7 @@ function CitySection({ children }) {
   const { selectedCity, theme, navigation, isLoading, error, data, retry } = useContext(CityTabsContext);
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: theme.bg }]}>
       <CityHeader city={selectedCity} navigation={navigation} />
       {isLoading ? <LoadingState message="Завантаження даних міста…" theme={theme} /> : error || !data ? (
         <ErrorState message="Не вдалося завантажити дані міста. Перевірте інтернет-з’єднання." onRetry={retry} theme={theme} />

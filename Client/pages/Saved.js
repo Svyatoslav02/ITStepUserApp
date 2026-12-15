@@ -1,5 +1,6 @@
 import React, { useContext, useMemo, useState } from 'react';
-import { Pressable, SafeAreaView, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AppContext from '../AppContext';
 import CityHeader from '../navigation/CityHeader';

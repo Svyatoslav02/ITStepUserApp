@@ -2,7 +2,6 @@ import React, { useContext, useRef, useState } from 'react';
 import {
   FlatList,
   Pressable,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
@@ -10,6 +9,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import AppContext from '../AppContext';
 import useCities from '../services/useCities';

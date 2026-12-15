@@ -40,6 +40,13 @@ pnpm-debug.log*
 *.mobileprovision
 *.pem
 
+# Python backend
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+db.sqlite3
+
 # Operating system, editor, and TypeScript files
 .DS_Store
 Thumbs.db

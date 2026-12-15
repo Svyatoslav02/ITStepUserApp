@@ -1,0 +1,137 @@
+from django.http import Http404, JsonResponse
+from django.views.decorators.http import require_GET
+
+from .models import Category, City, HistoryEntry, Hotel, Place
+
+
+def _language(request):
+    return "en" if request.GET.get("lang", "uk").lower().startswith("en") else "uk"
+
+
+def _city(request):
+    city_key = request.GET.get("city", "").strip()
+    if not city_key:
+        return None
+    try:
+        return City.objects.get(name__iexact=city_key)
+    except City.DoesNotExist as exc:
+        raise Http404("Місто не знайдено") from exc
+
+
+def _localized(value, language):
+    if not isinstance(value, dict):
+        return value
+    return value.get(language, value.get("uk"))
+
+
+def _entry_payload(entry, hotel=False):
+    payload = dict(entry.extra or {})
+    payload.update({
+        "id": entry.legacy_id,
+        "name": entry.name,
+        "category": "hotels" if hotel else entry.category,
+        "description": entry.description,
+        "rating": float(entry.rating) if entry.rating is not None else None,
+        "reviewCount": entry.review_count,
+        "address": entry.address,
+        "coordinates": entry.coordinates,
+        "contacts": entry.contacts,
+        "workingHours": entry.working_hours,
+        "photos": entry.photos or [],
+    })
+    return payload
+
+
+@require_GET
+def health(_request):
+    return JsonResponse({"status": "ok"})
+
+
+@require_GET
+def cities(_request):
+    data = [
+        {
+            "id": city.pk,
+            "name": city.name,
+            "slug": city.slug,
+            "coordinates": city.coordinates,
+        }
+        for city in City.objects.all()
+    ]
+    return JsonResponse(data, safe=False)
+
+
+@require_GET
+def categories(request):
+    language = _language(request)
+    data = [
+        {"id": category.pk, "icon": category.icon, "name": category.name_en if language == "en" else category.name_uk}
+        for category in Category.objects.all()
+    ]
+    return JsonResponse(data, safe=False)
+
+
+@require_GET
+def places(request):
+    city = _city(request)
+    if city is None:
+        return JsonResponse({"error": "Потрібно вказати місто."}, status=400)
+    return JsonResponse([_entry_payload(item) for item in Place.objects.filter(city=city)], safe=False)
+
+
+@require_GET
+def hotels(request):
+    city = _city(request)
+    if city is None:
+        return JsonResponse({"error": "Потрібно вказати місто."}, status=400)
+    return JsonResponse([_entry_payload(item, hotel=True) for item in Hotel.objects.filter(city=city)], safe=False)
+
+
+@require_GET
+def place(request):
+    city = _city(request)
+    raw_id = request.GET.get("id", "")
+    if city is None or not raw_id.isdigit():
+        return JsonResponse({"error": "Потрібно вказати місто та коректний ID місця."}, status=400)
+    place_item = Place.objects.filter(city=city, legacy_id=int(raw_id)).first()
+    if place_item is not None:
+        return JsonResponse(_entry_payload(place_item))
+    hotel_item = Hotel.objects.filter(city=city, legacy_id=int(raw_id)).first()
+    if hotel_item is not None:
+        return JsonResponse(_entry_payload(hotel_item, hotel=True))
+    return JsonResponse(None, safe=False)
+
+
+@require_GET
+def history(request):
+    city = _city(request)
+    if city is None:
+        return JsonResponse({"error": "Потрібно вказати місто."}, status=400)
+    language = _language(request)
+    entries = HistoryEntry.objects.filter(city=city, language=language)
+    if language != "uk" and not entries.exists():
+        entries = HistoryEntry.objects.filter(city=city, language="uk")
+    data = []
+    for entry in entries:
+        payload = dict(entry.extra or {})
+        payload.update({
+            "title": entry.title,
+            "text": entry.text,
+            "image": entry.image,
+            "imageCredit": entry.image_credit,
+            "imageSource": entry.image_source,
+        })
+        data.append(payload)
+    return JsonResponse(data, safe=False)
+
+
+@require_GET
+def city_content(request):
+    city = _city(request)
+    if city is None:
+        return JsonResponse({"error": "Потрібно вказати місто."}, status=400)
+    return JsonResponse({
+        "coordinates": city.coordinates,
+        "weather": _localized(city.weather, _language(request)),
+        "events": _localized(city.events, _language(request)) or [],
+    })

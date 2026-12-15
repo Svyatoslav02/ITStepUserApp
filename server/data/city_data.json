@@ -1,0 +1,907 @@
+{
+  "cities": {
+    "Івано-Франківськ": {
+      "weather": {
+        "uk": {
+          "temp": "+20°C",
+          "humidity": "70%",
+          "wind": "10 км/год",
+          "icon": "sun"
+        }
+      },
+      "history": {
+        "uk": [
+          {
+            "title": "Заснування міста",
+            "image": "https://upload.wikimedia.org/wikipedia/commons/4/48/%D0%A0%D0%B0%D1%82%D1%83%D1%88%D0%B0_%D0%B2_%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D1%83.jpg",
+            "imageCredit": "Фото: Ryzhkov Sergey / Wikimedia Commons, CC BY-SA 4.0",
+            "imageSource": "https://commons.wikimedia.org/wiki/File:Ратуша_в_Івано-Франківську.jpg",
+            "text": "Івано-Франківськ, до 1962 року знаний як Станиславів, розташований на Покутській рівнинній території південно-західної України, між річками Бистриця Надвірнянська та Бистриця Солотвинська.\n\nЦе обласний центр Івано-Франківської області, важливий економічний і культурний центр Прикарпаття та один із трьох головних центрів історико-географічного регіону Галичина.\n\nМісто було засноване 1662 року галицьким старостою Андрієм Потоцьким на землях села Заболоття. Воно спочатку планувалося як фортеця для захисту від набігів кримських татар. Фортецю у формі шестикутника з бастіонами спроєктовано архітектором Франсуа Корассіні, будівництво тривало всього 5 місяців.\n\nНазва Станиславів походить від імені сина Потоцького — Станислава, а також Святого Станислава — покровителя родини. Місто отримало магдебурзьке право 8 травня 1662 року, а в 1663 році король Ян ІІ Казимир затвердив герб із відчиненою брамою, трьома вежами та хрестом Пилява.\n\nУ 1962 році місто було перейменоване на Івано-Франківськ на честь українського письменника і громадського діяча Івана Франка. Вже на ранніх етапах розвитку місто стало багатонаціональним і важливим культурним та економічним центром Прикарпаття."
+          },
+          {
+            "title": "Фортеця та містобудування",
+            "image": "https://upload.wikimedia.org/wikipedia/commons/4/47/Town_hall%2C_Ivano-Frankivsk.jpg",
+            "imageCredit": "Фото: Andrii Prokopov86 / Wikimedia Commons, CC BY-SA 4.0",
+            "imageSource": "https://commons.wikimedia.org/wiki/File:Town_hall,_Ivano-Frankivsk.jpg",
+            "text": "Фортеця Станиславова мала унікальну для Східної Європи структуру. Оборонні мури з дубовими палями, земляний вал шириною до 30 метрів, широкий рів, бастіони й редути — усе було зведено за стандартами французької військової інженерії.\n\nОснову містобудування становила площа Ринок та ратуша — адміністративний і архітектурний центр. У 1672 році дерев'яні укріплення замінено на муровані, зведено кам’яні брами: Галицьку та Тисменицьку.\n\nМісто активно розвивалось — від зростання ремесел і торгівлі до появи Академії при колегіаті, лікарень та громадських установ. Уже до кінця XVII ст. Станиславів став відомим центром ярмарків, шкіряного виробництва та перських товарів."
+          },
+          {
+            "title": "Цікаві факти про Івано-Франківськ",
+            "image": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Ivano-Frankivsk_town_hall.jpg",
+            "imageCredit": "Фото: Xsandriel / Wikimedia Commons, CC BY-SA 4.0",
+            "imageSource": "https://commons.wikimedia.org/wiki/File:Ivano-Frankivsk_town_hall.jpg",
+            "text": "Гуляючи по Івано-Франківську, ви часто зустрінете назви «Станіслав» або «Станіславів». Це стара назва міста, якою воно користувалось з 1662 до 1962 року. Нову назву — Івано-Франківськ — отримало 9 листопада 1962 року на честь 300-річчя міста та українського письменника Івана Франка.\n\nНасправді, поселення на цій території існували ще раніше — Княгиня і Заболоття були тут задовго до 1662 року.\n\nСпочатку місто будували як фортецю з дерев’яними, а згодом кам’яними стінами, земляним валом і ровом.\n\nРатуша Івано-Франківська — унікальна будівля в стилі функціоналізму, зовнішній вигляд якої змінювався чотири рази. Вона — єдина в Європі з позолоченим шоломоподібним куполом.\n\nНайстарша частина міста — площа Ринок, що колись називалась площею Смерті через страти, які там проводили. Легенди розповідають про привидів опришків, що досі блукають цими місцями.\n\nУ 1919 році місто на кілька місяців було столицею ЗУНР, приймалися найважливіші рішення.\n\nВ Івано-Франківську є пам’ятник яйцю — унікальний в Європі.\n\nОдне з перших міст Західної України, що отримало електропостачання — перші лампочки запалили на залізничному вокзалі у XIX столітті."
+          }
+        ]
+      },
+      "places": {
+        "uk": [
+          {
+            "id": 1,
+            "name": "Ресторан \"Десятка\"",
+            "category": "food",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9200388,
+              "longitude": 24.7118453
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Затишний ресторан із балканською кухнею, коктейлями та можливістю перегляду спортивних трансляцій у стильному інтер’єрі з цегляними стінами.",
+            "rating": 4.7,
+            "photos": [
+              "https://beerclub10.if.ua/wp-content/uploads/2024/11/IMG_3078-44.webp"
+            ],
+            "address": "Вул. Шашкевича, 4, Івано-Франківськ, Івано-Франківська область, 76018"
+          },
+          {
+            "id": 2,
+            "name": "Vitaliano Pizza",
+            "category": "food",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Популярна піцерія з широким вибором піци та зручними опціями доставки.",
+            "rating": 4.8,
+            "photos": [
+              "https://lh3.googleusercontent.com/p/AF1QipOAD4duBjCJxjM2ZDmnq2ZB78SHH7uO6JrkqcYo=s1360-w1360-h1020-rw"
+            ],
+            "address": "Вул. Залізнична, 4а, Івано-Франківськ, Івано-Франківська область, 76018"
+          },
+          {
+            "id": 3,
+            "name": "Ambasada",
+            "category": "food",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9207924,
+              "longitude": 24.7115394
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Стильний ресторан із вишуканою кухнею, коктейлями та вегетаріанськими стравами в центрі міста.",
+            "rating": 4.8,
+            "photos": [
+              "https://lh3.googleusercontent.com/p/AF1QipNz_cz4PBkrb5pS8JgrCm-1NKqScXNzzrxh9-gz=s1360-w1360-h1020-rw"
+            ],
+            "address": "Площа Міцкевича, 4, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 4,
+            "name": "Cruce de Gustos",
+            "category": "food",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Ресторан із вишуканою європейською кухнею та унікальною атмосферою.",
+            "rating": 4.6,
+            "photos": [
+              "https://cruce-de-gustos.com.ua/wp-content/uploads/2020/12/photo_2020-12-17_11-32-21-1.jpg"
+            ],
+            "address": "Вул. Галицька, 7, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 5,
+            "name": "Ратуша Івано-Франківська",
+            "category": "culture",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9227528,
+              "longitude": 24.710378
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Історична будівля в стилі функціоналізму з позолоченим куполом, музей історії міста.",
+            "rating": 4.6,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Ivano-FrankivskRatusha.jpg/1920px-Ivano-FrankivskRatusha.jpg"
+            ],
+            "address": "Площа Ринок, 1, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 6,
+            "name": "Катедральний собор Воскресіння Христового",
+            "category": "culture",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Вражаючий бароковий собор, важливий релігійний та культурний центр міста.",
+            "rating": 4.9,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/4/4a/Cathedral_in_Ivano-Frankivsk.jpg"
+            ],
+            "address": "Вул. Гетьмана Мазепи, 1, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 7,
+            "name": "Музей мистецтв Прикарпаття",
+            "category": "culture",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9237568,
+              "longitude": 24.7091282
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Музей із колекцією сакрального мистецтва та творів місцевих художників.",
+            "rating": 4.5,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/7/78/%D0%9A%D0%BE%D0%BB%D0%B5%D0%B3%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D0%BA%D0%BE%D1%81%D1%82%D0%B5%D0%BB_%D0%9F%D1%80%D0%B8%D1%81%D0%B2%D1%8F%D1%82%D0%BE%D1%97_%D0%94%D1%96%D0%B2%D0%B8_%D0%9C%D0%B0%D1%80%D1%96%D1%97.jpg"
+            ],
+            "address": "Площа Шептицького, 8, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 8,
+            "name": "Обласна музична філармонія",
+            "category": "culture",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Центр музичної культури з концертами класичної та сучасної музики.",
+            "rating": 4.7,
+            "photos": [
+              "https://gloshistorii.pl/wp-content/uploads/2018/07/dsc_0042-1024x683.jpg"
+            ],
+            "address": "Вул. Леся Курбаса, 3, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 9,
+            "name": "Музей Небесної Сотні",
+            "category": "culture",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9155914,
+              "longitude": 24.7101992
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Музей, присвячений героям Небесної Сотні, з експозиціями про Євромайдан.",
+            "rating": 4.8,
+            "photos": [
+              "https://files.ratelist.top/uploads/images/bs/56099/photos/aed8a9d88ff3c6117e3259b1744cbdc9-original.webp"
+            ],
+            "address": "Вул. Гетьмана Мазепи, 1, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 10,
+            "name": "Івано-Франківський драмтеатр",
+            "category": "culture",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Театр із різноманітними виставами, від класики до сучасних постановок.",
+            "rating": 4.6,
+            "photos": [
+              "https://cdn.places.in.ua/enterprises/20105/photos/63299391482167582_thumb.jpg"
+            ],
+            "address": "Вул. Незалежності, 42, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 11,
+            "name": "Меморіальний сквер",
+            "category": "culture",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9166003,
+              "longitude": 24.7168681
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Тихе місце для вшанування пам’яті з історичними пам’ятниками.",
+            "rating": 4.5,
+            "photos": [
+              "https://www.mvk.if.ua/uploads/posts/2016-05/1462346433_1.jpg"
+            ],
+            "address": "Вул. Мельничука, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 12,
+            "name": "Міське озеро",
+            "category": "nature",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9155198,
+              "longitude": 24.6909386
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Мальовниче озеро в центрі міста, ідеальне місце для прогулянок та відпочинку.",
+            "rating": 4.7,
+            "photos": [
+              "https://versii.if.ua/wp-content/uploads/2025/03/miske_ozero-1024x576.jpg"
+            ],
+            "address": "Вул. Гетьмана Мазепи, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 13,
+            "name": "Парк імені Тараса Шевченка",
+            "category": "nature",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.91039,
+              "longitude": 24.69433
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Великий парк із зеленими алеями, фонтанами та зонами для відпочинку.",
+            "rating": 4.6,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/d/d5/%D0%A4%D0%BE%D0%BD%D1%82%D0%B0%D0%BD_%D0%B2_%D0%A6%D0%9F%D0%9A%D1%96%D0%92_%D1%96%D0%BC._%D0%A2.%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%B0.jpg"
+            ],
+            "address": "Вул. Шевченка, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 14,
+            "name": "Ботанічний сад",
+            "category": "nature",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9436756,
+              "longitude": 24.679052
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Тихе місце з різноманітними рослинами, ідеальне для спокійних прогулянок.",
+            "rating": 4.4,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/c/c7/Curitiba_Botanic_Garden.jpg"
+            ],
+            "address": "Вул. Карпатська, 15, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 15,
+            "name": "Панорама Плаза",
+            "category": "shopping",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Сучасний торговельний центр із магазинами одягу, техніки та ресторанами.",
+            "rating": 4.5,
+            "photos": [
+              "https://novobudovy.com/images/wm/1f9db9c32e628c6e376528d1f9a10118.jpg"
+            ],
+            "address": "Вул. Північний Бульвар, 2А, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 16,
+            "name": "Велес Мол",
+            "category": "shopping",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.939547,
+              "longitude": 24.7382592
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Торговий центр із широким вибором магазинів та розважальних зон.",
+            "rating": 4.4,
+            "photos": [
+              "https://galka.if.ua/app/uploads/2023/08/eZy-Watermark_25-08-2023_03-49-34-8970PM.jpeg"
+            ],
+            "address": "Вул. Галицька, 201, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 17,
+            "name": "Пасаж",
+            "category": "shopping",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.92101,
+              "longitude": 24.7083357
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Затишний торговий центр із бутиками та кав’ярнями в центрі міста.",
+            "rating": 4.3,
+            "photos": [
+              "https://ivano-frankivsk.bestrest.com.ua/sites/default/files/styles/thumb-1000x700px-zaokruglennya/public/images/info/39578/top-39578.jpg?itok=SMLxQyGG"
+            ],
+            "address": "Вул. Незалежності, 19, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 18,
+            "name": "Менс Простір",
+            "category": "shopping",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9484328,
+              "longitude": 24.6902348
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Магазин для чоловіків із одягом, аксесуарами та барбершопом.",
+            "rating": 4.6,
+            "photos": [
+              "https://mens.com.ua/wp-content/uploads/2020/10/00004.jpg"
+            ],
+            "address": "Вул. Гетьмана Мазепи, 6, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 19,
+            "name": "City Plaza",
+            "category": "shopping",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Торговий центр із різноманітними магазинами та фудкортом.",
+            "rating": 4.5,
+            "photos": [
+              "https://cf.bstatic.com/xdata/images/hotel/max1024x768/504242144.jpg?k=6c2ab1f3bd6a671655cd3391bc9f69e7766139424ea9b03b4c442a9838482638&o=&hp=1"
+            ],
+            "address": "Вул. Галицька, 112, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 20,
+            "name": "Fly Kids",
+            "category": "entertainment",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9412345,
+              "longitude": 24.7386665
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Найбільший дитячий розважальний комплекс із батутами, лабіринтами, гірками та анімаційними програмами.",
+            "rating": 4.7,
+            "photos": [
+              "https://veles.in.ua/wp-content/uploads/2023/08/DSC_3409_resized-1-768x513.jpg"
+            ],
+            "address": "Вул. Вовчинецька, 225А, ТРЦ Велес, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 21,
+            "name": "Парк веселих розваг",
+            "category": "entertainment",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Сімейний розважальний центр із атракціонами, ігровими зонами та організацією дитячих свят.",
+            "rating": 4.3,
+            "photos": [
+              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSpJySb3jh_5b7BEZ3LEFb3qdYFgKKabvLlg&s"
+            ],
+            "address": "Вул. Вовчинецька, 76000"
+          },
+          {
+            "id": 22,
+            "name": "Unit Game Space",
+            "category": "entertainment",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Ігровий простір із сучасними консолями, VR-іграми та організацією турнірів.",
+            "rating": 4.6,
+            "photos": [
+              "https://veles.in.ua/wp-content/uploads/2024/07/YUnit-pryyednujsya-do-gry.png"
+            ],
+            "address": "Вул. Гетьмана Мазепи, 6, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 23,
+            "name": "Чубі Бум",
+            "category": "entertainment",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9199001,
+              "longitude": 24.6979867
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Багатоповерховий розважальний центр із мотузковим парком, батутами та віртуальною реальністю.",
+            "rating": 4.8,
+            "photos": [
+              "https://eventlocations.com.ua//assets/cache_image/assets/gallery/553/1737_4096x4096_d20.jpg"
+            ],
+            "address": "Вул. Південний бульвар, 36В, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 24,
+            "name": "Парк атракціонів Лис Микита",
+            "category": "entertainment",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.909866,
+              "longitude": 24.6942037
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Парк із різноманітними атракціонами для дітей і дорослих, ідеальний для сімейного відпочинку.",
+            "rating": 4.5,
+            "photos": [
+              "https://firtka.if.ua/media/cache/blog_thumb/data/blog/295786/290c25d01368b75848719ddeeb7ae2fa.jpeg"
+            ],
+            "address": "Вул. Гетьмана Мазепи, Івано-Франківський, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 25,
+            "name": "Kids Club",
+            "category": "entertainment",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9060489,
+              "longitude": 24.6715372
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Дитячий клуб із ігровими зонами, майстер-класами та організацією свят.",
+            "rating": 4.4,
+            "photos": [
+              "https://passport-cdn.kiwicollection.com/blog/drive/uploads/2020/05/102272-14-Kids-Club-Grand-Velas-Los-Cabos-1.jpg"
+            ],
+            "address": "Вул. Мулика, 21, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 26,
+            "name": "Кінотеатр \"Люм’єр\"",
+            "category": "entertainment",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9205942,
+              "longitude": 24.7104248
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Сучасний кінотеатр із комфортними залами, новинками кінопрокату та 3D-показами.",
+            "rating": 4.6,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Lumiere_cinema_in_Ivano-Frankivsk.jpg/1200px-Lumiere_cinema_in_Ivano-Frankivsk.jpg"
+            ],
+            "address": "Вул. Грушевського, 3, Івано-Франківськ, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 27,
+            "name": "Кінобаза \"Час Кіно\"",
+            "category": "entertainment",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Затишний кінотеатр із камерними залами та ексклюзивними кінопоказами.",
+            "rating": 4.7,
+            "photos": [
+              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsmvAWBmJLoEJRWxWk-BkN6phpC7iY4akeDA&s"
+            ],
+            "address": "Вул. Галицька, 43, Івано-Франківськ, Івано-Франківська область, 76000"
+          }
+        ]
+      },
+      "hotels": {
+        "uk": [
+          {
+            "id": 101,
+            "name": "Ganz Hotel",
+            "category": "hotel",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Сучасний готель із стильним дизайном та зручним розташуванням у центрі міста.",
+            "rating": 4.7,
+            "photos": [
+              "https://ganz.com.ua/wp-content/uploads/2020/11/facade_010-2-scaled.jpg"
+            ],
+            "address": "Вул. Гетьмана Мазепи, 4, Івано-Франківський, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 102,
+            "name": "Atrium Hotel",
+            "category": "hotel",
+            "reviewCount": 1,
+            "coordinates": {
+              "latitude": 48.9235286,
+              "longitude": 24.7097171
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Елегантний готель із просторими номерами та рестораном європейської кухні.",
+            "rating": 4.6,
+            "photos": [
+              "https://cf.bstatic.com/xdata/images/hotel/max1024x768/42073787.jpg?k=3a200a9617d121ab94f8b9b0c29e4f802348f5b2b342f460c4c64bff18f5b5d5&o=&hp=1"
+            ],
+            "address": "Вул. Галицька, 31, Івано-Франківський, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 103,
+            "name": "Nadiya Place",
+            "category": "hotel",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Комфортний готель із сучасними зручностями та привітним персоналом.",
+            "rating": 4.8,
+            "photos": [
+              "https://nadiyapalace.com/wp-content/uploads/2023/10/mg_8929-edit-2-sky-light-hh-1-1024x616.jpg"
+            ],
+            "address": "Вул. Незалежності, 40, Івано-Франківський, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 104,
+            "name": "Мотель \"Затишок\"",
+            "category": "motel",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Комфортний мотель на околиці міста, ідеальний для мандрівників.",
+            "rating": 4.4,
+            "photos": [
+              "https://cf.bstatic.com/xdata/images/hotel/max1024x768/110594862.jpg?k=82cc8b01c8b2824497d4eb39587fb9974d985ba75e39f68a2f28ef8ff3ffe9eb&o=&hp=1"
+            ],
+            "address": "Вул. Тисменицька, 220, Івано-Франківський, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 105,
+            "name": "Мотель \"Карпатський\"",
+            "category": "motel",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Невеликий мотель із доступними цінами та зручним розташуванням.",
+            "rating": 4.3,
+            "photos": [
+              "https://karpat-ski.com/uploads/slider/1a1ad2972adf423c16317aa4fded9d4d.png"
+            ],
+            "address": "Вул. Надвірна, 10, Івано-Франківський, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 106,
+            "name": "Мотель \"Прикарпаття\"",
+            "category": "motel",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Зручний мотель із паркінгом та основними зручностями.",
+            "rating": 4.2,
+            "photos": [
+              "https://hotel-prykarpattya.com.ua/wp-content/uploads/home-game-1024x682.jpg"
+            ],
+            "address": "Вул. Галицька, 201, Івано-Франківський, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 107,
+            "name": "Lama Hostel",
+            "category": "hostel",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Затишний хостел із сучасним дизайном та дружньою атмосферою.",
+            "rating": 4.5,
+            "photos": [
+              "https://cf.bstatic.com/xdata/images/hotel/max1024x768/514259161.jpg?k=b9fe2dfc14f97b01e22d198a2a5152bfb52c3d9c666d6146bc1a0905a07ebf5a&o=&hp=1"
+            ],
+            "address": "Вул. Січових Стрільців, 10, Івано-Франківський, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 108,
+            "name": "Хостел \"Центр\"",
+            "category": "hostel",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Бюджетний хостел у самому центрі міста з усіма зручностями.",
+            "rating": 4.4,
+            "photos": [
+              "https://cf.bstatic.com/xdata/images/hotel/max1024x768/154476330.jpg?k=09bd07fde78f8b1a0710727cf2a81514b693a56b41c17c513ef26c2c9edd7d59&o=&hp=1"
+            ],
+            "address": "Вул. Незалежності, 12, Івано-Франківський, Івано-Франківська область, 76000"
+          },
+          {
+            "id": 109,
+            "name": "Хостел \"Мандри\"",
+            "category": "hostel",
+            "reviewCount": 1,
+            "coordinates": null,
+            "contacts": null,
+            "workingHours": null,
+            "description": "Затишний хостел для мандрівників із спільною кухнею та лаундж-зоною.",
+            "rating": 4.3,
+            "photos": [
+              "https://cf.bstatic.com/xdata/images/hotel/max1024x768/472358481.jpg?k=5b2293d3bcad177fe1fa1336c7299eada2f75a46bb56f6729778f7c1983a2acf&o=&hp=1"
+            ],
+            "address": "Вул. Шевченка, 25, Івано-Франківський, Івано-Франківська область, 76000"
+          }
+        ]
+      },
+      "events": {
+        "uk": [
+          {
+            "id": "kolyada-na-bis-2027-01-09",
+            "type": "concert",
+            "title": "Концерт «Коляда на біс»",
+            "description": "Різдвяні й новорічні пісні у виконанні запрошених артистів.",
+            "date": "9 січня 2027, 18:00",
+            "startsAt": "2027-01-09T18:00:00+02:00",
+            "address": "Івано-Франківська обласна філармонія ім. Іри Маланюк, вул. Леся Курбаса, 3, Івано-Франківськ",
+            "source": "https://www.ifcity.if.ua/events/позначка/колядки/2027-01/"
+          },
+          {
+            "id": "emilia-teple-rizdvo-2027-01-10",
+            "type": "concert",
+            "title": "EMILIA Jazz Band «Тепле Різдво»",
+            "description": "Українські колядки й різдвяні пісні у джазових аранжуваннях.",
+            "date": "10 січня 2027, 17:00",
+            "startsAt": "2027-01-10T17:00:00+02:00",
+            "address": "Івано-Франківська обласна філармонія ім. Іри Маланюк, вул. Леся Курбаса, 3, Івано-Франківськ",
+            "source": "https://www.ifcity.if.ua/events/позначка/колядки/2027-01/"
+          },
+          {
+            "id": "kana-rizdvo-nadii-2027-01-13",
+            "type": "concert",
+            "title": "Концерт гурту KANA «Різдво надії»",
+            "description": "Колядки, різдвяні мелодії та авторські пісні гурту.",
+            "date": "13 січня 2027, 18:00",
+            "startsAt": "2027-01-13T18:00:00+02:00",
+            "address": "Університет Короля Данила, вул. Євгена Коновальця, 35, Івано-Франківськ",
+            "source": "https://www.ifcity.if.ua/events/позначка/колядки/2027-01/"
+          },
+          {
+            "id": "shchedryk-2027-01-14",
+            "type": "concert",
+            "title": "Концерт «Щедрик»",
+            "description": "Різдвяна програма камерного хору «Воскресіння» та академічного симфонічного оркестру.",
+            "date": "14 січня 2027, 18:00",
+            "startsAt": "2027-01-14T18:00:00+02:00",
+            "address": "Івано-Франківська обласна філармонія ім. Іри Маланюк, вул. Леся Курбаса, 3, Івано-Франківськ",
+            "source": "https://www.ifcity.if.ua/events/позначка/колядки/2027-01/"
+          }
+        ]
+      }
+    },
+    "Київ": {
+      "weather": {
+        "uk": null
+      },
+      "history": {
+        "uk": [
+          {
+            "title": "Місто на берегах Дніпра",
+            "text": "Київ — одне з найдавніших міст Східної Європи та столиця України. За літописною легендою, місто заснували брати Кий, Щек і Хорив разом із сестрою Либіддю, а назву пов’язують з іменем Кия. У добу Русі Київ став важливим політичним, торговельним і культурним центром. Софійський собор і Золоті ворота нагадують про середньовічну історію міста."
+          }
+        ]
+      },
+      "places": {
+        "uk": [
+          {
+            "id": 201,
+            "name": "Софійський собор",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.4529,
+              "longitude": 30.5143
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Історичний собор і музейний комплекс у центрі Києва, частина об’єкта Світової спадщини ЮНЕСКО.",
+            "rating": null,
+            "photos": [],
+            "address": "Вул. Володимирська, 24, Київ, 01001"
+          },
+          {
+            "id": 202,
+            "name": "Золоті ворота",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.4489,
+              "longitude": 30.5133
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Середньовічна пам’ятка та музей, пов’язані з укріпленнями давнього Києва.",
+            "rating": null,
+            "photos": [],
+            "address": "Вул. Володимирська, 40А, Київ, 01034"
+          }
+        ]
+      },
+      "hotels": {
+        "uk": [
+          {
+            "id": 501,
+            "name": "Готель «Україна»",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.4485,
+              "longitude": 30.5272
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Готель у центральній частині міста, поруч із Майданом Незалежності.",
+            "rating": null,
+            "photos": [],
+            "address": "Алея Героїв Небесної Сотні, 4, Київ, 01001"
+          },
+          {
+            "id": 502,
+            "name": "Готель «Київ»",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.4458,
+              "longitude": 30.5381
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Готель у політичному та історичному центрі столиці.",
+            "rating": null,
+            "photos": [],
+            "address": "Вул. Михайла Грушевського, 26/1, Київ, 01021"
+          }
+        ]
+      }
+    },
+    "Львів": {
+      "weather": {
+        "uk": null
+      },
+      "history": {
+        "uk": [
+          {
+            "title": "Історичний центр Галичини",
+            "text": "Львів — історичне місто на заході України. Найдавша письмова згадка про нього датується 1256 роком. У різні періоди Львів був важливим торговельним і культурним центром Галичини. Історичний ансамбль площі Ринок та навколишні квартали зберігають сліди багатьох епох і входять до об’єкта Світової спадщини ЮНЕСКО."
+          }
+        ]
+      },
+      "places": {
+        "uk": [
+          {
+            "id": 301,
+            "name": "Площа Ринок",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.8419,
+              "longitude": 24.0315
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Історичний центр Львова з ратушею та кам’яницями різних архітектурних періодів.",
+            "rating": null,
+            "photos": [],
+            "address": "Пл. Ринок, 1, Львів, 79008"
+          },
+          {
+            "id": 302,
+            "name": "Львівська національна опера",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.8442,
+              "longitude": 24.0266
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Театр опери та балету і одна з архітектурних пам’яток проспекту Свободи.",
+            "rating": null,
+            "photos": [],
+            "address": "Просп. Свободи, 28, Львів, 79000"
+          }
+        ]
+      },
+      "hotels": {
+        "uk": [
+          {
+            "id": 601,
+            "name": "Готель «Жорж»",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.8388,
+              "longitude": 24.0306
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Історичний готель у центрі Львова, біля площі Міцкевича.",
+            "rating": null,
+            "photos": [],
+            "address": "Пл. Міцкевича, 1, Львів, 79005"
+          },
+          {
+            "id": 602,
+            "name": "Готель Atlas Deluxe",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.8378,
+              "longitude": 24.0319
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Готель у центральній частині Львова, неподалік площі Ринок.",
+            "rating": null,
+            "photos": [],
+            "address": "Просп. Тараса Шевченка, 27, Львів, 79005"
+          }
+        ]
+      }
+    }
+  },
+  "coordinates": {
+    "Івано-Франківськ": {
+      "latitude": 48.9226,
+      "longitude": 24.7111
+    },
+    "Київ": {
+      "latitude": 50.4501,
+      "longitude": 30.5234
+    },
+    "Львів": {
+      "latitude": 49.8397,
+      "longitude": 24.0297
+    }
+  },
+  "categories": [
+    {
+      "id": "food",
+      "icon": "silverware-fork-knife",
+      "uk": "Їжа",
+      "en": "Food"
+    },
+    {
+      "id": "culture",
+      "icon": "drama-masks",
+      "uk": "Культура",
+      "en": "Culture"
+    },
+    {
+      "id": "nature",
+      "icon": "tree",
+      "uk": "Природа",
+      "en": "Nature"
+    },
+    {
+      "id": "shopping",
+      "icon": "shopping",
+      "uk": "Шопінг",
+      "en": "Shopping"
+    },
+    {
+      "id": "entertainment",
+      "icon": "movie-open",
+      "uk": "Розваги",
+      "en": "Entertainment"
+    },
+    {
+      "id": "hotels",
+      "icon": "bed",
+      "uk": "Готелі",
+      "en": "Hotels"
+    }
+  ]
+}

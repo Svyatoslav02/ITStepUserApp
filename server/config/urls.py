@@ -1,0 +1,17 @@
+from django.contrib import admin
+from django.urls import path
+
+from catalog import views
+
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/health/", views.health, name="health"),
+    path("api/cities/", views.cities, name="cities"),
+    path("api/categories/", views.categories, name="categories"),
+    path("api/places/", views.places, name="places"),
+    path("api/hotels/", views.hotels, name="hotels"),
+    path("api/place/", views.place, name="place"),
+    path("api/history/", views.history, name="history"),
+    path("api/city-content/", views.city_content, name="city-content"),
+]

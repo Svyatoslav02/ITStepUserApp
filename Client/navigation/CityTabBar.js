@@ -9,6 +9,7 @@ const ICONS = {
   Accommodation: 'bed-outline',
   DayPlan: 'calendar-month-outline',
   History: 'book-open-outline',
+  Events: 'calendar-star',
   Saved: 'heart-outline',
 };
 

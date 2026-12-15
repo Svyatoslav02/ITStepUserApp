@@ -34,33 +34,43 @@ const EventCard = memo(({ event, theme }) => (
 ));
 
 const EventsScreen = memo(({ events, theme, t, selectedFilter, onFilterChange }) => {
-  const filters = useMemo(() => {
-    const types = [...new Set((events || []).map((event) => event.type).filter(Boolean))];
-    return types.length > 0 ? types : [selectedFilter];
-  }, [events, selectedFilter]);
+  const upcomingEvents = useMemo(
+    () => (events || [])
+      .filter((event) => !event.startsAt || Date.parse(event.startsAt) >= Date.now())
+      .sort((first, second) => {
+        const firstDate = first.startsAt ? Date.parse(first.startsAt) : Number.MAX_SAFE_INTEGER;
+        const secondDate = second.startsAt ? Date.parse(second.startsAt) : Number.MAX_SAFE_INTEGER;
+        return firstDate - secondDate;
+      }),
+    [events]
+  );
+  const filters = useMemo(
+    () => [...new Set(upcomingEvents.map((event) => event.type).filter(Boolean))],
+    [upcomingEvents]
+  );
 
   const filteredEvents = useMemo(
-    () => (events || []).filter((event) => !selectedFilter || event.type === selectedFilter),
-    [events, selectedFilter]
+    () => upcomingEvents.filter((event) => !selectedFilter || event.type === selectedFilter),
+    [upcomingEvents, selectedFilter]
   );
 
   return (
     <ScrollView contentContainerStyle={s.section} scrollEventThrottle={16}>
       <View style={[s.card, { backgroundColor: theme.card }]}>
         <Text style={[s.title, { color: theme.text }]}>{t.events}</Text>
-        <ScrollView
+        {filters.length > 0 ? <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={s.filters}
           contentContainerStyle={s.filtersContent}
         >
-          {filters.map((filter) => (
+          {[null, ...filters].map((filter) => (
             <TouchableOpacity
-              key={filter}
+              key={filter || 'all'}
               onPress={() => onFilterChange(filter)}
               style={[
                 s.filter,
-                selectedFilter === filter
+                (selectedFilter || null) === filter
                   ? { backgroundColor: theme.accent }
                   : { backgroundColor: theme.card, borderColor: theme.text2, borderWidth: 1 },
               ]}
@@ -77,16 +87,16 @@ const EventsScreen = memo(({ events, theme, t, selectedFilter, onFilterChange })
                   { color: selectedFilter === filter ? theme.favBtnText : theme.text },
                 ]}
               >
-                {t[filter] || filter}
+                {filter ? (t[filter] || filter) : t.allEvents}
               </Text>
             </TouchableOpacity>
           ))}
-        </ScrollView>
+        </ScrollView> : null}
       </View>
 
       {filteredEvents.length === 0 ? (
         <View style={s.empty}>
-          <Text style={[s.emptyText, { color: theme.text2 }]}>{t.placesUnavailable}</Text>
+          <Text style={[s.emptyText, { color: theme.text2 }]}>{t.noEvents}</Text>
         </View>
       ) : (
         filteredEvents.map((event) => (

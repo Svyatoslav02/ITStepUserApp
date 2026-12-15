@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SafeAreaView, StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AppContext from '../AppContext';
@@ -8,6 +8,7 @@ import useCityData from '../services/useCityData';
 import { ErrorState, LoadingState } from './components/StateViews';
 import AccommodationScreen from './screens/AccommodationScreen';
 import HistoryScreen from './screens/HistoryScreen';
+import EventsScreen from './screens/EventsScreen';
 import PlacesScreen from './screens/PlacesScreen';
 import DayPlans from './DayPlans';
 import usePlacePlans from '../services/usePlacePlans';
@@ -30,6 +31,12 @@ const labels = {
   humidity: 'Вологість',
   wind: 'Вітер',
   unavailable: 'недоступна',
+  events: 'Події',
+  allEvents: 'Усі події',
+  concert: 'Концерти',
+  theatre: 'Вистави',
+  exhibition: 'Виставки',
+  noEvents: 'Найближчих подій поки немає.',
 };
 
 function CitySection({ children }) {
@@ -97,11 +104,28 @@ function HistoryTabScreen() {
   return <CitySection><HistoryScreen items={data?.history} theme={theme} t={labels} /></CitySection>;
 }
 
+function EventsTabScreen() {
+  const { data, theme, eventsFilter, setEventsFilter } = useContext(CityTabsContext);
+  return (
+    <CitySection>
+      <EventsScreen
+        events={data?.events || []}
+        theme={theme}
+        t={labels}
+        selectedFilter={eventsFilter}
+        onFilterChange={setEventsFilter}
+      />
+    </CitySection>
+  );
+}
+
 export default function MainPage({ navigation, route }) {
   const { likedPlaces, setLikedPlaces, selectedCity: storedCity, theme } = useContext(AppContext);
   const selectedCity = storedCity || route.params?.city;
   const [placesFilter, setPlacesFilter] = useState('all');
   const [accommodationFilter, setAccommodationFilter] = useState('all');
+  const [eventsFilter, setEventsFilter] = useState(null);
+  useEffect(() => setEventsFilter(null), [selectedCity]);
   const cityData = useCityData(selectedCity, 'uk');
   const { dayPlanKeys, openPlanPicker: toggleDayPlan, planPicker } = usePlacePlans(navigation, selectedCity);
 
@@ -129,10 +153,12 @@ export default function MainPage({ navigation, route }) {
     setPlacesFilter,
     accommodationFilter,
     setAccommodationFilter,
+    eventsFilter,
+    setEventsFilter,
     toggleLike,
     openPlaceDetails,
     toggleDayPlan,
-  }), [cityData.data, cityData.categories, cityData.isLoading, cityData.error, cityData.retry, selectedCity, navigation, theme, likedPlaces, dayPlanKeys, placesFilter, accommodationFilter, toggleLike, openPlaceDetails, toggleDayPlan]);
+  }), [cityData.data, cityData.categories, cityData.isLoading, cityData.error, cityData.retry, selectedCity, navigation, theme, likedPlaces, dayPlanKeys, placesFilter, accommodationFilter, eventsFilter, toggleLike, openPlaceDetails, toggleDayPlan]);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.bg }]}>
@@ -148,6 +174,7 @@ export default function MainPage({ navigation, route }) {
           <Tab.Screen name="Accommodation" component={AccommodationTabScreen} options={{ title: 'Ночівля' }} />
           <Tab.Screen name="DayPlan" component={DayPlans} options={{ title: 'План' }} />
           <Tab.Screen name="History" component={HistoryTabScreen} options={{ title: 'Історія' }} />
+          <Tab.Screen name="Events" component={EventsTabScreen} options={{ title: 'Події' }} />
           <Tab.Screen name="Saved" component={Saved} options={{ title: 'Обране' }} />
           <Tab.Screen name="Contacts" component={Contacts} options={{ title: 'Контакти' }} />
         </Tab.Navigator>

@@ -1,3 +1,5 @@
+import additionalCities from './additionalCities';
+
 const cityData = {
   'Івано-Франківськ': {
     weather: {
@@ -547,4 +549,4 @@ const cityData = {
   }
 };
 
-export default cityData;
+export default { ...cityData, ...additionalCities };

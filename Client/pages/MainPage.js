@@ -103,8 +103,8 @@ function AccommodationTabScreen() {
 }
 
 function HistoryTabScreen() {
-  const { data, theme } = useContext(CityTabsContext);
-  return <CitySection><HistoryScreen items={data?.history} theme={theme} t={labels} /></CitySection>;
+  const { data, theme, selectedCity } = useContext(CityTabsContext);
+  return <CitySection><HistoryScreen items={data?.history} theme={theme} city={selectedCity} t={labels} /></CitySection>;
 }
 
 export default function MainPage({ navigation, route }) {

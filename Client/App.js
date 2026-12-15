@@ -97,12 +97,14 @@ export default function App() {
     if (isRetry) setIsRetryingSavedPlaces(true);
 
     try {
-      const [savedIds, placesByCity] = await Promise.all([
+      const [savedIds, placesByCity, cities] = await Promise.all([
         loadSavedPlaceIds(),
         loadSavedPlacesByCity(),
+        getCities(),
       ]);
-      if (savedIds.length && !placesByCity[DEFAULT_CITY]) {
-        placesByCity[DEFAULT_CITY] = savedIds;
+      const legacyCity = cities.includes(DEFAULT_CITY) ? DEFAULT_CITY : cities[0];
+      if (savedIds.length && legacyCity && !placesByCity[legacyCity]) {
+        placesByCity[legacyCity] = savedIds;
       }
       setSavedPlacesByCity(placesByCity);
       setCanPersistSavedPlaces(true);

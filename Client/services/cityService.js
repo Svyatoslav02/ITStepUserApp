@@ -59,5 +59,6 @@ export async function getCityContent(city, language = 'uk') {
   return {
     coordinates: cityCoordinates[city] ?? null,
     weather: getLocalized(cityRecord?.weather, language) ?? null,
+    events: getLocalized(cityRecord?.events, language) ?? [],
   };
 }

@@ -54,6 +54,7 @@ function PlacesTabScreen() {
     <CitySection>
       <PlacesScreen
         places={data?.places.filter((place) => place.category !== 'hotels') || []}
+        userCoordinates={context.userLocation?.coordinates}
         city={selectedCity}
         categories={context.categories.filter((category) => category.id !== 'hotels')}
         likedPlaces={context.likedPlaces}
@@ -83,6 +84,7 @@ function AccommodationTabScreen() {
     <CitySection>
       <AccommodationScreen
         accommodation={context.data?.accommodation || []}
+        userCoordinates={context.userLocation?.coordinates}
         city={context.selectedCity}
         selectedFilter={context.accommodationFilter}
         onFilterChange={context.setAccommodationFilter}

@@ -16,7 +16,7 @@ const ACCOMMODATION_CATEGORIES = [
 ];
 
 export default function Saved({ navigation, route }) {
-  const { likedPlaces, setLikedPlaces, selectedCity, theme, savedPlacesError, isRetryingSavedPlaces, retrySavedPlaces } = useContext(AppContext);
+  const { likedPlaces, setLikedPlaces, selectedCity, theme, userLocation, savedPlacesError, isRetryingSavedPlaces, retrySavedPlaces } = useContext(AppContext);
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
   const { data, categories, isLoading, error, retry } = useCityData(city, 'uk');
   const [filter, setFilter] = useState('all');
@@ -47,6 +47,7 @@ export default function Saved({ navigation, route }) {
         <PlacesScreen
           saved
           places={favorites}
+          userCoordinates={userLocation?.coordinates}
           city={city}
           categories={filters}
           theme={theme}

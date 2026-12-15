@@ -9,6 +9,7 @@ import { getDayPlanStopKey } from '../services/useDayPlan';
 import { EmptyState, ErrorState, LoadingState } from './components/StateViews';
 import FavoriteIcon from './components/FavoriteIcon';
 import StarRating from './components/StarRating';
+import PlaceDistance from './components/PlaceDistance';
 import { openPlaceInMaps, sharePlace } from '../utils/placeActions';
 
 const EXAMPLE_REVIEWS = [
@@ -28,7 +29,7 @@ const displayLines = (value) => {
 };
 
 export default function PlaceDetails({ navigation, route }) {
-  const { theme, selectedCity, likedPlaces, setLikedPlaces } = useContext(AppContext);
+  const { theme, selectedCity, likedPlaces, setLikedPlaces, userLocation } = useContext(AppContext);
   const { placeId } = route.params;
   const city = selectedCity || route.params.city;
   const { place, isLoading, error, retry } = usePlace(city, placeId, 'uk');
@@ -88,6 +89,7 @@ export default function PlaceDetails({ navigation, route }) {
             <Icon name="map-marker-outline" size={19} color={theme.red} />
             <Text style={[styles.addressText, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.address}</Text>
           </View> : null}
+          <PlaceDistance place={place} userCoordinates={userLocation?.coordinates} theme={theme} />
           <View style={styles.actions}>
             <Pressable onPress={() => openPlanPicker(place)} accessibilityRole="button" accessibilityState={{ selected: isInDayPlan }} style={({ pressed }) => buttonStyle(pressed, isInDayPlan ? theme.text : theme.red, isInDayPlan ? theme.red : theme.border)}>
               <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color="#FFFFFF" />

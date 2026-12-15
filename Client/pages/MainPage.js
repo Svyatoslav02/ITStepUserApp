@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { SafeAreaView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AppContext from '../AppContext';
 import CityTabBar from '../navigation/CityTabBar';
@@ -16,6 +17,7 @@ import Saved from './Saved';
 import WeatherWidget from './Weather';
 import Contacts from './Contacts';
 import LocationPermissionCard from './components/LocationPermissionCard';
+import MainScreenBackHandler from './components/MainScreenBackHandler';
 
 const Tab = createBottomTabNavigator();
 const CityTabsContext = createContext(null);
@@ -44,7 +46,7 @@ function CitySection({ children }) {
   const { selectedCity, theme, navigation, isLoading, error, data, retry } = useContext(CityTabsContext);
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: theme.bg }]}>
       <CityHeader city={selectedCity} navigation={navigation} />
       {isLoading ? <LoadingState message="Завантаження даних міста…" theme={theme} /> : error || !data ? (
         <ErrorState message="Не вдалося завантажити дані міста. Перевірте інтернет-з’єднання." onRetry={retry} theme={theme} />
@@ -61,6 +63,7 @@ function PlacesTabScreen() {
     <CitySection>
       <PlacesScreen
         places={data?.places.filter((place) => place.category !== 'hotels') || []}
+        userCoordinates={context.userLocation?.coordinates}
         city={selectedCity}
         categories={context.categories.filter((category) => category.id !== 'hotels')}
         likedPlaces={context.likedPlaces}
@@ -90,6 +93,7 @@ function AccommodationTabScreen() {
     <CitySection>
       <AccommodationScreen
         accommodation={context.data?.accommodation || []}
+        userCoordinates={context.userLocation?.coordinates}
         city={context.selectedCity}
         selectedFilter={context.accommodationFilter}
         onFilterChange={context.setAccommodationFilter}
@@ -106,8 +110,8 @@ function AccommodationTabScreen() {
 }
 
 function HistoryTabScreen() {
-  const { data, theme } = useContext(CityTabsContext);
-  return <CitySection><HistoryScreen items={data?.history} theme={theme} t={labels} /></CitySection>;
+  const { data, theme, selectedCity } = useContext(CityTabsContext);
+  return <CitySection><HistoryScreen items={data?.history} theme={theme} city={selectedCity} t={labels} /></CitySection>;
 }
 
 function EventsTabScreen() {
@@ -169,6 +173,7 @@ export default function MainPage({ navigation, route }) {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.bg }]}>
+      <MainScreenBackHandler navigation={navigation} />
       <CityTabsContext.Provider value={contextValue}>
         <Tab.Navigator
           initialRouteName="Places"

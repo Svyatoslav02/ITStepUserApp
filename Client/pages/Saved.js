@@ -1,5 +1,6 @@
 import React, { useContext, useMemo, useState } from 'react';
-import { Pressable, SafeAreaView, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AppContext from '../AppContext';
 import CityHeader from '../navigation/CityHeader';
@@ -16,7 +17,7 @@ const ACCOMMODATION_CATEGORIES = [
 ];
 
 export default function Saved({ navigation, route }) {
-  const { likedPlaces, setLikedPlaces, selectedCity, theme, savedPlacesError, isRetryingSavedPlaces, retrySavedPlaces } = useContext(AppContext);
+  const { likedPlaces, setLikedPlaces, selectedCity, theme, userLocation, savedPlacesError, isRetryingSavedPlaces, retrySavedPlaces } = useContext(AppContext);
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
   const { data, categories, isLoading, error, retry } = useCityData(city, 'uk');
   const [filter, setFilter] = useState('all');
@@ -47,6 +48,7 @@ export default function Saved({ navigation, route }) {
         <PlacesScreen
           saved
           places={favorites}
+          userCoordinates={userLocation?.coordinates}
           city={city}
           categories={filters}
           theme={theme}

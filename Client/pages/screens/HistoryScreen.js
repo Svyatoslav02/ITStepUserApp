@@ -2,14 +2,14 @@ import React, { memo, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import PageIntro from '../components/PageIntro';
 
-const HistoryCard = memo(({ item, index, theme }) => {
+const HistoryCard = memo(({ item, index, theme, city }) => {
   const [imageFailed, setImageFailed] = useState(false);
   const paragraphs = typeof item.text === 'string' ? item.text.split(/\n\s*\n/).map((text) => text.trim()).filter(Boolean) : [];
   return (
     <View>
-    <View style={[styles.illustrationSpace, { alignItems: index % 2 === 0 ? 'flex-start' : 'flex-end' }]}>
+    {city === 'Івано-Франківськ' ? <View style={[styles.illustrationSpace, { alignItems: index % 2 === 0 ? 'flex-start' : 'flex-end' }]}>
       <Image source={require('../../assets/ivano-frankivsk-silhouette.png')} style={styles.illustration} resizeMode="contain" pointerEvents="none" accessible={false} />
-    </View>
+    </View> : null}
     <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
       {item.image && !imageFailed ? (
         <View style={styles.imageArea}>
@@ -32,12 +32,12 @@ const HistoryCard = memo(({ item, index, theme }) => {
   );
 });
 
-const HistoryScreen = memo(({ items, theme }) => (
+const HistoryScreen = memo(({ items, theme, city }) => (
   <ScrollView style={[styles.scroll, { backgroundColor: theme.bg }]} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
     <View>
       <PageIntro title="ІСТОРІЯ МІСТА" description="Дізнайтеся, як виникало та змінювалося місто." />
     </View>
-    {items?.length ? items.map((item, index) => <HistoryCard key={item.id || `${item.title}-${index}`} item={item} index={index} theme={theme} />) :
+    {items?.length ? items.map((item, index) => <HistoryCard key={item.id || `${item.title}-${index}`} item={item} index={index} theme={theme} city={city} />) :
       <Text style={[styles.paragraph, { color: theme.text2, fontFamily: theme.fonts.body }]}>Історія цього міста поки недоступна.</Text>}
   </ScrollView>
 ));

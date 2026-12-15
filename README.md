@@ -54,3 +54,21 @@ Repository settings are separate from the workflow file. A repository administra
 4. On a temporary PR branch, make one assertion fail and push it. Confirm that **Unit tests** fails and merge is blocked by that required check. Fix the assertion, push again, and confirm the check passes. Do not merge the intentional failure.
 
 Until the actual PR run and required-check rule are verified on GitHub, the CI/merge-protection acceptance criteria are not fully validated. Do not close issue #46 based only on a local passing run.
+
+## City catalog API
+
+The Django API and PostgreSQL setup live in `server/`. Install Python 3.12 or newer, then from that folder copy `.env.example` to `.env`, start PostgreSQL, and initialize the catalog:
+
+```bash
+docker compose up -d db
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_city_data
+python manage.py createsuperuser
+python manage.py runserver 0.0.0.0:8000
+```
+
+The admin panel is at `http://127.0.0.1:8000/admin/`; the public catalog API is under `/api/` (`cities/`, `categories/`, `places/?city=Київ`, `hotels/?city=Київ`, `history/?city=Київ`, and `city-content/?city=Київ`). `python manage.py seed_city_data` imports the current app catalog and can be rerun to refresh it. SQLite is used if `DB_HOST` is unset; set the variables in `server/.env` to use the bundled PostgreSQL service. To use the API from an Android emulator, set `EXPO_PUBLIC_CITY_API_URL=http://10.0.2.2:8000/api` in `Client/.env`; on a physical phone, use the computer's LAN IP and add that IP to `DJANGO_ALLOWED_HOSTS` in `server/.env`.

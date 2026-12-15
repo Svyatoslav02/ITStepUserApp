@@ -5,6 +5,7 @@ import { getDayPlanStopKey } from '../../services/useDayPlan';
 import PageIntro from '../components/PageIntro';
 import FavoriteIcon from '../components/FavoriteIcon';
 import StarRating from '../components/StarRating';
+import PlaceDistance from '../components/PlaceDistance';
 import placeTypography from '../components/placeTypography';
 import { openPlaceInMaps, sharePlace } from '../../utils/placeActions';
 
@@ -22,7 +23,7 @@ const raisedStyle = (pressed, theme, shadowColor = theme.border) => ({
   transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
 });
 
-const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, onPlacePress, onToggleLike, theme, city }) => {
+const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, onPlacePress, onToggleLike, theme, city, userCoordinates }) => {
   const name = place.name || place.title || 'Місце без назви';
   const photo = place.photos?.find(Boolean) || place.image;
   const [failedPhoto, setFailedPhoto] = useState(null);
@@ -74,6 +75,7 @@ const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, 
               ) : null}
             </View>
           ) : null}
+          <PlaceDistance place={place} userCoordinates={userCoordinates} theme={theme} />
         </Pressable>
         <View style={s.cardFooter}>
           <Pressable onPress={() => onPlacePress(place)} accessibilityRole="button" accessibilityLabel={'Детальніше: ' + name} style={({ pressed }) => [s.cardButton, { backgroundColor: theme.card }, raisedStyle(pressed, theme)]}>
@@ -105,7 +107,7 @@ const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, 
   );
 });
 
-const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPlanKeys, onToggleDayPlan, onToggleLike, onPlacePress, selectedFilter, onFilterChange, header, accommodation = false, saved = false }) => {
+const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPlanKeys, onToggleDayPlan, onToggleLike, onPlacePress, selectedFilter, onFilterChange, header, accommodation = false, saved = false, userCoordinates }) => {
   const { width } = useWindowDimensions();
   const silhouetteWidth = Math.min(240, (width - 40) * 0.58) * 0.7;
   const [query, setQuery] = useState('');
@@ -120,7 +122,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
   return (
     <ScrollView style={[s.scroll, { backgroundColor: theme.bg }]} contentContainerStyle={s.section} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
       <View style={s.intro}>
-        <Image source={require('../../assets/ivano-frankivsk-silhouette.png')} style={[s.citySilhouette, { width: silhouetteWidth, height: silhouetteWidth * 989 / 1590 }]} resizeMode="contain" pointerEvents="none" accessible={false} />
+        {city === 'Івано-Франківськ' ? <Image source={require('../../assets/ivano-frankivsk-silhouette.png')} style={[s.citySilhouette, { width: silhouetteWidth, height: silhouetteWidth * 989 / 1590 }]} resizeMode="contain" pointerEvents="none" accessible={false} /> : null}
         <PageIntro title={saved ? 'ОБРАНІ МІСЦЯ' : accommodation ? 'ЗНАЙДІТЬ НОЧІВЛЮ' : 'ВІДКРИВАЙТЕ МІСТО'} description={saved ? 'Усі збережені місця для вашої наступної подорожі.' : accommodation ? 'Оберіть місце для комфортного відпочинку під час подорожі.' : 'Знайдіть, де поїсти, прогулятися, зайнятися спортом чи відпочити.'} />
       </View>
       {header}
@@ -170,6 +172,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
             onPlacePress={onPlacePress}
             theme={theme}
             city={city}
+            userCoordinates={userCoordinates}
           />
         )) : (
           <Text style={[s.emptyDescription, { color: theme.text2, fontFamily: theme.fonts.body }]}>{search ? 'Нічого не знайдено. Спробуйте іншу назву.' : saved ? 'Зберігайте місця, щоб повернутися до них пізніше.' : 'У цій категорії поки немає місць.'}</Text>

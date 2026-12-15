@@ -11,6 +11,8 @@ const categories = [
 
 const cityCoordinates = {
   'Івано-Франківськ': { latitude: 48.9226, longitude: 24.7111 },
+  'Київ': { latitude: 50.4501, longitude: 30.5234 },
+  'Львів': { latitude: 49.8397, longitude: 24.0297 },
 };
 
 const getLocalized = (section, language) => section?.[language] ?? section?.uk;

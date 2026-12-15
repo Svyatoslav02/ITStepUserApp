@@ -68,6 +68,7 @@ class Command(BaseCommand):
                     "slug": SLUGS.get(city_name, city_name.lower().replace(" ", "-")),
                     "coordinates": payload.get("coordinates", {}).get(city_name),
                     "weather": source.get("weather") or {},
+                    "events": source.get("events") or {},
                     "sort_order": city_order,
                 },
             )

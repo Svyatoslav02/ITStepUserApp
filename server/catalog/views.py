@@ -133,4 +133,5 @@ def city_content(request):
     return JsonResponse({
         "coordinates": city.coordinates,
         "weather": _localized(city.weather, _language(request)),
+        "events": _localized(city.events, _language(request)) or [],
     })

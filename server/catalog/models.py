@@ -6,6 +6,7 @@ class City(models.Model):
     slug = models.SlugField("адреса", max_length=140, unique=True)
     coordinates = models.JSONField("координати", null=True, blank=True)
     weather = models.JSONField("дані погоди", default=dict, blank=True)
+    events = models.JSONField("події", default=dict, blank=True)
     sort_order = models.PositiveSmallIntegerField("порядок", default=0)
 
     class Meta:

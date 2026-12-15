@@ -15,6 +15,7 @@ import Saved from './Saved';
 import WeatherWidget from './Weather';
 import Contacts from './Contacts';
 import LocationPermissionCard from './components/LocationPermissionCard';
+import MainScreenBackHandler from './components/MainScreenBackHandler';
 
 const Tab = createBottomTabNavigator();
 const CityTabsContext = createContext(null);
@@ -143,6 +144,7 @@ export default function MainPage({ navigation, route }) {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.bg }]}>
+      <MainScreenBackHandler navigation={navigation} />
       <CityTabsContext.Provider value={contextValue}>
         <Tab.Navigator
           initialRouteName="Places"

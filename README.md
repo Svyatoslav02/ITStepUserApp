@@ -16,7 +16,7 @@ React Native app built with Expo. To run it from a fresh clone:
    npm ci
    ```
 
-4. `npm ci` creates `.env` from `.env.example` automatically when `.env` is missing, and keeps an existing `.env` untouched. Add your own OpenWeather API key to `EXPO_PUBLIC_OPENWEATHER_API_KEY` if you want live weather; the app still starts without a key.
+4. `npm ci` creates `.env` from `.env.example` automatically when `.env` is missing, and keeps an existing `.env` untouched. Set `EXPO_PUBLIC_CITY_API_URL` to the Django server address ending in `/api` (for example, `http://10.0.2.2:8000/api` in an Android emulator). On a physical phone, use your computer's LAN IP and allow that IP in `server/.env`. Add your own OpenWeather API key only if you want live weather; city and place data come from the API.
 
 5. Start Expo and scan the QR code with Expo Go:
 
@@ -26,7 +26,7 @@ React Native app built with Expo. To run it from a fresh clone:
 
 ## Environment variable note
 
-`.env` is local and must not be committed. Expo embeds `EXPO_PUBLIC_` values in the client bundle, so this weather key is visible to app users; do not use this mechanism for private credentials. A weather API key was previously committed in the repository history. Revoke that key and use a new one.
+`.env` is local and must not be committed. Expo embeds `EXPO_PUBLIC_` values in the client bundle, so these values are visible to app users; do not use this mechanism for private credentials. A weather API key was previously committed in the repository history. Revoke that key and use a new one.
 
 ## Automated tests
 

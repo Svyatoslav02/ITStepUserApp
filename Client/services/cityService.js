@@ -1,64 +1,83 @@
-import cityData from '../data/cityData';
+const API_URL = process.env.EXPO_PUBLIC_CITY_API_URL;
 
-const categories = [
-  { id: 'food', icon: 'silverware-fork-knife', uk: 'Їжа', en: 'Food' },
-  { id: 'culture', icon: 'drama-masks', uk: 'Культура', en: 'Culture' },
-  { id: 'nature', icon: 'tree', uk: 'Природа', en: 'Nature' },
-  { id: 'shopping', icon: 'shopping', uk: 'Шопінг', en: 'Shopping' },
-  { id: 'entertainment', icon: 'movie-open', uk: 'Розваги', en: 'Entertainment' },
-  { id: 'hotels', icon: 'bed', uk: 'Готелі', en: 'Hotels' },
-];
+function getApiBaseUrl() {
+  const baseUrl = API_URL?.trim().replace(/\/+$/, '');
+  if (!baseUrl) {
+    throw new Error('Адрес сервера міських даних не налаштовано. Вкажіть EXPO_PUBLIC_CITY_API_URL у Client/.env.');
+  }
+  return baseUrl.endsWith('/api') ? baseUrl : `${baseUrl}/api`;
+}
 
-const cityCoordinates = {
-  'Івано-Франківськ': { latitude: 48.9226, longitude: 24.7111 },
-  'Київ': { latitude: 50.4501, longitude: 30.5234 },
-  'Львів': { latitude: 49.8397, longitude: 24.0297 },
-};
+async function request(path, params = {}) {
+  const query = Object.entries(params)
+    .filter(([, value]) => value !== undefined && value !== null)
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .join('&');
+  const url = `${getApiBaseUrl()}/${path}${query ? `?${query}` : ''}`;
 
-const getLocalized = (section, language) => section?.[language] ?? section?.uk;
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (_error) {
+    throw new Error('Не вдалося з’єднатися із сервером. Перевірте інтернет і адресу API.');
+  }
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new Error(body?.error || 'Не вдалося завантажити дані. Спробуйте ще раз.');
+  }
+
+  return response.json();
+}
+
+function normalizePlace(place, categoryOverride) {
+  return {
+    ...place,
+    id: place.id,
+    name: place.name || place.title || 'Місце без назви',
+    category: categoryOverride || place.category || place.type || '',
+    photos: place.photos || (place.image ? [place.image] : []),
+    reviewCount: place.reviewCount ?? place.reviews?.length ?? 0,
+    coordinates: place.coordinates ?? null,
+    contacts: place.contacts ?? null,
+    workingHours: place.workingHours ?? null,
+  };
+}
 
 export async function getCities() {
-  return Object.keys(cityData);
+  const cities = await request('cities/');
+  return cities.map((city) => (typeof city === 'string' ? city : city.name)).filter(Boolean);
 }
 
 export async function getCategories(language = 'uk') {
-  return categories.map(({ id, icon, uk, en }) => ({ id, icon, name: language === 'en' ? en : uk }));
+  return request('categories/', { lang: language });
 }
 
 export async function getAccommodation(city, language = 'uk') {
-  const hotels = getLocalized(cityData[city]?.hotels, language) ?? [];
-  return hotels.map((hotel) => ({
-    ...hotel,
-    name: hotel.name || hotel.title || 'Місце без назви',
-    category: hotel.category || hotel.type || 'hotel',
-    photos: hotel.photos || (hotel.image ? [hotel.image] : []),
-    reviewCount: hotel.reviewCount ?? hotel.reviews?.length ?? 0,
-    coordinates: hotel.coordinates ?? null,
-    contacts: hotel.contacts ?? null,
-    workingHours: hotel.workingHours ?? null,
-  }));
+  const hotels = await request('hotels/', { city, lang: language });
+  return hotels.map((hotel) => normalizePlace(hotel, 'hotels'));
 }
 
 export async function getPlaces(city, language = 'uk') {
-  const places = getLocalized(cityData[city]?.places, language) ?? [];
-  const accommodation = await getAccommodation(city, language);
-  return [...places, ...accommodation.map((hotel) => ({ ...hotel, category: 'hotels' }))];
+  const [places, hotels] = await Promise.all([
+    request('places/', { city, lang: language }),
+    request('hotels/', { city, lang: language }),
+  ]);
+  return [
+    ...places.map((place) => normalizePlace(place)),
+    ...hotels.map((hotel) => normalizePlace(hotel, 'hotels')),
+  ];
 }
 
 export async function getPlace(city, placeId, language = 'uk') {
-  const places = await getPlaces(city, language);
-  return places.find((place) => String(place.id) === String(placeId)) ?? null;
+  const place = await request('place/', { city, id: placeId, lang: language });
+  return place ? normalizePlace(place) : null;
 }
 
 export async function getCityHistory(city, language = 'uk') {
-  return getLocalized(cityData[city]?.history, language) ?? [];
+  return request('history/', { city, lang: language });
 }
 
 export async function getCityContent(city, language = 'uk') {
-  const cityRecord = cityData[city];
-  return {
-    coordinates: cityCoordinates[city] ?? null,
-    weather: getLocalized(cityRecord?.weather, language) ?? null,
-    events: getLocalized(cityRecord?.events, language) ?? [],
-  };
+  return request('city-content/', { city, lang: language });
 }

@@ -16,8 +16,9 @@ const ACCOMMODATION_CATEGORIES = [
 ];
 
 export default function Saved({ navigation, route }) {
-  const { likedPlaces, setLikedPlaces, selectedCity, theme, savedPlacesError, isRetryingSavedPlaces, retrySavedPlaces } = useContext(AppContext);
+  const { savedPlacesByCity, setLikedPlaces, selectedCity, theme, savedPlacesError, isRetryingSavedPlaces, retrySavedPlaces } = useContext(AppContext);
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
+  const likedPlaces = useMemo(() => new Set(savedPlacesByCity?.[city] || []), [savedPlacesByCity, city]);
   const { data, categories, isLoading, error, retry } = useCityData(city, 'uk');
   const [filter, setFilter] = useState('all');
   const { dayPlanKeys, openPlanPicker: togglePlan, planPicker } = usePlacePlans(navigation, city);
@@ -32,7 +33,7 @@ export default function Saved({ navigation, route }) {
       const next = new Set(current);
       next.has(id) ? next.delete(id) : next.add(id);
       return next;
-    });
+    }, city);
   };
   const filters = [...categories.filter((category) => category.id !== 'hotels'), ...ACCOMMODATION_CATEGORIES]
     .filter((category) => favorites.some((place) => (place.category || place.type) === category.id));

@@ -10,6 +10,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -165,28 +166,30 @@ export default function App() {
   ]);
 
   return (
-    <AppContext.Provider value={contextValue}>
-      {!isCityReady || !isSavedPlacesReady || !isDayPlanReady || (!fontsLoaded && !fontError) ? (
-        <View style={[styles.container, styles.loading, { backgroundColor: theme.bg }]}>
-          <LoadingState message="Підготовка застосунку…" theme={theme} />
-        </View>
-      ) : (
-        <NavigationContainer theme={navigationTheme}>
-          <Stack.Navigator
-            initialRouteName={selectedCity ? 'Main' : 'CitySelect'}
-            screenOptions={{ headerShown: false, headerMode: 'float' }}
-          >
-            <Stack.Screen name="CitySelect" component={CitySelectScreen} />
-            <Stack.Screen name="Main" component={MainPage} initialParams={{ city: selectedCity }} />
-            <Stack.Screen name="PlaceDetails" component={PlaceDetails} />
-            <Stack.Screen name="Contacts" component={Contacts} />
-            <Stack.Screen name="PlanDetails" component={DayPlan} />
-            <Stack.Screen name="DayPlans" component={DayPlans} />
-            <Stack.Screen name="SuggestPlace" component={SuggestPlace} />
-          </Stack.Navigator>
-        </NavigationContainer>
-      )}
-    </AppContext.Provider>
+    <SafeAreaProvider>
+      <AppContext.Provider value={contextValue}>
+        {!isCityReady || !isSavedPlacesReady || !isDayPlanReady || (!fontsLoaded && !fontError) ? (
+          <View style={[styles.container, styles.loading, { backgroundColor: theme.bg }]}>
+            <LoadingState message="Підготовка застосунку…" theme={theme} />
+          </View>
+        ) : (
+          <NavigationContainer theme={navigationTheme}>
+            <Stack.Navigator
+              initialRouteName={selectedCity ? 'Main' : 'CitySelect'}
+              screenOptions={{ headerShown: false, headerMode: 'float' }}
+            >
+              <Stack.Screen name="CitySelect" component={CitySelectScreen} />
+              <Stack.Screen name="Main" component={MainPage} initialParams={{ city: selectedCity }} />
+              <Stack.Screen name="PlaceDetails" component={PlaceDetails} />
+              <Stack.Screen name="Contacts" component={Contacts} />
+              <Stack.Screen name="PlanDetails" component={DayPlan} />
+              <Stack.Screen name="DayPlans" component={DayPlans} />
+              <Stack.Screen name="SuggestPlace" component={SuggestPlace} />
+            </Stack.Navigator>
+          </NavigationContainer>
+        )}
+      </AppContext.Provider>
+    </SafeAreaProvider>
   );
 }
 

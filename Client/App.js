@@ -19,8 +19,10 @@ import Contacts from './pages/Contacts';
 import DayPlan from './pages/DayPlan';
 import DayPlans from './pages/DayPlans';
 import CitySelectScreen from './pages/CitySelectScreen';
+import SuggestPlace from './pages/SuggestPlace';
 import AppContext from './AppContext';
 import lightTheme from './theme';
+import useUserLocation from './services/useUserLocation';
 import useDayPlan from './services/useDayPlan';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getCities } from './services/cityService';
@@ -47,6 +49,7 @@ const navigationTheme = {
 };
 
 export default function App() {
+  const userLocation = useUserLocation();
   const [fontsLoaded, fontError] = useFonts({
     RobotoCondensedBlack: require('@expo-google-fonts/roboto-condensed/900Black/RobotoCondensed_900Black.ttf'),
     RobotoRegular: require('@expo-google-fonts/roboto/400Regular/Roboto_400Regular.ttf'),
@@ -127,6 +130,7 @@ export default function App() {
   const contextValue = useMemo(() => ({
     likedPlaces,
     setLikedPlaces,
+    userLocation,
     savedPlacesError,
     isRetryingSavedPlaces,
     retrySavedPlaces,
@@ -156,6 +160,7 @@ export default function App() {
     selectedCity,
     setSelectedCity,
     theme,
+    userLocation,
     updateDayPlanVisitMinutesInPlan,
   ]);
 
@@ -177,6 +182,7 @@ export default function App() {
             <Stack.Screen name="Contacts" component={Contacts} />
             <Stack.Screen name="PlanDetails" component={DayPlan} />
             <Stack.Screen name="DayPlans" component={DayPlans} />
+            <Stack.Screen name="SuggestPlace" component={SuggestPlace} />
           </Stack.Navigator>
         </NavigationContainer>
       )}

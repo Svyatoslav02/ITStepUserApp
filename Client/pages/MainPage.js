@@ -14,6 +14,7 @@ import usePlacePlans from '../services/usePlacePlans';
 import Saved from './Saved';
 import WeatherWidget from './Weather';
 import Contacts from './Contacts';
+import LocationPermissionCard from './components/LocationPermissionCard';
 
 const Tab = createBottomTabNavigator();
 const CityTabsContext = createContext(null);
@@ -62,7 +63,12 @@ function PlacesTabScreen() {
         onPlacePress={context.openPlaceDetails}
         selectedFilter={placesFilter}
         onFilterChange={setPlacesFilter}
-        header={<WeatherWidget coordinates={data?.coordinates} theme={theme} t={labels} />}
+        header={(
+          <View>
+            <WeatherWidget coordinates={data?.coordinates} theme={theme} t={labels} />
+            <LocationPermissionCard location={context.userLocation} theme={theme} />
+          </View>
+        )}
         theme={theme}
         t={labels}
       />
@@ -98,7 +104,7 @@ function HistoryTabScreen() {
 }
 
 export default function MainPage({ navigation, route }) {
-  const { likedPlaces, setLikedPlaces, selectedCity: storedCity, theme } = useContext(AppContext);
+  const { likedPlaces, setLikedPlaces, selectedCity: storedCity, theme, userLocation } = useContext(AppContext);
   const selectedCity = storedCity || route.params?.city;
   const [placesFilter, setPlacesFilter] = useState('all');
   const [accommodationFilter, setAccommodationFilter] = useState('all');
@@ -123,6 +129,7 @@ export default function MainPage({ navigation, route }) {
     selectedCity,
     navigation,
     theme,
+    userLocation,
     likedPlaces,
     dayPlanKeys,
     placesFilter,
@@ -132,7 +139,7 @@ export default function MainPage({ navigation, route }) {
     toggleLike,
     openPlaceDetails,
     toggleDayPlan,
-  }), [cityData.data, cityData.categories, cityData.isLoading, cityData.error, cityData.retry, selectedCity, navigation, theme, likedPlaces, dayPlanKeys, placesFilter, accommodationFilter, toggleLike, openPlaceDetails, toggleDayPlan]);
+  }), [cityData.data, cityData.categories, cityData.isLoading, cityData.error, cityData.retry, selectedCity, navigation, theme, userLocation, likedPlaces, dayPlanKeys, placesFilter, accommodationFilter, toggleLike, openPlaceDetails, toggleDayPlan]);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.bg }]}>

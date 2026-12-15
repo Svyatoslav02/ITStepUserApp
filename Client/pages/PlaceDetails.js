@@ -30,15 +30,15 @@ const displayLines = (value) => {
 };
 
 export default function PlaceDetails({ navigation, route }) {
-  const { theme, selectedCity, likedPlaces, setLikedPlaces, userLocation } = useContext(AppContext);
+  const { theme, selectedCity, savedPlacesByCity, setLikedPlaces, userLocation } = useContext(AppContext);
   const { placeId } = route.params;
-  const city = selectedCity || route.params.city;
+  const city = route.params?.city || selectedCity || 'Івано-Франківськ';
   const { place, isLoading, error, retry } = usePlace(city, placeId, 'uk');
   const [failedPhoto, setFailedPhoto] = useState(null);
   const [failedAvatars, setFailedAvatars] = useState([]);
   const { dayPlanKeys, openPlanPicker, planPicker } = usePlacePlans(navigation, city);
   const isInDayPlan = dayPlanKeys.has(getDayPlanStopKey(city, placeId));
-  const liked = place ? likedPlaces.has(place.id) : false;
+  const liked = place ? (savedPlacesByCity?.[city] || []).includes(place.id) : false;
   const photo = place?.photos?.find(Boolean) || place?.image;
   const reviews = Array.isArray(place?.reviews) ? place.reviews.filter((review) => review && typeof review === 'object') : [];
   const shownReviews = reviews.length ? reviews : EXAMPLE_REVIEWS;
@@ -51,7 +51,7 @@ export default function PlaceDetails({ navigation, route }) {
     const next = new Set(current);
     next.has(place.id) ? next.delete(place.id) : next.add(place.id);
     return next;
-  });
+  }, city);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>

@@ -144,8 +144,8 @@ export default function MainPage({ navigation, route }) {
       const next = new Set(current);
       next.has(id) ? next.delete(id) : next.add(id);
       return next;
-    });
-  }, [setLikedPlaces]);
+    }, selectedCity);
+  }, [setLikedPlaces, selectedCity]);
 
   const openPlaceDetails = useCallback(
     (place) => navigation.navigate('PlaceDetails', { placeId: place.id, city: selectedCity }),

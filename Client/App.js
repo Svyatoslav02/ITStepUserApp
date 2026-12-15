@@ -29,12 +29,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getCities } from './services/cityService';
 import { LoadingState } from './pages/components/StateViews';
 import {
+  loadSavedPlacesByCity,
   loadSavedPlaceIds,
+  saveSavedPlacesByCity,
   saveSavedPlaceIds,
 } from './services/savedPlacesStorage';
 
 const Stack = createStackNavigator();
 const SELECTED_CITY_KEY = 'selectedCity';
+const DEFAULT_CITY = 'Івано-Франківськ';
 
 const navigationTheme = {
   ...DefaultTheme,
@@ -55,7 +58,7 @@ export default function App() {
     RobotoCondensedBlack: require('@expo-google-fonts/roboto-condensed/900Black/RobotoCondensed_900Black.ttf'),
     RobotoRegular: require('@expo-google-fonts/roboto/400Regular/Roboto_400Regular.ttf'),
   });
-  const [likedPlaces, setLikedPlaces] = useState(new Set());
+  const [savedPlacesByCity, setSavedPlacesByCity] = useState({});
   const [isSavedPlacesReady, setIsSavedPlacesReady] = useState(false);
   const [canPersistSavedPlaces, setCanPersistSavedPlaces] = useState(false);
   const [savedPlacesError, setSavedPlacesError] = useState(false);
@@ -74,6 +77,10 @@ export default function App() {
   } = useDayPlan();
   const [selectedCity, setSelectedCityState] = useState(null);
   const [isCityReady, setIsCityReady] = useState(false);
+  const likedPlaces = useMemo(
+    () => new Set(savedPlacesByCity[selectedCity || DEFAULT_CITY] || []),
+    [savedPlacesByCity, selectedCity]
+  );
   useEffect(() => {
     let isActive = true;
     Promise.all([AsyncStorage.getItem(SELECTED_CITY_KEY), getCities()])
@@ -90,8 +97,16 @@ export default function App() {
     if (isRetry) setIsRetryingSavedPlaces(true);
 
     try {
-      const savedIds = await loadSavedPlaceIds();
-      setLikedPlaces(new Set(savedIds));
+      const [savedIds, placesByCity, cities] = await Promise.all([
+        loadSavedPlaceIds(),
+        loadSavedPlacesByCity(),
+        getCities(),
+      ]);
+      const legacyCity = cities.includes(DEFAULT_CITY) ? DEFAULT_CITY : cities[0];
+      if (savedIds.length && legacyCity && !placesByCity[legacyCity]) {
+        placesByCity[legacyCity] = savedIds;
+      }
+      setSavedPlacesByCity(placesByCity);
       setCanPersistSavedPlaces(true);
     } catch (error) {
       console.error('Невдалося завантажити збережені місця:', error);
@@ -109,17 +124,31 @@ export default function App() {
     [restoreSavedPlaces]
   );
   useEffect(() => {
-    if (!canPersistSavedPlaces) return;
+    if (!canPersistSavedPlaces || !isCityReady) return;
 
     const savedIds = [...likedPlaces];
 
     savedPlacesWriteQueue.current = savedPlacesWriteQueue.current
       .catch(() => undefined)
+      .then(() => saveSavedPlacesByCity(savedPlacesByCity))
       .then(() => saveSavedPlaceIds(savedIds))
       .catch((error) => {
         console.error('Невдалося зберегти збережені місця:', error);
       });
-  }, [likedPlaces, canPersistSavedPlaces]);
+  }, [likedPlaces, savedPlacesByCity, canPersistSavedPlaces, isCityReady]);
+  const setLikedPlaces = useCallback((updater, cityOverride = selectedCity) => {
+    const city = cityOverride || DEFAULT_CITY;
+    setSavedPlacesByCity((current) => {
+      const existingIds = new Set(current[city] || []);
+      const nextIds = typeof updater === 'function' ? updater(existingIds) : updater;
+      const normalizedIds = [...new Set(nextIds || [])];
+      if (
+        normalizedIds.length === existingIds.size &&
+        normalizedIds.every((id) => existingIds.has(id))
+      ) return current;
+      return { ...current, [city]: normalizedIds };
+    });
+  }, [selectedCity]);
   const setSelectedCity = useCallback(async (city) => {
     await AsyncStorage.setItem(SELECTED_CITY_KEY, city);
     setSelectedCityState(city);
@@ -130,6 +159,7 @@ export default function App() {
   }, [fontsLoaded]);
   const contextValue = useMemo(() => ({
     likedPlaces,
+    savedPlacesByCity,
     setLikedPlaces,
     userLocation,
     savedPlacesError,
@@ -153,6 +183,7 @@ export default function App() {
     deleteDayPlan,
     dayPlanStorageError,
     likedPlaces,
+    savedPlacesByCity,
     savedPlacesError,
     isRetryingSavedPlaces,
     retrySavedPlaces,

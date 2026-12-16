@@ -1,5 +1,5 @@
 import { Linking, Share } from 'react-native';
-import { getMapUrl, openPlaceInMaps, sharePlace } from '../../utils/placeActions';
+import { getMapUrl, openPlaceInMaps, sharePlace } from '../../src/shared/utils/placeActions';
 
 test('uses coordinates in preference to the address', () => {
   const url = getMapUrl({ name: 'Cafe', coordinates: { latitude: 0, longitude: 24 } }, 'City');

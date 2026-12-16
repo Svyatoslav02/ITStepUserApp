@@ -1,11 +1,11 @@
 import React from 'react';
 import { act, renderHook } from '@testing-library/react-native';
-import AppContext from '../../AppContext';
-import usePlacePlans from '../../services/usePlacePlans';
-import { getDayPlanStopKey } from '../../services/useDayPlan';
-import theme from '../../theme';
+import AppContext from '../../src/core/context/AppContext';
+import usePlacePlans from '../../src/features/dayPlans/hooks/usePlacePlans';
+import { getDayPlanStopKey } from '../../src/features/dayPlans/utils/dayPlanUtils';
+import theme from '../../src/shared/theme/theme';
 
-jest.mock('../../pages/components/PlanPickerModal', () => () => null);
+jest.mock('../../src/features/dayPlans/components/PlanPickerModal', () => () => null);
 
 test('passes the chosen place and plan to the new API and links creation to the plans tab', () => {
   const addDayPlanStopToPlan = jest.fn(() => true);

@@ -1,12 +1,15 @@
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import AppContext from '../../AppContext';
-import CitySelectScreen from '../../pages/CitySelectScreen';
-import useCities from '../../services/useCities';
-import theme from '../../theme';
+import AppContext from '../../src/core/context/AppContext';
+
+import CitySelectScreen from '../../src/features/cities/screens/CitySelectScreen';
+
+import useCities from '../../src/features/cities/hooks/useCities';
+
+import theme from '../../src/shared/theme/theme';
 
 jest.mock('@expo/vector-icons', () => ({ Feather: () => null, MaterialCommunityIcons: () => null }));
-jest.mock('../../services/useCities');
+jest.mock('../../src/features/cities/hooks/useCities');
 
 beforeEach(() => {
   jest.useFakeTimers();

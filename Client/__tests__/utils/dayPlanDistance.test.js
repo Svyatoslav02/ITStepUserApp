@@ -1,4 +1,4 @@
-import { calculateDistanceMeters, formatDistance } from '../../utils/dayPlanDistance';
+import { calculateDistanceMeters, formatDistance } from '../../src/shared/utils/dayPlanDistance';
 
 test('returns zero for the same point', () => {
   const point = { latitude: 48.9, longitude: 24.7 };

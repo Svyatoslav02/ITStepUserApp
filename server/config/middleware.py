@@ -34,6 +34,6 @@ class LocalDevelopmentCorsMiddleware:
                 "Content-Type, Authorization, X-Requested-With"
             )
 
-            patch_vary_headers(response, ["Origin"])
+        patch_vary_headers(response, ["Origin"])
 
         return response

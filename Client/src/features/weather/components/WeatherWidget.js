@@ -34,7 +34,7 @@ const WeatherWidget = ({ theme, t, coordinates }) => {
   if (isLoading) {
     return (
       <LoadingState
-        message="Р—Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ РїРѕРіРѕРґРёвЂ¦"
+        message="Завантаження погоди…"
         theme={theme}
       />
     );

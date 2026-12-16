@@ -1,11 +1,13 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import AppContext from '../../AppContext';
-import DayPlans from '../../pages/DayPlans';
-import theme from '../../theme';
+import AppContext from '../../src/core/context/AppContext';
+
+import DayPlans from '../../src/features/dayPlans/screens/DayPlansScreen';
+
+import theme from '../../src/shared/theme/theme';
 
 jest.mock('@expo/vector-icons', () => ({ Feather: () => null }));
-jest.mock('../../navigation/CityHeader', () => () => null);
+jest.mock('../../src/features/cities/components/CityHeader', () => () => null);
 
 function renderPlans(plans = []) {
   const navigation = { navigate: jest.fn() };

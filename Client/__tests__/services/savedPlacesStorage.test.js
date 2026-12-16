@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { loadSavedPlaceIds, saveSavedPlaceIds } from '../../services/savedPlacesStorage';
+import { loadSavedPlaceIds, saveSavedPlaceIds } from '../../src/features/favorites/services/savedPlacesStorage';
 
 const KEY = '@ITStepUserApp:savedPlaces:v1';
 

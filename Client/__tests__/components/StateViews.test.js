@@ -1,6 +1,10 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { EmptyState, ErrorState, LoadingState } from '../../pages/components/StateViews';
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from '../../src/shared/components/StateViews';
 
 const theme = { accent: '#ffd700', text: '#eeeeee', card: '#1f1f1f', favBtnText: '#000000' };
 

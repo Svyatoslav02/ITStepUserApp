@@ -1,8 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
-import usePlace from '../../services/usePlace';
-import { getPlace } from '../../services/cityService';
+import usePlace from '../../src/features/places/hooks/usePlace';
+import { getPlace } from '../../src/features/cities/services/cityService';
 
-jest.mock('../../services/cityService', () => ({ getPlace: jest.fn() }));
+jest.mock('../../src/features/cities/services/cityService', () => ({ getPlace: jest.fn() }));
 
 beforeEach(() => getPlace.mockReset());
 

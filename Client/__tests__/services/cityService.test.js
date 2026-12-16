@@ -1,6 +1,6 @@
 process.env.EXPO_PUBLIC_CITY_API_URL = 'http://localhost:8000/api';
 
-const { getCities, getCityHistory, getPlace, getPlaces } = require('../../services/cityService');
+const { getCities, getCityHistory, getPlace, getPlaces } = require('../../src/features/cities/services/cityService');
 
 const place = { id: 1, name: 'Кафе', category: 'food' };
 const hotel = { id: 2, title: 'Готель', image: 'hotel.jpg', reviews: ['good'] };

@@ -108,7 +108,7 @@ function DayPlanStop({ stop, description, rating, index, totalStops, nextStop, t
 export default function DayPlanDetailsScreen({ navigation, route }) {
   const { width } = useWindowDimensions();
   const silhouetteWidth = Math.min(240, (width - 40) * 0.58) * 0.7;
-  const { dayPlans, moveDayPlanStopInPlan, removeDayPlanStopFromPlan, updateDayPlanVisitMinutesInPlan, dayPlanStorageError, theme, selectedCity } = useContext(AppContext);
+  const { dayPlans, moveDayPlanStopInPlan, removeDayPlanStopFromPlan, updateDayPlanVisitMinutesInPlan, theme, selectedCity } = useContext(AppContext);
   const plan = dayPlans.find((item) => item.id === route.params?.planId);
   const dayPlan = plan?.stops || [];
   const moveDayPlanStop = (city, id, direction) => moveDayPlanStopInPlan(plan.id, city, id, direction);
@@ -138,7 +138,6 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
           {dayPlan.length > 0 ? <Image source={require('../../../../assets/ivano-frankivsk-silhouette.png')} style={[styles.citySilhouette, { width: silhouetteWidth, height: silhouetteWidth * 989 / 1590 }]} resizeMode="contain" pointerEvents="none" accessible={false} /> : null}
           <PageIntro title={plan?.title || "ПЛАН НЕДОСТУПНИЙ"} description={plan?.date ? `Дата подорожі: ${plan.date.split("-").reverse().join(".")}` : "Зберіть місця, які хочете відвідати, у зручному порядку."} theme={theme} />
         </View>
-        {dayPlanStorageError ? <View accessibilityRole="alert" style={[styles.warning, { backgroundColor: theme.card, borderColor: theme.red }]}><Icon name="alert-circle-outline" size={22} color={theme.red} /><Text style={[styles.warningText, { color: theme.text, fontFamily: theme.fonts.body }]}>Не вдалося прочитати або зберегти план. Зміни можуть не зберегтися.</Text></View> : null}
         {dayPlan.length ? <>
           <View style={[styles.summary, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
             <View style={styles.summaryItem}><Icon name="map-marker-outline" size={26} color={theme.red} /><View style={styles.summaryContent}><Text style={[styles.summaryLabel, { color: theme.text2, fontFamily: theme.fonts.body }]}>Зупинок</Text><Text style={[styles.summaryValue, { color: theme.text, fontFamily: theme.fonts.heading }]}>{dayPlan.length}</Text></View></View>
@@ -167,8 +166,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingRight: 24, paddingBottom: 40, gap: 24 },
   intro: { position: 'relative' },
   citySilhouette: { position: 'absolute', right: 0, bottom: -20, opacity: 0.38 },
-  warning: { borderWidth: 2, padding: 12, flexDirection: 'row', gap: 10, alignItems: 'center' },
-  warningText: { flex: 1, fontSize: 14, lineHeight: 20 },
   summary: { borderWidth: 2, paddingHorizontal: 14, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 14 },
   summaryItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   summaryContent: { flex: 1, minWidth: 0 },

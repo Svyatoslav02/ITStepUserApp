@@ -150,7 +150,7 @@ function EventsTabScreen() {
 }
 
 export default function MainTabsNavigator({ navigation, route }) {
-  const { likedPlaces, setLikedPlaces, selectedCity: storedCity, theme, userLocation } = useContext(AppContext);
+  const { likedPlaces, setLikedPlaces, favoriteStorage, selectedCity: storedCity, theme, userLocation } = useContext(AppContext);
   const selectedCity = storedCity || route.params?.city;
   const [placesFilter, setPlacesFilter] = useState('all');
   const [accommodationFilter, setAccommodationFilter] = useState('all');
@@ -186,10 +186,10 @@ export default function MainTabsNavigator({ navigation, route }) {
     setAccommodationFilter,
     eventsFilter,
     setEventsFilter,
-    toggleLike,
+    toggleLike: favoriteStorage?.blocked ? undefined : toggleLike,
     openPlaceDetails,
     toggleDayPlan,
-  }), [cityData.data, cityData.categories, cityData.isLoading, cityData.error, cityData.retry, selectedCity, navigation, theme, userLocation, likedPlaces, dayPlanKeys, placesFilter, accommodationFilter, eventsFilter, toggleLike, openPlaceDetails, toggleDayPlan]);
+  }), [cityData.data, cityData.categories, cityData.isLoading, cityData.error, cityData.retry, selectedCity, navigation, theme, userLocation, likedPlaces, dayPlanKeys, placesFilter, accommodationFilter, eventsFilter, favoriteStorage?.blocked, toggleLike, openPlaceDetails, toggleDayPlan]);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.bg }]}>

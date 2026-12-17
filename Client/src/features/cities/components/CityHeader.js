@@ -1,13 +1,14 @@
 import React, { useContext, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import AppContext from '../../../core/context/AppContext';
+import StorageNotice from '../../../shared/components/StorageNotice';
 
 import CityMenu from './CityMenu';
 import CityLabel from './CityLabel';
 import HeaderActions from './HeaderActions';
 
 export default function CityHeader({ city, navigation, contactsActive = false }) {
-  const { theme } = useContext(AppContext);
+  const { theme, favoriteStorage, planStorage } = useContext(AppContext);
   const triggerRef = useRef(null);
   const [menuAnchor, setMenuAnchor] = useState(null);
 
@@ -33,6 +34,8 @@ export default function CityHeader({ city, navigation, contactsActive = false })
         </Pressable> : null}
         <HeaderActions navigation={navigation} contactsActive={contactsActive} />
       </View>
+      <StorageNotice storage={favoriteStorage} label="Обране" theme={theme} />
+      <StorageNotice storage={planStorage} label="Плани" theme={theme} />
       {menuAnchor ? (
         <CityMenu anchor={menuAnchor} city={city} navigation={navigation} onClose={() => setMenuAnchor(null)} />
       ) : null}

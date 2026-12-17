@@ -33,13 +33,15 @@ export const normalizeStop = (stop) => {
     !stop ||
     typeof stop.city !== 'string' ||
     !stop.city.trim() ||
-    stop.placeId === undefined ||
-    stop.placeId === null
+    (!Number.isFinite(stop.placeId) &&
+      !(typeof stop.placeId === 'string' && stop.placeId.trim()))
   ) {
     return null;
   }
 
-  const visitMinutes = Number.parseInt(stop.visitMinutes, 10);
+  const visitMinutes = typeof stop.visitMinutes === 'string'
+    ? Number.parseInt(stop.visitMinutes, 10)
+    : stop.visitMinutes;
 
   return {
     city: stop.city.trim(),
@@ -117,7 +119,8 @@ export const normalizePlans = (value) => {
   value.forEach((item) => {
     const plan = normalizePlan(item);
 
-    if (!plan || seenIds.has(plan.id)) return;
+    if (!plan) return;
+    if (seenIds.has(plan.id)) plan.id = createPlanId();
 
     seenIds.add(plan.id);
     result.push(plan);

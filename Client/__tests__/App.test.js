@@ -13,6 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import App from '../App';
 
 const KEY = '@ITStepUserApp:savedPlaces:v1';
+const CITY_KEY = '@ITStepUserApp:savedPlacesByCity:v2';
 
 jest.mock('expo-font', () => ({
   useFonts: () => [true, null],
@@ -47,12 +48,15 @@ jest.mock('../src/features/cities/services/cityService', () => ({
 jest.mock('../src/core/navigation/RootNavigator', () => {
   const React = require('react');
   const AppContext = require('../src/core/context/AppContext').default;
+  const StorageNotice = require('../src/shared/components/StorageNotice').default;
   const { Text, Button, View } = require('react-native');
 
   return function MockRootNavigator() {
     const {
       likedPlaces,
       setLikedPlaces,
+      favoriteStorage,
+      theme,
       selectedCity,
     } = React.useContext(AppContext);
 
@@ -67,6 +71,7 @@ jest.mock('../src/core/navigation/RootNavigator', () => {
     return (
       <View>
         <Text>{selectedCity}</Text>
+        <StorageNotice storage={favoriteStorage} label="Обране" theme={theme} />
 
         <Text testID="favorites">
           {JSON.stringify([...likedPlaces])}
@@ -228,4 +233,34 @@ test('returns to city selection if the saved city is no longer available', async
   ).toBeOnTheScreen();
 
   expect(screen.queryByTestId('favorites')).not.toBeOnTheScreen();
+});
+
+test('shows a retry for a failed favorites write and saves edits without losing other cities', async () => {
+  await AsyncStorage.setItem(CITY_KEY, JSON.stringify({ City: ['place-1'], Other: [3] }));
+  render(<App />);
+  await screen.findByText('City');
+  AsyncStorage.setItem.mockRejectedValueOnce(new Error('Full'));
+  fireEvent.press(screen.getByText('Save place'));
+  const retry = await screen.findByRole('button', { name: 'Обране. Повторити' });
+  expect(screen.getByTestId('favorites')).toHaveTextContent('["place-1","place-2"]');
+  fireEvent.press(retry);
+  await waitFor(() => expect(screen.queryByText('Повторити')).toBeNull());
+  expect(JSON.parse(await AsyncStorage.getItem(CITY_KEY))).toEqual({
+    City: ['place-1', 'place-2'], Other: [3],
+  });
+});
+
+test('recovers malformed favorites without resurrecting stale legacy IDs', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  await AsyncStorage.setItem(KEY, '["removed"]');
+  await AsyncStorage.setItem(CITY_KEY, '{broken');
+  render(<App />);
+  const recover = await screen.findByRole('button', { name: 'Обране. Відновити' });
+  fireEvent.press(screen.getByText('Save place'));
+  expect(await AsyncStorage.getItem(CITY_KEY)).toBe('{broken');
+  fireEvent.press(recover);
+  await waitFor(() => expect(screen.queryByText('Відновити')).toBeNull());
+  expect(AsyncStorage.setItem).toHaveBeenCalledWith(expect.stringContaining(CITY_KEY + ':backup:'), '{broken');
+  fireEvent.press(screen.getByText('Save place'));
+  await waitFor(async () => expect(JSON.parse(await AsyncStorage.getItem(CITY_KEY))).toEqual({ City: ['place-2'] }));
 });

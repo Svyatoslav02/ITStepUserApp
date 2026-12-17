@@ -51,11 +51,12 @@ const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, 
           )}
         </Pressable>
         <Pressable
-          onPress={() => onToggleLike(place.id)}
+          disabled={!onToggleLike}
+          onPress={() => onToggleLike?.(place.id)}
           accessibilityRole="button"
           accessibilityLabel={(liked ? 'Прибрати з обраного: ' : 'Зберегти: ') + name}
-          accessibilityState={{ selected: liked }}
-          style={s.favorite}
+          accessibilityState={{ selected: liked, disabled: !onToggleLike }}
+          style={[s.favorite, !onToggleLike && s.disabled]}
         >
           {({ pressed }) => <FavoriteIcon selected={liked} pressed={pressed} theme={theme} />}
         </Pressable>
@@ -91,11 +92,12 @@ const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, 
             <Text style={[s.cardButtonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Детальніше</Text>
           </Pressable>
           <Pressable
-            onPress={() => onToggleDayPlan(place)}
+            disabled={!onToggleDayPlan}
+            onPress={() => onToggleDayPlan?.(place)}
             accessibilityRole="button"
             accessibilityLabel={(isInDayPlan ? 'Вибрати інший план: ' : 'Додати до плану: ') + name}
-            accessibilityState={{ selected: isInDayPlan }}
-            style={({ pressed }) => [s.cardButton, { backgroundColor: isInDayPlan ? theme.text : theme.red }, raisedStyle(pressed, theme, isInDayPlan ? theme.red : theme.border)]}
+            accessibilityState={{ selected: isInDayPlan, disabled: !onToggleDayPlan }}
+            style={({ pressed }) => [s.cardButton, { backgroundColor: isInDayPlan ? theme.text : theme.red }, raisedStyle(pressed, theme, isInDayPlan ? theme.red : theme.border), !onToggleDayPlan && s.disabled]}
           >
             <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color="#FFFFFF" />
             <Text style={[s.cardButtonText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
@@ -192,6 +194,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
 });
 
 const s = StyleSheet.create({
+  disabled: { opacity: 0.45 },
   scroll: { flex: 1, minHeight: 0 },
   section: { paddingBottom: 32 },
   intro: { marginHorizontal: 20, marginBottom: 24 },

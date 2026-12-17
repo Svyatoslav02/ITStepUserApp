@@ -29,3 +29,19 @@ test('creates a named plan and clears its title field', () => {
   expect(createDayPlan).toHaveBeenCalledWith({ title: 'Weekend', date: '' });
   expect(screen.getByPlaceholderText('Назва подорожі...').props.value).toBe('');
 });
+
+test('warns about an empty plan and lets the user try again', () => {
+  const { createDayPlan } = renderPlans();
+  const createButton = screen.getByRole('button', { name: 'Створити план' });
+
+  fireEvent.press(createButton);
+
+  expect(screen.getByText('Вкажіть назву плану або дату подорожі.')).toBeOnTheScreen();
+  expect(createDayPlan).not.toHaveBeenCalled();
+
+  fireEvent.changeText(screen.getByPlaceholderText('Назва подорожі...'), 'Weekend');
+  fireEvent.press(createButton);
+
+  expect(screen.queryByText('Вкажіть назву плану або дату подорожі.')).not.toBeOnTheScreen();
+  expect(createDayPlan).toHaveBeenCalledWith({ title: 'Weekend', date: '' });
+});

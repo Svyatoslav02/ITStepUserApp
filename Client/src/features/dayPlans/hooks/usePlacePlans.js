@@ -13,7 +13,7 @@ import {
 } from '../utils/dayPlanUtils';
 
 export default function usePlacePlans(navigation, city) {
-  const { dayPlans, addDayPlanStopToPlan, theme } = useContext(AppContext);
+  const { dayPlans, addDayPlanStopToPlan, planStorage, theme } = useContext(AppContext);
 
   const [place, setPlace] = useState(null);
 
@@ -46,7 +46,7 @@ export default function usePlacePlans(navigation, city) {
 
   return {
     dayPlanKeys,
-    openPlanPicker: setPlace,
+    openPlanPicker: planStorage?.blocked ? undefined : setPlace,
     planPicker,
   };
 }

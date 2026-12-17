@@ -75,3 +75,57 @@ test('does not replace unreadable saved plans with an empty list', async () => {
   expect(await AsyncStorage.getItem(KEY)).toBe('invalid json');
   log.mockRestore();
 });
+
+test('blocks edits after a read failure and lets the user load the original plans again', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  const raw = JSON.stringify([{ id: 'trip', title: 'Original', stops: [] }]);
+  await AsyncStorage.setItem(KEY, raw);
+  AsyncStorage.getItem.mockRejectedValueOnce(new Error('Unavailable'));
+  const { result } = await restore();
+  expect(result.current.storage).toMatchObject({ blocked: true, error: 'read' });
+  expect(result.current.createPlan({ title: 'Unsaved' })).toBeNull();
+  expect(await AsyncStorage.getItem(KEY)).toBe(raw);
+
+  await act(() => result.current.storage.retry());
+  expect(result.current.storage).toMatchObject({ blocked: false, error: null });
+  expect(result.current.plans.map(plan => plan.title)).toEqual(['Original']);
+});
+
+test('keeps the latest edits after failed writes and persists them on retry', async () => {
+  const { result, unmount } = await restore();
+  AsyncStorage.setItem.mockRejectedValueOnce(new Error('Full')).mockRejectedValueOnce(new Error('Full'));
+  await act(async () => {
+    const plan = result.current.createPlan({ title: 'New trip' });
+    result.current.addStopToPlan(plan.id, 'City', place);
+  });
+  expect(result.current.storage).toMatchObject({ error: 'write', blocked: false });
+  expect(await AsyncStorage.getItem(KEY)).toBeNull();
+
+  await act(() => result.current.storage.retry());
+  expect(result.current.storage.error).toBeNull();
+  unmount();
+  const restored = await restore();
+  expect(restored.result.current.plans[0].stops[0].placeId).toBe(place.id);
+});
+
+test('preserves the original until backup succeeds, then recovers usable plans and stops', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  const raw = JSON.stringify([
+    null, {}, { id: 'trip', title: 'Original', stops: [null, { city: 'City', placeId: 0 }] },
+  ]);
+  await AsyncStorage.setItem(KEY, raw);
+  const { result } = await restore();
+  expect(result.current.storage.error).toBe('corrupt');
+  AsyncStorage.setItem.mockRejectedValueOnce(new Error('Full'));
+  await act(() => result.current.storage.retry());
+  expect(result.current.storage).toMatchObject({ error: 'backup', blocked: true });
+  expect(await AsyncStorage.getItem(KEY)).toBe(raw);
+
+  await act(() => result.current.storage.retry());
+  expect(AsyncStorage.setItem).toHaveBeenCalledWith(expect.stringContaining(KEY + ':backup:'), raw);
+  expect(result.current.storage.error).toBeNull();
+  expect(result.current.plans).toHaveLength(1);
+  expect(result.current.plans[0].stops.map(stop => stop.placeId)).toEqual(['0']);
+  await act(async () => { result.current.createPlan({ title: 'Another trip' }); });
+  expect(JSON.parse(await AsyncStorage.getItem(KEY))).toHaveLength(2);
+});

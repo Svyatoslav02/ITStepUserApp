@@ -1,9 +1,5 @@
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-} from 'react';
+import { useCallback } from 'react';
+import useStoredCollection from '../../../shared/storage/useStoredCollection';
 
 import {
     DEFAULT_VISIT_MINUTES,
@@ -20,81 +16,8 @@ import {
 } from '../services/dayPlansStorage';
 
 export default function useDayPlans() {
-    const [plans, setPlans] = useState([]);
-    const [isReady, setIsReady] = useState(false);
-    const [canPersist, setCanPersist] = useState(false);
-    const [storageError, setStorageError] = useState(false);
-
-    const plansRef = useRef([]);
-    const writeQueueRef = useRef(Promise.resolve());
-
-    const commitPlans = useCallback((updater) => {
-        const nextPlans =
-            typeof updater === 'function'
-                ? updater(plansRef.current)
-                : updater;
-
-        plansRef.current = nextPlans;
-        setPlans(nextPlans);
-
-        return nextPlans;
-    }, []);
-
-    useEffect(() => {
-        let isActive = true;
-
-        const restorePlans = async () => {
-            try {
-                const savedPlans = await loadDayPlans();
-
-                if (!isActive) return;
-
-                plansRef.current = savedPlans;
-                setPlans(savedPlans);
-                setCanPersist(true);
-                setStorageError(false);
-            } catch (error) {
-                if (isActive) {
-                    setCanPersist(false);
-                    setStorageError(true);
-
-                    console.error(
-                        'Не вдалося завантажити плани:',
-                        error
-                    );
-                }
-            } finally {
-                if (isActive) {
-                    setIsReady(true);
-                }
-            }
-        };
-
-        restorePlans();
-
-        return () => {
-            isActive = false;
-        };
-    }, []);
-
-    useEffect(() => {
-        if (!isReady || !canPersist) return;
-
-        const plansToSave = plans;
-
-        writeQueueRef.current = writeQueueRef.current
-            .catch(() => undefined)
-            .then(() => saveDayPlans(plansToSave))
-            .then(() => setStorageError(false))
-            .catch((error) => {
-                setStorageError(true);
-
-                console.error(
-                    'Не вдалося зберегти плани:',
-                    error
-                );
-            });
-    }, [plans, isReady, canPersist]);
+    const { value: plans, update: commitPlans, storage, isReady } =
+        useStoredCollection(loadDayPlans, saveDayPlans);
 
     const createPlan = useCallback(({ title = '', date = '' } = {}) => {
         const normalizedTitle = title.trim();
@@ -111,9 +34,8 @@ export default function useDayPlans() {
             stops: [],
         };
 
-        commitPlans((current) => [...current, newPlan]);
-
-        return newPlan;
+        const accepted = commitPlans((current) => [...current, newPlan]);
+        return accepted ? newPlan : null;
     }, [commitPlans]);
 
     const deletePlan = useCallback((planId) => {
@@ -261,9 +183,10 @@ export default function useDayPlans() {
     );
 
     return {
-        plans,
+        plans: plans ?? [],
         isReady,
-        storageError,
+        storage,
+        storageError: Boolean(storage.error),
 
         createPlan,
         deletePlan,

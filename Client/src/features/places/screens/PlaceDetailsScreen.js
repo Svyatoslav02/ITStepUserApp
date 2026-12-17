@@ -45,7 +45,8 @@ const displayLines = (value) => {
 };
 
 export default function PlaceDetailsScreen({ navigation, route }) {
-  const { theme, selectedCity, savedPlacesByCity, setLikedPlaces, userLocation } = useContext(AppContext);
+  const { theme, selectedCity, savedPlacesByCity, setLikedPlaces, favoriteStorage, userLocation } = useContext(AppContext);
+  const canLike = !favoriteStorage?.blocked;
   const { placeId } = route.params;
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
   const { place, isLoading, error, retry } = usePlace(city, placeId, 'uk');
@@ -93,7 +94,14 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                       <Icon name="image-outline" size={40} color={theme.text2} />
                       <Text style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }]}>Фото поки немає</Text>
                     </View>}
-                  <Pressable onPress={toggleLike} accessibilityRole="button" accessibilityLabel={liked ? 'Прибрати з обраного' : 'Зберегти в обране'} accessibilityState={{ selected: liked }} style={styles.favorite}>
+                  <Pressable
+                    disabled={!canLike}
+                    onPress={toggleLike}
+                    accessibilityRole="button"
+                    accessibilityLabel={liked ? 'Прибрати з обраного' : 'Зберегти в обране'}
+                    accessibilityState={{ selected: liked, disabled: !canLike }}
+                    style={[styles.favorite, !canLike && styles.disabled]}
+                  >
                     {({ pressed }) => <FavoriteIcon selected={liked} pressed={pressed} theme={theme} />}
                   </Pressable>
                 </View>
@@ -109,7 +117,16 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                   </View> : null}
                   <PlaceDistance place={place} userCoordinates={userLocation?.coordinates} theme={theme} />
                   <View style={styles.actions}>
-                    <Pressable onPress={() => openPlanPicker(place)} accessibilityRole="button" accessibilityState={{ selected: isInDayPlan }} style={({ pressed }) => buttonStyle(pressed, isInDayPlan ? theme.text : theme.red, isInDayPlan ? theme.red : theme.border)}>
+                    <Pressable
+                      disabled={!openPlanPicker}
+                      onPress={() => openPlanPicker?.(place)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isInDayPlan, disabled: !openPlanPicker }}
+                      style={({ pressed }) => [
+                        buttonStyle(pressed, isInDayPlan ? theme.text : theme.red, isInDayPlan ? theme.red : theme.border),
+                        !openPlanPicker && styles.disabled,
+                      ]}
+                    >
                       <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color="#FFFFFF" />
                       <Text style={[styles.buttonText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
                     </Pressable>
@@ -160,6 +177,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  disabled: { opacity: 0.45 },
   container: { flex: 1, minHeight: 0 },
   scroll: { flex: 1, minHeight: 0 },
   back: { marginHorizontal: 20, marginBottom: 16, minHeight: 44, paddingHorizontal: 12, borderWidth: 2, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8 },

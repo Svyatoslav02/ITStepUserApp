@@ -2,7 +2,6 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 
@@ -11,6 +10,7 @@ import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import AppContext from '../context/AppContext';
+import useStoredCollection from '../../shared/storage/useStoredCollection';
 import lightTheme from '../../shared/theme/theme';
 
 import useUserLocation from '../../features/location/hooks/useUserLocation';
@@ -20,15 +20,20 @@ import { getCities } from '../../features/cities/services/cityService';
 
 import {
   loadSavedPlacesByCity,
-  loadSavedPlaceIds,
   saveSavedPlacesByCity,
-  saveSavedPlaceIds,
 } from '../../features/favorites/services/savedPlacesStorage';
 
 import { LoadingState } from '../../shared/components/StateViews';
 
 const SELECTED_CITY_KEY = 'selectedCity';
 const DEFAULT_CITY = 'Івано-Франківськ';
+
+async function getLegacyCity() {
+  const cities = await getCities();
+  return cities.includes(DEFAULT_CITY) ? DEFAULT_CITY : cities[0] || DEFAULT_CITY;
+}
+
+const restoreFavorites = (recover) => loadSavedPlacesByCity(recover, getLegacyCity);
 
 export default function AppProvider({ children }) {
   const [fontsLoaded, fontError] = useFonts({
@@ -38,18 +43,10 @@ export default function AppProvider({ children }) {
 
   const userLocation = useUserLocation();
 
-  const [savedPlacesByCity, setSavedPlacesByCity] = useState({});
-  const [isSavedPlacesReady, setIsSavedPlacesReady] = useState(false);
-  const [canPersistSavedPlaces, setCanPersistSavedPlaces] = useState(false);
-  const [savedPlacesError, setSavedPlacesError] = useState(false);
-  const [isRetryingSavedPlaces, setIsRetryingSavedPlaces] = useState(false);
-
-  const savedPlacesWriteQueue = useRef(Promise.resolve());
-
   const {
     plans: dayPlans,
     isReady: isDayPlanReady,
-    storageError: dayPlanStorageError,
+    storage: planStorage,
     createPlan: createDayPlan,
     deletePlan: deleteDayPlan,
     addStopToPlan: addDayPlanStopToPlan,
@@ -60,11 +57,6 @@ export default function AppProvider({ children }) {
 
   const [selectedCity, setSelectedCityState] = useState(null);
   const [isCityReady, setIsCityReady] = useState(false);
-
-  const likedPlaces = useMemo(
-    () => new Set(savedPlacesByCity[selectedCity || DEFAULT_CITY] || []),
-    [savedPlacesByCity, selectedCity]
-  );
 
   useEffect(() => {
     let isActive = true;
@@ -95,79 +87,28 @@ export default function AppProvider({ children }) {
     };
   }, []);
 
-  const restoreSavedPlaces = useCallback(async ({ isRetry = false } = {}) => {
-    setSavedPlacesError(false);
+  const {
+    value: favorites,
+    update: updateFavorites,
+    isReady: isSavedPlacesReady,
+    storage: favoriteStorage,
+  } = useStoredCollection(restoreFavorites, saveSavedPlacesByCity);
 
-    if (isRetry) {
-      setIsRetryingSavedPlaces(true);
-    }
-
-    try {
-      const [savedIds, placesByCity, cities] = await Promise.all([
-        loadSavedPlaceIds(),
-        loadSavedPlacesByCity(),
-        getCities(),
-      ]);
-
-      const legacyCity = cities.includes(DEFAULT_CITY)
-        ? DEFAULT_CITY
-        : cities[0];
-
-      if (savedIds.length && legacyCity && !placesByCity[legacyCity]) {
-        placesByCity[legacyCity] = savedIds;
-      }
-
-      setSavedPlacesByCity(placesByCity);
-      setCanPersistSavedPlaces(true);
-    } catch (error) {
-      console.error('Не вдалося завантажити збережені місця:', error);
-      setSavedPlacesError(true);
-    } finally {
-      setIsSavedPlacesReady(true);
-
-      if (isRetry) {
-        setIsRetryingSavedPlaces(false);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    restoreSavedPlaces();
-  }, [restoreSavedPlaces]);
-
-  const retrySavedPlaces = useCallback(
-    () => restoreSavedPlaces({ isRetry: true }),
-    [restoreSavedPlaces]
+  const savedPlacesByCity = favorites?.byCity ?? {};
+  const likedPlaces = useMemo(
+    () => new Set(savedPlacesByCity[selectedCity || DEFAULT_CITY] || []),
+    [savedPlacesByCity, selectedCity]
   );
-
-  useEffect(() => {
-    if (!canPersistSavedPlaces || !isCityReady) return;
-
-    const savedIds = [...likedPlaces];
-
-    savedPlacesWriteQueue.current = savedPlacesWriteQueue.current
-      .catch(() => undefined)
-      .then(() => saveSavedPlacesByCity(savedPlacesByCity))
-      .then(() => saveSavedPlaceIds(savedIds))
-      .catch((error) => {
-        console.error('Не вдалося зберегти збережені місця:', error);
-      });
-  }, [
-    likedPlaces,
-    savedPlacesByCity,
-    canPersistSavedPlaces,
-    isCityReady,
-  ]);
 
   const setLikedPlaces = useCallback(
     (updater, cityOverride = selectedCity) => {
       const city = cityOverride || DEFAULT_CITY;
 
-      setSavedPlacesByCity((current) => {
-        const existingIds = new Set(current[city] || []);
+      return updateFavorites((current) => {
+        const existingIds = new Set(current.byCity[city] || []);
 
         const nextIds = typeof updater === 'function'
-          ? updater(existingIds)
+          ? updater(new Set(existingIds))
           : updater;
 
         const normalizedIds = [...new Set(nextIds || [])];
@@ -181,11 +122,11 @@ export default function AppProvider({ children }) {
 
         return {
           ...current,
-          [city]: normalizedIds,
+          byCity: { ...current.byCity, [city]: normalizedIds },
         };
       });
     },
-    [selectedCity]
+    [selectedCity, updateFavorites]
   );
 
   const setSelectedCity = useCallback(async (city) => {
@@ -213,14 +154,12 @@ export default function AppProvider({ children }) {
 
     userLocation,
 
-    savedPlacesError,
-    isRetryingSavedPlaces,
-    retrySavedPlaces,
+    favoriteStorage,
 
     dayPlans,
     createDayPlan,
     deleteDayPlan,
-    dayPlanStorageError,
+    planStorage,
     addDayPlanStopToPlan,
     removeDayPlanStopFromPlan,
     moveDayPlanStopInPlan,
@@ -235,13 +174,11 @@ export default function AppProvider({ children }) {
     savedPlacesByCity,
     setLikedPlaces,
     userLocation,
-    savedPlacesError,
-    isRetryingSavedPlaces,
-    retrySavedPlaces,
+    favoriteStorage,
     dayPlans,
     createDayPlan,
     deleteDayPlan,
-    dayPlanStorageError,
+    planStorage,
     addDayPlanStopToPlan,
     removeDayPlanStopFromPlan,
     moveDayPlanStopInPlan,

@@ -43,7 +43,7 @@ export default function DayPlansScreen({
     dayPlans = [],
     createDayPlan,
     deleteDayPlan,
-    dayPlanStorageError,
+    planStorage,
     selectedCity,
     theme
   } = useContext(AppContext);
@@ -91,6 +91,13 @@ export default function DayPlansScreen({
     setIsDatePickerVisible(false);
   };
   const calendarDays = getCalendarDays(calendarMonth);
+  if (planStorage?.blocked) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+        <CityHeader city={selectedCity} navigation={navigation} />
+      </SafeAreaView>
+    );
+  }
   return <SafeAreaView style={[styles.container, {
     backgroundColor: theme.bg
   }]}>
@@ -151,18 +158,6 @@ export default function DayPlansScreen({
           </Text>
         </RaisedPressable>
       </View>
-
-      {dayPlanStorageError ? <View style={[styles.warning, {
-        backgroundColor: theme.card
-      }]}>
-        <Icon name="alert-circle" size={20} color={theme.red} />
-        <Text style={[styles.warningText, {
-          color: theme.text
-        }]}>
-          Не вдалося зберегти або завантажити плани.
-          Перевірте доступність локального сховища.
-        </Text>
-      </View> : null}
 
       <Text style={[styles.sectionTitle, styles.listTitle, {
         color: theme.text
@@ -438,20 +433,6 @@ const createStyles = (theme) => StyleSheet.create({
     fontSize: 13,
     fontFamily: theme.fonts.heading,
     marginLeft: 6
-  },
-  warning: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    marginHorizontal: 20,
-    borderRadius: 0
-  },
-  warningText: {
-    flex: 1,
-    color: theme.red,
-    marginLeft: 8,
-    fontSize: 13,
-    fontFamily: theme.fonts.body
   },
   modalOverlay: {
     flex: 1,

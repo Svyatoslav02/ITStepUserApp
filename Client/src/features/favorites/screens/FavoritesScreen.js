@@ -27,7 +27,7 @@ const ACCOMMODATION_CATEGORIES = [
 ];
 
 export default function FavoritesScreen({ navigation, route }) {
-  const { savedPlacesByCity, setLikedPlaces, selectedCity, theme, userLocation, savedPlacesError, isRetryingSavedPlaces, retrySavedPlaces } = useContext(AppContext);
+  const { savedPlacesByCity, setLikedPlaces, selectedCity, theme, userLocation, favoriteStorage } = useContext(AppContext);
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
   const likedPlaces = useMemo(() => new Set(savedPlacesByCity?.[city] || []), [savedPlacesByCity, city]);
   const { data, categories, isLoading, error, retry } = useCityData(city, 'uk');
@@ -52,8 +52,7 @@ export default function FavoritesScreen({ navigation, route }) {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <CityHeader city={city} navigation={navigation} />
-      {isRetryingSavedPlaces ? <LoadingState message="Завантаження обраних місць…" theme={theme} /> :
-        savedPlacesError ? <ErrorState message="Не вдалося прочитати збережені місця з пристрою. Спробуйте ще раз." onRetry={retrySavedPlaces} theme={theme} /> :
+      {favoriteStorage?.blocked ? null :
           isLoading ? <LoadingState message="Завантаження даних міста…" theme={theme} /> :
             error || !data ? <ErrorState message="Не вдалося завантажити обрані місця. Перевірте інтернет-з’єднання." onRetry={retry} theme={theme} /> :
               <PlacesScreen

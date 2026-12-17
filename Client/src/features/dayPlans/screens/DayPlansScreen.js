@@ -5,7 +5,6 @@ import React, {
 } from 'react';
 
 import {
-  Alert,
   Modal,
   ScrollView,
   StatusBar,
@@ -53,12 +52,13 @@ export default function DayPlansScreen({
   );
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
+  const [createError, setCreateError] = useState('');
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date());
   const [planToDelete, setPlanToDelete] = useState(null);
   const handleCreatePlan = () => {
     if (!title.trim() && !date.trim()) {
-      Alert.alert('Порожній план', 'Вкажіть назву плану або дату подорожі.');
+      setCreateError('Вкажіть назву плану або дату подорожі.');
       return;
     }
     const newPlan = createDayPlan({
@@ -66,9 +66,10 @@ export default function DayPlansScreen({
       date
     });
     if (!newPlan) {
-      Alert.alert('Помилка', 'Не вдалося створити план.');
+      setCreateError('Не вдалося створити план.');
       return;
     }
+    setCreateError('');
     setTitle('');
     setDate('');
   };
@@ -88,6 +89,7 @@ export default function DayPlansScreen({
   const selectCalendarDate = day => {
     const selectedDate = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day);
     setDate(formatDateKey(selectedDate));
+    setCreateError('');
     setIsDatePickerVisible(false);
   };
   const calendarDays = getCalendarDays(calendarMonth);
@@ -123,7 +125,10 @@ export default function DayPlansScreen({
           backgroundColor: theme.card,
           color: theme.text,
           borderColor: theme.border
-        }]} placeholder="Назва подорожі..." placeholderTextColor={theme.text2} value={title} onChangeText={setTitle} maxLength={60} />
+        }]} placeholder="Назва подорожі..." placeholderTextColor={theme.text2} value={title} onChangeText={value => {
+          setTitle(value);
+          setCreateError('');
+        }} maxLength={60} />
 
         <View style={[styles.dateField, {
           backgroundColor: theme.card,
@@ -157,6 +162,9 @@ export default function DayPlansScreen({
             Створити план
           </Text>
         </RaisedPressable>
+        {createError ? (
+          <Text accessibilityRole="alert" style={styles.createError}>{createError}</Text>
+        ) : null}
       </View>
 
       <Text style={[styles.sectionTitle, styles.listTitle, {
@@ -378,6 +386,13 @@ const createStyles = (theme) => StyleSheet.create({
     fontSize: 18,
     fontFamily: theme.fonts.heading,
     marginLeft: 8
+  },
+  createError: {
+    color: theme.text,
+    fontFamily: theme.fonts.body,
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 12,
   },
   listTitle: {
     marginHorizontal: 20,

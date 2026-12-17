@@ -1,240 +1,92 @@
 import React from 'react';
-import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather as Icon } from '@expo/vector-icons';
+import RaisedPressable from '../../../shared/components/RaisedPressable';
+
 const formatPlanDate = value => {
   if (!value) return 'Дата не вказана';
   const [year, month, day] = value.split('-');
-  if (!year || !month || !day) return value;
-  return `${day}.${month}.${year}`;
+  return year && month && day ? `${day}.${month}.${year}` : value;
 };
-export default function PlanPickerModal({
-  visible,
-  plans = [],
-  city,
-  place,
-  theme,
-  onClose,
-  onSelect,
-  onCreatePlan
-}) {
-  const styles = createStyles(theme);
+
+export default function PlanPickerModal({ visible, plans = [], city, place, theme, onClose, onSelect, onCreatePlan }) {
   const placeId = place?.id ?? place?.placeId;
+  const heading = { color: theme.text, fontFamily: theme.fonts.heading };
+  const body = { color: theme.text2, fontFamily: theme.fonts.body };
   const isPlaceInPlan = plan => plan.stops.some(stop => stop.city === city && String(stop.placeId) === String(placeId));
   const handleSelect = plan => {
     if (isPlaceInPlan(plan)) return;
-    const added = onSelect(plan.id);
-    if (added) {
-      onClose();
-    }
+    if (onSelect(plan.id)) onClose();
   };
-  return <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
-    <View style={styles.overlay}>
-      <View style={[styles.container, {
-        backgroundColor: theme.card
-      }]}>
-        <View style={styles.header}>
-          <View style={styles.headerInfo}>
-            <Text style={[styles.title, {
-              color: theme.text
-            }]}>
-              Додати до плану
-            </Text>
 
-            <Text style={[styles.subtitle, {
-              color: theme.text2
-            }]} numberOfLines={2}>
-              {place?.name || place?.title || 'Вибране місце'}
-            </Text>
+  return (
+    <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <View accessibilityViewIsModal style={[styles.container, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
+          <View style={styles.header}>
+            <View style={styles.headerInfo}>
+              <Text accessibilityRole="header" style={[styles.title, heading]}>Додати до плану</Text>
+              <Text style={[styles.subtitle, body]} numberOfLines={2}>{place?.name || place?.title || 'Вибране місце'}</Text>
+            </View>
+            <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Закрити">
+              <Icon name="x" size={23} color={theme.text} />
+            </Pressable>
           </View>
-
-          <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Закрити">
-            <Icon name="x" size={23} color={theme.text} />
-          </TouchableOpacity>
+          {plans.length === 0 ? <View style={styles.empty}>
+            <Icon name="calendar" size={32} color={theme.text} />
+            <Text style={[styles.emptyTitle, heading]}>У вас ще немає планів</Text>
+            <Text style={[styles.emptyText, body]}>Спочатку створіть план подорожі, щоб додати до нього це місце.</Text>
+            {onCreatePlan ? <RaisedPressable theme={theme} shadowColor={theme.red} onPress={onCreatePlan} accessibilityRole="button" style={[styles.createButton, { backgroundColor: theme.text }]}>
+              <Text style={[styles.buttonText, { color: theme.card, fontFamily: theme.fonts.heading }]}>Створити план</Text>
+            </RaisedPressable> : null}
+          </View> : <ScrollView style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
+            {plans.map(plan => {
+              const alreadyAdded = isPlaceInPlan(plan);
+              return <RaisedPressable
+                key={plan.id} theme={theme}
+                onPress={() => handleSelect(plan)} disabled={alreadyAdded}
+                accessibilityRole="button" accessibilityState={{ disabled: alreadyAdded }}
+                accessibilityLabel={`${plan.title}${alreadyAdded ? '. Уже додано до цього плану' : ''}`}
+                style={styles.planItem}
+              >
+                <Icon name={alreadyAdded ? 'check-circle' : 'map'} size={23} color={theme.text} />
+                <View style={styles.planInfo}>
+                  <Text style={[styles.planTitle, heading]} numberOfLines={2}>{plan.title}</Text>
+                  <Text style={[styles.planMeta, body]}>{formatPlanDate(plan.date)} · {plan.stops.length} {plan.stops.length === 1 ? 'місце' : 'місць'}</Text>
+                  {alreadyAdded ? <Text style={[styles.addedText, heading]}>Уже додано до цього плану</Text> : null}
+                </View>
+                {!alreadyAdded ? <Icon name="plus" size={22} color={theme.text} /> : null}
+              </RaisedPressable>;
+            })}
+          </ScrollView>}
+          <Pressable onPress={onClose} style={styles.cancelButton} accessibilityRole="button">
+            <Text style={[styles.buttonText, heading]}>Скасувати</Text>
+          </Pressable>
         </View>
-
-        <View style={styles.divider} />
-
-        {plans.length === 0 ? <View style={styles.emptyContainer}>
-          <Icon name="calendar" size={38} color={theme.text2} />
-
-          <Text style={[styles.emptyTitle, {
-            color: theme.text
-          }]}>
-            У вас ще немає планів
-          </Text>
-
-          <Text style={[styles.emptyText, {
-            color: theme.text2
-          }]}>
-            Спочатку створіть план подорожі, щоб додати до нього це місце.
-          </Text>
-
-          {onCreatePlan ? <TouchableOpacity onPress={onCreatePlan} style={[styles.createButton, {
-            backgroundColor: theme.accent
-          }]} accessibilityRole="button">
-            <Text style={[styles.createButtonText, {
-              color: theme.favBtnText
-            }]}>
-              Створити план
-            </Text>
-          </TouchableOpacity> : null}
-        </View> : <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
-          {plans.map(plan => {
-            const alreadyAdded = isPlaceInPlan(plan);
-            return <TouchableOpacity key={plan.id} onPress={() => handleSelect(plan)} disabled={alreadyAdded} activeOpacity={0.7} accessibilityRole="button" accessibilityState={{
-              disabled: alreadyAdded
-            }} style={[styles.planItem, {
-              backgroundColor: theme.bg,
-              borderColor: theme.text2,
-              opacity: alreadyAdded ? 0.6 : 1
-            }]}>
-              <View style={styles.planIcon}>
-                <Icon name={alreadyAdded ? 'check-circle' : 'map'} size={23} color={alreadyAdded ? '#16a34a' : theme.accent} />
-              </View>
-
-              <View style={styles.planInfo}>
-                <Text style={[styles.planTitle, {
-                  color: theme.text
-                }]} numberOfLines={2}>
-                  {plan.title}
-                </Text>
-
-                <Text style={[styles.planMeta, {
-                  color: theme.text2
-                }]}>
-                  {formatPlanDate(plan.date)} · {plan.stops.length}{' '}
-                  {plan.stops.length === 1 ? 'місце' : 'місць'}
-                </Text>
-
-                {alreadyAdded ? <Text style={styles.addedText}>
-                  Уже додано до цього плану
-                </Text> : null}
-              </View>
-
-              {!alreadyAdded ? <Icon name="plus-circle" size={23} color={theme.accent} /> : null}
-            </TouchableOpacity>;
-          })}
-        </ScrollView>}
-
-        <TouchableOpacity onPress={onClose} style={styles.cancelButton} accessibilityRole="button">
-          <Text style={[styles.cancelText, {
-            color: theme.text2
-          }]}>
-            Скасувати
-          </Text>
-        </TouchableOpacity>
       </View>
-    </View>
-  </Modal>;
+    </Modal>
+  );
 }
 
-const createStyles = (theme) => StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.65)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20
-  },
-  container: {
-    width: '100%',
-    maxWidth: 420,
-    maxHeight: '80%',
-    borderRadius: 0,
-    padding: 18,
-    borderWidth: 2,
-    borderColor: "#111111",
-    boxShadow: "4px 4px 0px #111111"
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center'
-  },
-  headerInfo: {
-    flex: 1
-  },
-  title: {
-    fontSize: 20,
-    fontFamily: theme.fonts.heading
-  },
-  subtitle: {
-    fontSize: 13,
-    marginTop: 5,
-    fontFamily: theme.fonts.body
-  },
-  closeButton: {
-    padding: 7
-  },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: '#888888',
-    marginVertical: 15
-  },
-  list: {
-    flexGrow: 0
-  },
-  planItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 0,
-    padding: 13,
-    marginBottom: 10
-  },
-  planIcon: {
-    marginRight: 12
-  },
-  planInfo: {
-    flex: 1,
-    marginRight: 8
-  },
-  planTitle: {
-    fontSize: 15,
-    fontFamily: theme.fonts.heading
-  },
-  planMeta: {
-    fontSize: 12,
-    marginTop: 5,
-    fontFamily: theme.fonts.body
-  },
-  addedText: {
-    color: '#16a34a',
-    fontSize: 11,
-    fontFamily: theme.fonts.heading,
-    marginTop: 4
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    paddingVertical: 25
-  },
-  emptyTitle: {
-    fontSize: 17,
-    fontFamily: theme.fonts.heading,
-    marginTop: 15
-  },
-  emptyText: {
-    fontSize: 13,
-    textAlign: 'center',
-    lineHeight: 20,
-    marginTop: 8,
-    marginBottom: 17,
-    fontFamily: theme.fonts.body
-  },
-  createButton: {
-    paddingVertical: 11,
-    paddingHorizontal: 22,
-    borderRadius: 0
-  },
-  createButtonText: {
-    fontFamily: theme.fonts.heading
-  },
-  cancelButton: {
-    alignItems: 'center',
-    paddingVertical: 12,
-    marginTop: 7
-  },
-  cancelText: {
-    fontSize: 14,
-    fontFamily: theme.fonts.heading
-  }
+const styles = StyleSheet.create({
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  container: { width: '100%', maxWidth: 420, maxHeight: '80%', padding: 16, borderWidth: 2 },
+  header: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 20, gap: 8 },
+  headerInfo: { flex: 1, minWidth: 0 },
+  title: { fontSize: 26, lineHeight: 30 },
+  subtitle: { fontSize: 14, lineHeight: 20, marginTop: 4 },
+  closeButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  list: { flexGrow: 0 },
+  listContent: { paddingRight: 4, paddingBottom: 4, gap: 12 },
+  planItem: { flexDirection: 'row', padding: 12, gap: 10 },
+  planInfo: { flex: 1, minWidth: 0 },
+  planTitle: { fontSize: 20, lineHeight: 24 },
+  planMeta: { fontSize: 13, lineHeight: 18, marginTop: 4 },
+  addedText: { fontSize: 14, marginTop: 4 },
+  empty: { alignItems: 'center', paddingVertical: 12 },
+  emptyTitle: { fontSize: 22, marginTop: 12, textAlign: 'center' },
+  emptyText: { fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 8, marginBottom: 16 },
+  createButton: { paddingHorizontal: 20 },
+  buttonText: { fontSize: 18 },
+  cancelButton: { alignItems: 'center', justifyContent: 'center', minHeight: 44, marginTop: 16 },
 });

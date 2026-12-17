@@ -2,11 +2,13 @@ from django.contrib import admin
 from django.urls import path
 
 from catalog import views
+from feedback.views import submit as submit_feedback
 
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", views.health, name="health"),
+    path("api/feedback/", submit_feedback, name="feedback-submit"),
     path("api/cities/", views.cities, name="cities"),
     path("api/categories/", views.categories, name="categories"),
     path("api/places/", views.places, name="places"),

@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, { useCallback, useContext, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -13,18 +13,19 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Feather as Icon, MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import AppContext from '../../../core/context/AppContext';
 
 import {
-  submitFeedback,
+  submitFeedback, createSubmissionId,
 } from '../services/feedbackService';
 
 import PageIntro from '../../../shared/components/PageIntro';
+import Toast from '../../../shared/components/Toast';
+import { validateFeedback } from '../validation/feedbackValidation';
 
 import CityHeader from '../../cities/components/CityHeader';
 
-const ERROR_COLOR = '#A33224';
 const TOPICS = [
   { id: 'bug', label: 'Помилка', icon: 'alert-circle-outline', placeholder: 'Що сталося і на якому екрані?' },
   { id: 'place', label: 'Порадити місце', icon: 'map-marker-outline', placeholder: 'Чим цікаве це місце? Чому варто його відвідати?' },
@@ -34,19 +35,11 @@ const TOPICS = [
 const DETAIL_FIELDS = {
   bug: [{ name: 'screen', label: 'Екран (необов’язково)', placeholder: 'Наприклад, Місця або План' }],
   place: [
-    { name: 'placeName', label: 'Назва місця', placeholder: 'Як називається місце?', required: 'Вкажіть назву місця.' },
-    { name: 'city', label: 'Місто', placeholder: 'У якому місті воно розташоване?', required: 'Вкажіть місто.' },
+    { name: 'placeName', label: 'Назва місця', placeholder: 'Як називається місце?' },
+    { name: 'city', label: 'Місто', placeholder: 'У якому місті воно розташоване?' },
     { name: 'address', label: 'Адреса або орієнтир (необов’язково)', placeholder: 'Вулиця й номер або як знайти місце' },
   ],
 };
-
-function isValidReplyContact(value) {
-  const contact = value.trim();
-  const digits = contact.replace(/\D/g, '');
-  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
-  const isPhone = /^\+?[\d\s()-]+$/.test(contact) && digits.length >= 7 && digits.length <= 15;
-  return isEmail || isPhone;
-}
 
 export default function FeedbackScreen({ navigation }) {
   const { theme, selectedCity } = useContext(AppContext);
@@ -58,6 +51,11 @@ export default function FeedbackScreen({ navigation }) {
   const [starSize, setStarSize] = useState(36);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle');
+  const [notice, setNotice] = useState(null);
+  const lastSubmission = useRef(null);
+  const noticeSequence = useRef(0);
+  const dismissNotice = useCallback((id) => setNotice((current) => current?.id === id ? null : current), []);
+  const showNotice = (message, kind = 'error') => setNotice({ id: ++noticeSequence.current, message, kind });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
   const submitting = useRef(false);
@@ -69,54 +67,56 @@ export default function FeedbackScreen({ navigation }) {
   const detailFields = DETAIL_FIELDS[topic] || [];
   const isReview = topic === 'review';
 
-  const validate = () => {
-    const nextErrors = {};
-    for (const field of detailFields) {
-      if (field.required && !details[field.name].trim()) nextErrors[field.name] = field.required;
-    }
-    if (isReview && !rating) nextErrors.rating = 'Оберіть оцінку від 1 до 5 зірок.';
-    if (!isReview && !replyContact.trim()) {
-      nextErrors.replyContact = 'Вкажіть email або номер телефону.';
-    } else if (!isReview && !isValidReplyContact(replyContact)) {
-      nextErrors.replyContact = 'Перевірте email або номер телефону.';
-    }
-    if (!message.trim()) {
-      nextErrors.message = 'Напишіть повідомлення.';
-    } else if (message.trim().length < 10) {
-      nextErrors.message = 'Напишіть трохи детальніше — щонайменше 10 символів.';
-    }
-    setErrors(nextErrors);
-    const firstInvalidDetail = detailFields.find((field) => nextErrors[field.name]);
-    if (firstInvalidDetail) detailInputs.current[firstInvalidDetail.name]?.focus();
+  const getPayload = () => {
+    const payload = { message, topic };
+    if (isReview) payload.rating = rating;
+    else payload.replyContact = replyContact;
+    if (topic === 'bug') payload.screen = details.screen;
+    if (topic === 'place') payload.place = { name: details.placeName, city: details.city, address: details.address };
+    return payload;
+  };
+
+  const focusInvalidField = (nextErrors) => {
+    const field = detailFields.find((item) => nextErrors[item.name]);
+    if (field) detailInputs.current[field.name]?.focus();
     else if (nextErrors.rating) firstStar.current?.focus();
     else if (nextErrors.replyContact) replyInput.current?.focus();
     else if (nextErrors.message) messageInput.current?.focus();
-    return Object.keys(nextErrors).length === 0;
   };
 
   const handleSubmit = async () => {
     if (submitting.current) return;
-    setStatus('idle');
-    if (!validate()) return;
+    const payload = getPayload();
+    const nextErrors = validateFeedback(payload);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) {
+      focusInvalidField(nextErrors);
+      showNotice(Object.values(nextErrors)[0]);
+      return;
+    }
+    const fingerprint = JSON.stringify(payload);
+    if (lastSubmission.current?.fingerprint !== fingerprint) lastSubmission.current = { fingerprint, id: createSubmissionId() };
     submitting.current = true;
     setIsSubmitting(true);
+    setStatus('idle');
+    setNotice(null);
     Keyboard.dismiss();
     try {
-      const payload = { message, topic };
-      if (isReview) payload.rating = rating;
-      else payload.replyContact = replyContact;
-      if (topic === 'bug') payload.screen = details.screen;
-      if (topic === 'place') payload.place = { name: details.placeName, city: details.city, address: details.address };
-      await submitFeedback(payload);
+      await submitFeedback(payload, lastSubmission.current.id);
+      lastSubmission.current = null;
       setReplyContact('');
       setMessage('');
       setDetails({ screen: '', placeName: '', city: selectedCity || '', address: '' });
       setRating(0);
-      setTopic('other');
       setErrors({});
       setStatus('success');
-    } catch {
+      showNotice('Дякуємо! Ваше звернення надіслано.', 'success');
+    } catch (error) {
+      const fields = error.fields || {};
+      setErrors(fields);
+      focusInvalidField(fields);
       setStatus('error');
+      showNotice(error.message || 'Не вдалося надіслати. Спробуйте ще раз.');
     } finally {
       submitting.current = false;
       setIsSubmitting(false);
@@ -127,7 +127,7 @@ export default function FeedbackScreen({ navigation }) {
     backgroundColor: theme.card,
     color: theme.text,
     fontFamily: theme.fonts.body,
-    borderColor: errors[name] ? ERROR_COLOR : focusedField === name ? theme.red : theme.border,
+    borderColor: focusedField === name ? theme.red : theme.border,
   });
 
   return (
@@ -208,7 +208,6 @@ export default function FeedbackScreen({ navigation }) {
                     underlineColorAndroid="transparent"
                     style={[styles.input, fieldStyle(field.name)]}
                   />
-                  {errors[field.name] ? <Text accessibilityRole="alert" style={styles.errorText}>{errors[field.name]}</Text> : null}
                 </View>
               ))}
               {isReview ? (
@@ -239,7 +238,6 @@ export default function FeedbackScreen({ navigation }) {
                       </Pressable>
                     ))}
                   </View>
-                  {errors.rating ? <Text accessibilityRole="alert" style={styles.errorText}>{errors.rating}</Text> : null}
                 </View>
               ) : (
                 <View style={styles.field}>
@@ -258,6 +256,7 @@ export default function FeedbackScreen({ navigation }) {
                     placeholderTextColor={theme.text2}
                     accessibilityLabel="Контакт для відповіді"
                     accessibilityHint={errors.replyContact || 'Введіть ваш email або номер телефону.'}
+                    maxLength={254}
                     autoCapitalize="none"
                     autoCorrect={false}
                     editable={!isSubmitting}
@@ -267,7 +266,6 @@ export default function FeedbackScreen({ navigation }) {
                     underlineColorAndroid="transparent"
                     style={[styles.input, fieldStyle('replyContact')]}
                   />
-                  {errors.replyContact ? <Text accessibilityRole="alert" style={styles.errorText}>{errors.replyContact}</Text> : null}
                 </View>
               )}
 
@@ -297,26 +295,7 @@ export default function FeedbackScreen({ navigation }) {
                   underlineColorAndroid="transparent"
                   style={[styles.input, styles.messageInput, fieldStyle('message')]}
                 />
-                {errors.message ? <Text accessibilityRole="alert" style={styles.errorText}>{errors.message}</Text> : null}
               </View>
-
-              {status === 'success' ? (
-                <View accessibilityLiveRegion="polite" style={[styles.status, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                  <Icon name="check-circle" size={23} color={theme.text} />
-                  <View style={styles.statusContent}>
-                    <Text style={[styles.statusTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>Дякуємо за повідомлення!</Text>
-                  </View>
-                </View>
-              ) : null}
-              {status === 'error' ? (
-                <View accessibilityRole="alert" style={[styles.status, { backgroundColor: theme.card, borderColor: ERROR_COLOR }]}>
-                  <Icon name="alert-circle" size={24} color={ERROR_COLOR} />
-                  <View style={styles.statusContent}>
-                    <Text style={[styles.statusTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>Не вдалося надіслати</Text>
-                    <Text style={[styles.statusText, { color: theme.text2, fontFamily: theme.fonts.body }]}>Текст збережено у формі. Спробуйте ще раз.</Text>
-                  </View>
-                </View>
-              ) : null}
 
               <Pressable
                 onPress={handleSubmit}
@@ -335,6 +314,7 @@ export default function FeedbackScreen({ navigation }) {
             </View>
           </View>
         </ScrollView>
+        <Toast notice={notice} onDismiss={dismissNotice} theme={theme} />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -362,11 +342,6 @@ const styles = StyleSheet.create({
   messageInput: { minHeight: 168 },
   messageLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   counter: { fontSize: 12, lineHeight: 18 },
-  errorText: { color: ERROR_COLOR, fontSize: 14, lineHeight: 20 },
-  status: { marginHorizontal: 20, borderWidth: 2, padding: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  statusContent: { flex: 1, minWidth: 0 },
-  statusTitle: { fontSize: 20, lineHeight: 24 },
-  statusText: { fontSize: 14, lineHeight: 20, marginTop: 4 },
   submitButton: { marginHorizontal: 20, minHeight: 48, borderWidth: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 },
   submitText: { fontSize: 19, lineHeight: 24 },
   chooseCity: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },

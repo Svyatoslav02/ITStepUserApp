@@ -6,7 +6,7 @@ import {
   LoadingState,
 } from '../../src/shared/components/StateViews';
 
-const theme = { accent: '#ffd700', text: '#eeeeee', card: '#1f1f1f', favBtnText: '#000000' };
+import theme from '../../src/shared/theme/theme';
 
 test('displays the loading message', () => {
   render(<LoadingState message="Завантаження місць…" theme={theme} />);

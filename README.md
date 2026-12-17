@@ -72,3 +72,19 @@ python manage.py runserver 0.0.0.0:8000
 ```
 
 The admin panel is at `http://127.0.0.1:8000/admin/`; the public catalog API is under `/api/` (`cities/`, `categories/`, `places/?city=Київ`, `hotels/?city=Київ`, `history/?city=Київ`, and `city-content/?city=Київ`). `python manage.py seed_city_data` imports the current app catalog and can be rerun to refresh it. SQLite is used if `DB_HOST` is unset; set the variables in `server/.env` to use the bundled PostgreSQL service. To use the API from an Android emulator, set `EXPO_PUBLIC_CITY_API_URL=http://10.0.2.2:8000/api` in `Client/.env`; on a physical phone, use the computer's LAN IP and add that IP to `DJANGO_ALLOWED_HOSTS` in `server/.env`.
+
+## Feedback submissions
+
+Run `python manage.py migrate` after updating the server. The contact form uses the same `EXPO_PUBLIC_CITY_API_URL` as the catalog and sends JSON to `POST /api/feedback/`. Successful delivery means the submission was saved in the database; it does not send email. There is no public list or detail endpoint.
+
+Staff with feedback permissions can open **Зворотний зв’язок → Звернення** in `/admin/`. Submissions contain the topic, message, reply contact (except anonymous app reviews), rating or suggested place details, and timestamps. Staff can filter/search them, update their processing status, and keep internal notes. Submitted content is read-only.
+
+The endpoint accepts `submissionId` (UUID), `topic` (`bug`, `place`, `review`, or `other`), and a 10–1000 character `message`. Non-review topics require `replyContact` (email or phone, up to 254 characters). Reviews require an integer `rating` from 1 to 5 and do not retain a reply contact. Place suggestions require `place.name` and `place.city`; `place.address` and bug `screen` are optional (up to 200 characters). Unknown fields and invalid types are rejected.
+
+The API returns `201 {"id": "..."}` when saved or `200` with the same receipt for an unchanged retry. The client reuses the same UUID after a connection error or timeout to prevent duplicate submissions. Changing the draft creates a new UUID. Other responses are `400` (invalid data), `403` (unapproved browser origin), `409` (UUID reused for different content), `413` (body over 16 KiB), `415` (non-JSON), `429` (rate limited), or `503` (storage unavailable).
+
+This is a stateless anonymous endpoint: the client omits cookies, the endpoint does not use session authentication, and only this JSON endpoint is CSRF-exempt. Django admin retains its authentication, permissions and CSRF protection. Browser origins must be same-origin or explicitly allowed in `CORS_ALLOWED_ORIGINS`; native clients may omit `Origin`. Submitted strings are stored through the ORM and rendered as escaped text in admin, never as HTML or SQL.
+
+The default limit is five new submissions per client address per ten-minute window. Counters live in the shared database and use a salted client-address hash, not raw IP addresses; stale counters are removed as new submissions arrive. Production deployments should use PostgreSQL, HTTPS, a private `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, explicit allowed hosts/origins, and gateway request limits. If a reverse proxy is used, configure it to supply the real trusted `REMOTE_ADDR`; arbitrary `X-Forwarded-For` headers are not trusted by the app. Application throttling is not a substitute for gateway-level abuse protection.
+
+Run server checks with `python manage.py test`; client tests with `cd Client` and `npm test`. Both suites are included in CI. Test the contact form locally with a running backend, then verify the saved row in admin. No `error@example.com` demo behaviour remains.

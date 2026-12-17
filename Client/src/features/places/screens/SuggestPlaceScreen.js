@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -8,11 +8,14 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather as Icon } from '@expo/vector-icons';
+import CityHeader from '../../cities/components/CityHeader';
+import PageIntro from '../../../shared/components/PageIntro';
+import RaisedPressable from '../../../shared/components/RaisedPressable';
+import Toast from '../../../shared/components/Toast';
 import AppContext from '../../../core/context/AppContext';
 
 import {
@@ -55,7 +58,7 @@ function FormField({
 }) {
   return (
     <View style={styles.field}>
-      <Text style={[styles.label, { color: theme.text }]}>{label}</Text>
+      <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>{label}</Text>
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -70,12 +73,11 @@ function FormField({
         style={[
           styles.input,
           multiline && styles.multilineInput,
-          { color: theme.text, borderColor: error ? '#ef4444' : theme.text2 },
+          { color: theme.text, backgroundColor: theme.card, borderColor: theme.border, fontFamily: theme.fonts.body, outlineStyle: 'none' },
         ]}
         accessibilityLabel={label}
         accessibilityHint={error || undefined}
       />
-      {error ? <Text accessibilityLiveRegion="polite" style={styles.errorText}>{error}</Text> : null}
     </View>
   );
 }
@@ -90,8 +92,10 @@ export default function SuggestPlaceScreen({ navigation, route }) {
   const [placeContacts, setPlaceContacts] = useState('');
   const [senderContact, setSenderContact] = useState('');
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle');
-  const [submissionMode, setSubmissionMode] = useState(null);
+  const [notice, setNotice] = useState(null);
+  const noticeSequence = useRef(0);
+  const dismissNotice = useCallback(id => setNotice(current => current?.id === id ? null : current), []);
+  const showNotice = (message, kind) => setNotice({ id: ++noticeSequence.current, message, kind });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submissionLockRef = useRef(false);
 
@@ -106,7 +110,6 @@ export default function SuggestPlaceScreen({ navigation, route }) {
   const updateField = (field, setter) => (value) => {
     setter(value);
     setErrors((current) => ({ ...current, [field]: undefined }));
-    setStatus('idle');
   };
 
   const validate = () => {
@@ -120,11 +123,12 @@ export default function SuggestPlaceScreen({ navigation, route }) {
     if (!validateContact(senderContact)) nextErrors.senderContact = 'Вкажіть коректний email, телефон або посилання.';
 
     setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    const firstError = Object.values(nextErrors)[0];
+    if (firstError) showNotice(firstError, 'error');
+    return !firstError;
   };
 
   const handleSubmit = async () => {
-    setStatus('idle');
     if (submissionLockRef.current || !validate()) return;
 
     submissionLockRef.current = true;
@@ -139,11 +143,12 @@ export default function SuggestPlaceScreen({ navigation, route }) {
         placeContacts,
         senderContact,
       });
-      setSubmissionMode(result.mode);
-      setStatus('success');
+      showNotice(result.mode === 'demo'
+        ? 'Форму прийнято локально. Надсилання пропозицій ще не підключено.'
+        : 'Дякуємо! Пропозицію надіслано.', 'success');
       setErrors({});
     } catch {
-      setStatus('error');
+      showNotice('Не вдалося надіслати пропозицію. Перевірте інтернет і спробуйте ще раз.', 'error');
     } finally {
       submissionLockRef.current = false;
       setIsSubmitting(false);
@@ -153,6 +158,7 @@ export default function SuggestPlaceScreen({ navigation, route }) {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
+      <CityHeader city={selectedCity} navigation={navigation} />
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -162,21 +168,8 @@ export default function SuggestPlaceScreen({ navigation, route }) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={[styles.header, { backgroundColor: theme.banner }]}>
-            <TouchableOpacity
-              onPress={() => navigation.goBack()}
-              style={styles.backButton}
-              accessibilityRole="button"
-              accessibilityLabel="Назад"
-            >
-              <Icon name="chevron-left" size={26} color={theme.bannerText} />
-            </TouchableOpacity>
-            <Text style={[styles.headerTitle, { color: theme.bannerText }]}>Запропонувати місце</Text>
-          </View>
-
-          <View style={[styles.card, { backgroundColor: theme.card }]}>
-            <Text style={[styles.intro, { color: theme.text2 }]}>Не знайшли місце в каталозі? Розкажіть про нього.</Text>
-
+          <PageIntro title="ПОРАДЬТЕ МІСЦЕ" description="Знаєте цікаву локацію? Розкажіть про неї, щоб ми могли додати її до каталогу." theme={theme} />
+          <View style={styles.form}>
             <FormField
               label="Місто *"
               value={city}
@@ -197,35 +190,35 @@ export default function SuggestPlaceScreen({ navigation, route }) {
             />
 
             <View style={styles.field}>
-              <Text style={[styles.label, { color: theme.text }]}>Категорія *</Text>
-              <View style={styles.categoryGrid}>
+              <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>Категорія *</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryGrid}>
                 {CATEGORIES.map((item) => {
                   const isSelected = category === item.id;
                   return (
-                    <TouchableOpacity
+                    <RaisedPressable
+                      theme={theme}
+                      shadowColor={isSelected ? theme.red : theme.border}
                       key={item.id}
                       onPress={() => {
                         setCategory(item.id);
                         setErrors((current) => ({ ...current, category: undefined }));
-                        setStatus('idle');
                       }}
                       accessibilityRole="radio"
                       accessibilityState={{ selected: isSelected }}
                       style={[
                         styles.categoryOption,
                         {
-                          backgroundColor: isSelected ? theme.accent : theme.card,
-                          borderColor: isSelected ? theme.accent : theme.text2,
+                          backgroundColor: isSelected ? theme.text : theme.card,
                         },
                       ]}
                     >
-                      <Icon name={item.icon} size={17} color={isSelected ? theme.favBtnText : theme.text} />
-                      <Text style={[styles.categoryText, { color: isSelected ? theme.favBtnText : theme.text }]}>{item.label}</Text>
-                    </TouchableOpacity>
+                      <Icon name={item.icon} size={20} color={isSelected ? theme.card : theme.text} />
+                      <Text style={[styles.categoryText, { color: isSelected ? theme.card : theme.text, fontFamily: theme.fonts.heading }]}>{item.label}</Text>
+                    </RaisedPressable>
                   );
                 })}
-              </View>
-              {errors.category ? <Text accessibilityLiveRegion="polite" style={styles.errorText}>{errors.category}</Text> : null}
+              </ScrollView>
+
             </View>
 
             <FormField
@@ -268,61 +261,40 @@ export default function SuggestPlaceScreen({ navigation, route }) {
               maxLength={160}
             />
 
-            {status === 'success' ? (
-              <View style={styles.statusRow}>
-                <Icon name="check-circle" size={20} color="#22c55e" />
-                <Text style={[styles.statusText, { color: theme.text }]}>
-                  {submissionMode === 'demo'
-                    ? 'Форму прийнято. Щоб передавати пропозиції команді, підключіть API.'
-                    : 'Дякуємо! Пропозицію надіслано.'}
-                </Text>
-              </View>
-            ) : null}
-            {status === 'error' ? (
-              <View style={styles.statusRow}>
-                <Icon name="alert-circle" size={20} color="#ef4444" />
-                <Text style={[styles.statusText, { color: theme.text }]}>Не вдалося надіслати пропозицію. Перевірте інтернет і спробуйте ще раз.</Text>
-              </View>
-            ) : null}
-
-            <TouchableOpacity
+            <RaisedPressable
+              theme={theme}
+              shadowColor={theme.red}
               onPress={handleSubmit}
               disabled={isSubmitting}
-              activeOpacity={0.8}
               accessibilityRole="button"
-              style={[styles.submitButton, { backgroundColor: theme.favBtnBg, opacity: isSubmitting ? 0.7 : 1 }]}
+              accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
+              style={[styles.submitButton, { backgroundColor: theme.text }]}
             >
               {isSubmitting ? (
-                <ActivityIndicator color={theme.favBtnText} />
+                <ActivityIndicator color={theme.card} />
               ) : (
-                <Text style={[styles.submitText, { color: theme.favBtnText }]}>Надіслати пропозицію</Text>
+                <Text style={[styles.submitText, { color: theme.card, fontFamily: theme.fonts.heading }]}>Надіслати пропозицію</Text>
               )}
-            </TouchableOpacity>
+            </RaisedPressable>
           </View>
         </ScrollView>
+        <Toast notice={notice} theme={theme} onDismiss={dismissNotice} />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: 12, paddingBottom: 32 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 10, borderRadius: 12, marginBottom: 12, elevation: 5 },
-  backButton: { padding: 6, marginRight: 4 },
-  headerTitle: { flex: 1, fontSize: 19, fontWeight: '700' },
-  card: { borderRadius: 16, padding: 18, marginBottom: 14, elevation: 3 },
-  intro: { fontSize: 15, lineHeight: 22, marginBottom: 16 },
-  field: { marginBottom: 12 },
-  label: { fontSize: 15, fontWeight: '700', marginBottom: 7 },
-  input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
-  multilineInput: { minHeight: 108 },
-  errorText: { color: '#ef4444', fontSize: 13, marginTop: 5 },
-  categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  categoryOption: { minHeight: 40, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 10, paddingHorizontal: 11, paddingVertical: 8 },
-  categoryText: { fontSize: 14, fontWeight: '600', marginLeft: 7 },
-  statusRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
-  statusText: { flex: 1, marginLeft: 8, fontSize: 14, fontWeight: '600', lineHeight: 20 },
-  submitButton: { minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 18, paddingHorizontal: 12 },
-  submitText: { fontSize: 16, fontWeight: '800' },
+  container: { flex: 1, minHeight: 0 },
+  content: { paddingHorizontal: 20, paddingBottom: 32 },
+  form: { marginTop: 24 },
+  field: { marginBottom: 16 },
+  label: { fontSize: 17, marginBottom: 8 },
+  input: { borderWidth: 2, minHeight: 48, paddingHorizontal: 12, paddingVertical: 12, fontSize: 16 },
+  multilineInput: { minHeight: 160 },
+  categoryGrid: { gap: 12, paddingRight: 4, paddingBottom: 5 },
+  categoryOption: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  categoryText: { fontSize: 17 },
+  submitButton: { minHeight: 48, marginTop: 4, marginRight: 3, paddingHorizontal: 12 },
+  submitText: { fontSize: 18 },
 });

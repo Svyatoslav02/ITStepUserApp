@@ -3,15 +3,16 @@ import {
   ActivityIndicator,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
+
+import RaisedPressable from './RaisedPressable';
 
 export function LoadingState({ message = 'Завантаження…', theme }) {
   return (
     <View style={styles.state}>
-      <ActivityIndicator color={theme.accent} />
-      <Text style={[styles.title, { color: theme.text }]}>{message}</Text>
+      <ActivityIndicator color={theme.text} />
+      <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.body }]}>{message}</Text>
     </View>
   );
 }
@@ -23,16 +24,18 @@ export function ErrorState({
   theme,
 }) {
   return (
-    <View style={[styles.state, styles.card, { backgroundColor: theme.card }]}>
-      <Text style={[styles.title, { color: theme.text }]}>{message}</Text>
+    <View style={[styles.state, styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
+      <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.body }]}>{message}</Text>
       {onRetry ? (
-        <TouchableOpacity
+        <RaisedPressable
+          theme={theme}
+          shadowColor={theme.red}
+          accessibilityRole="button"
           onPress={onRetry}
-          style={[styles.button, { backgroundColor: theme.accent }]}
-          activeOpacity={0.82}
+          style={[styles.button, { backgroundColor: theme.text }]}
         >
-          <Text style={[styles.buttonText, { color: theme.favBtnText }]}>{retryLabel}</Text>
-        </TouchableOpacity>
+          <Text style={[styles.buttonText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{retryLabel}</Text>
+        </RaisedPressable>
       ) : null}
     </View>
   );
@@ -40,8 +43,8 @@ export function ErrorState({
 
 export function EmptyState({ message = 'Тут поки нічого немає.', theme, framed = true }) {
   return (
-    <View style={[styles.state, framed && styles.card, framed && { backgroundColor: theme.card }]}>
-      <Text style={[styles.title, { color: theme.text }]}>{message}</Text>
+    <View style={[styles.state, framed && styles.card, framed && { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
+      <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.body }]}>{message}</Text>
     </View>
   );
 }
@@ -54,25 +57,21 @@ const styles = StyleSheet.create({
     paddingVertical: 28,
   },
   card: {
-    borderRadius: 14,
-    marginHorizontal: 18,
-    marginVertical: 10,
+    borderWidth: 2,
+    marginHorizontal: 20,
+    marginVertical: 12,
   },
   title: {
     fontSize: 16,
-    fontWeight: '700',
     lineHeight: 22,
-    marginTop: 10,
     textAlign: 'center',
   },
   button: {
-    borderRadius: 12,
     marginTop: 16,
     paddingHorizontal: 18,
     paddingVertical: 10,
   },
   buttonText: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 18,
   },
 });

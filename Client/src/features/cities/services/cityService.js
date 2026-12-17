@@ -1,12 +1,4 @@
-const API_URL = process.env.EXPO_PUBLIC_CITY_API_URL;
-
-function getApiBaseUrl() {
-  const baseUrl = API_URL?.trim().replace(/\/+$/, '');
-  if (!baseUrl) {
-    throw new Error('Адрес сервера міських даних не налаштовано. Вкажіть EXPO_PUBLIC_CITY_API_URL у Client/.env.');
-  }
-  return baseUrl.endsWith('/api') ? baseUrl : `${baseUrl}/api`;
-}
+import { getApiBaseUrl } from '../../../shared/api/apiConfig';
 
 async function request(path, params = {}) {
   const query = Object.entries(params)

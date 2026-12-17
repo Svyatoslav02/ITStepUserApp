@@ -1,17 +1,17 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import RaisedPressable from '../../../shared/components/RaisedPressable';
 import { Feather as Icon } from '@expo/vector-icons';
 
 function getStatus(location) {
   if (location.permissionStatus === 'unknown') {
-    return { title: 'Перевіряємо доступ до геолокації…', detail: '', icon: 'map-pin', color: null };
+    return { title: 'Перевіряємо доступ до геолокації…', detail: '', icon: 'map-pin' };
   }
   if (location.permissionStatus === 'denied') {
     return {
       title: 'Доступ до геолокації вимкнено',
       detail: 'Застосунок працює далі. За бажанням доступ можна дозволити пізніше.',
       icon: 'map-pin',
-      color: '#f59e0b',
     };
   }
   if (location.permissionStatus === 'unavailable' || location.locationStatus === 'unavailable') {
@@ -21,25 +21,22 @@ function getStatus(location) {
         ? 'Доступ надано, але координати зараз недоступні. Перевірте геолокацію на пристрої та повторіть спробу.'
         : 'Перевірте налаштування геолокації на пристрої та спробуйте ще раз.',
       icon: 'alert-circle',
-      color: '#ef4444',
     };
   }
   if (location.locationStatus === 'loading') {
-    return { title: 'Визначаємо місцезнаходження…', detail: '', icon: 'map-pin', color: null };
+    return { title: 'Визначаємо місцезнаходження…', detail: '', icon: 'map-pin' };
   }
   if (location.locationStatus === 'available' && location.coordinates) {
     return {
       title: 'Місцезнаходження визначено',
-      detail: `${location.coordinates.latitude.toFixed(4)}, ${location.coordinates.longitude.toFixed(4)}`,
+      detail: 'Тепер біля місць відображається приблизна відстань від вас.',
       icon: 'check-circle',
-      color: '#22c55e',
     };
   }
   return {
-    title: 'Увімкніть геолокацію за бажанням',
-    detail: 'Вона потрібна, щоб визначати відстань до місць поруч.',
+    title: 'Відстань до місць',
+    detail: 'Геолокація — за бажанням.',
     icon: 'map-pin',
-    color: null,
   };
 }
 
@@ -47,50 +44,44 @@ export default function LocationPermissionCard({ location, theme }) {
   const status = getStatus(location);
   const isLoading = location.permissionStatus === 'unknown' || location.locationStatus === 'loading';
   const mustOpenSettings = location.permissionStatus === 'denied' && !location.canAskAgain;
-  const buttonLabel = isLoading
-    ? 'Зачекайте…'
-    : mustOpenSettings
-      ? 'Налаштування'
-      : location.locationStatus === 'available'
-        ? 'Оновити'
-        : location.permissionStatus === 'denied'
-          ? 'Спробувати ще раз'
-          : location.permissionStatus === 'unavailable'
-            ? 'Спробувати знову'
-            : 'Увімкнути';
+  const buttonLabel = isLoading ? 'Зачекайте…'
+    : mustOpenSettings ? 'Налаштування'
+    : location.locationStatus === 'available' ? 'Оновити'
+    : ['denied', 'unavailable'].includes(location.permissionStatus) || location.locationStatus === 'unavailable'
+      ? 'Спробувати знову' : 'Увімкнути';
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.card }]}>
+    <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
       <View style={styles.statusRow}>
-        {isLoading ? (
-          <ActivityIndicator size="small" color={theme.accent} />
-        ) : (
-          <Icon name={status.icon} size={20} color={status.color || theme.accent} />
-        )}
+        {isLoading ? <ActivityIndicator size="small" color={theme.text} />
+          : <Icon name={status.icon} size={20} color={theme.text} />}
         <View style={styles.copy}>
-          <Text style={[styles.title, { color: theme.text }]}>{status.title}</Text>
-          {status.detail ? <Text style={[styles.detail, { color: theme.text2 }]}>{status.detail}</Text> : null}
+          <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{status.title}</Text>
+          {status.detail ? <Text style={[styles.detail, { color: theme.text2, fontFamily: theme.fonts.body }]}>{status.detail}</Text> : null}
         </View>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={buttonLabel}
-          disabled={isLoading}
-          onPress={mustOpenSettings ? location.openLocationSettings : location.requestLocation}
-          style={[styles.button, { backgroundColor: theme.accent, opacity: isLoading ? 0.55 : 1 }]}
-        >
-          <Text style={[styles.buttonText, { color: theme.favBtnText }]}>{buttonLabel}</Text>
-        </TouchableOpacity>
       </View>
+      <RaisedPressable
+        theme={theme}
+        shadowColor={theme.red}
+        accessibilityRole="button"
+        accessibilityLabel={buttonLabel}
+        accessibilityState={{ disabled: isLoading, busy: isLoading }}
+        disabled={isLoading}
+        onPress={mustOpenSettings ? location.openLocationSettings : location.requestLocation}
+        style={[styles.button, { backgroundColor: theme.text }]}
+      >
+        <Text style={[styles.buttonText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{buttonLabel}</Text>
+      </RaisedPressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 14, marginHorizontal: 16, marginBottom: 10, padding: 12, elevation: 2 },
-  statusRow: { flexDirection: 'row', alignItems: 'center' },
-  copy: { flex: 1, marginHorizontal: 10 },
-  title: { fontSize: 14, fontWeight: '700' },
-  detail: { fontSize: 12, lineHeight: 17, marginTop: 3 },
-  button: { borderRadius: 9, paddingHorizontal: 11, paddingVertical: 9 },
-  buttonText: { fontSize: 13, fontWeight: '700' },
+  card: { flexDirection: 'row', alignItems: 'center', borderWidth: 2, marginHorizontal: 20, marginBottom: 24, padding: 10, gap: 12 },
+  statusRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  copy: { flex: 1, minWidth: 0 },
+  title: { fontSize: 17, lineHeight: 20 },
+  detail: { fontSize: 13, lineHeight: 18, marginTop: 2 },
+  button: { paddingHorizontal: 10, flexShrink: 0 },
+  buttonText: { fontSize: 16 },
 });

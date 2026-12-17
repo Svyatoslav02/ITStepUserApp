@@ -12,7 +12,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   View,
 } from 'react-native';
 
@@ -22,6 +22,7 @@ import { Feather as Icon } from '@expo/vector-icons';
 import AppContext from '../../../core/context/AppContext';
 
 import CityHeader from '../../cities/components/CityHeader';
+import RaisedPressable from '../../../shared/components/RaisedPressable';
 import PageIntro from '../../../shared/components/PageIntro';
 
 import { EmptyState } from '../../../shared/components/StateViews';
@@ -112,17 +113,17 @@ export default function DayPlansScreen({
         </Text>
 
         <TextInput style={[styles.input, {
-          backgroundColor: theme.bg,
+          backgroundColor: theme.card,
           color: theme.text,
-          borderColor: theme.text2
+          borderColor: theme.border
         }]} placeholder="Назва подорожі..." placeholderTextColor={theme.text2} value={title} onChangeText={setTitle} maxLength={60} />
 
         <View style={[styles.dateField, {
-          backgroundColor: theme.bg,
-          borderColor: theme.text2
+          backgroundColor: theme.card,
+          borderColor: theme.border
         }]}>
-          <TouchableOpacity style={styles.datePickerButton} onPress={openDatePicker} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Вибрати дату подорожі">
-            <Icon name="calendar" size={19} color={theme.accent} />
+          <Pressable style={styles.datePickerButton} onPress={openDatePicker} accessibilityRole="button" accessibilityLabel="Вибрати дату подорожі">
+            <Icon name="calendar" size={19} color={theme.red} />
 
             <Text style={[styles.datePickerText, {
               color: date ? theme.text : theme.text2
@@ -131,30 +132,30 @@ export default function DayPlansScreen({
             </Text>
 
             <Icon name="chevron-down" size={19} color={theme.text2} />
-          </TouchableOpacity>
+          </Pressable>
 
-          {date ? <TouchableOpacity onPress={() => setDate('')} style={styles.clearDateButton} accessibilityRole="button" accessibilityLabel="Очистити дату">
+          {date ? <Pressable onPress={() => setDate('')} style={styles.clearDateButton} accessibilityRole="button" accessibilityLabel="Очистити дату">
             <Icon name="x-circle" size={19} color={theme.text2} />
-          </TouchableOpacity> : null}
+          </Pressable> : null}
         </View>
 
-        <TouchableOpacity onPress={handleCreatePlan} style={[styles.createButton, {
-          backgroundColor: theme.accent
+        <RaisedPressable theme={theme} shadowColor={theme.red} onPress={handleCreatePlan} style={[styles.createButton, {
+          backgroundColor: theme.text
         }]} accessibilityRole="button">
-          <Icon name="plus" size={19} color={theme.favBtnText} />
+          <Icon name="plus" size={19} color={theme.card} />
 
           <Text style={[styles.createButtonText, {
-            color: theme.favBtnText
+            color: theme.card
           }]}>
             Створити план
           </Text>
-        </TouchableOpacity>
+        </RaisedPressable>
       </View>
 
       {dayPlanStorageError ? <View style={[styles.warning, {
         backgroundColor: theme.card
       }]}>
-        <Icon name="alert-circle" size={20} color="#ef4444" />
+        <Icon name="alert-circle" size={20} color={theme.red} />
         <Text style={[styles.warningText, {
           color: theme.text
         }]}>
@@ -172,13 +173,13 @@ export default function DayPlansScreen({
       {dayPlans.length === 0 ? <EmptyState message="У вас поки немає планів. Створіть свій перший план подорожі!" theme={theme} framed={false} /> : dayPlans.map(plan => <View key={plan.id} style={[styles.planCard, {
         backgroundColor: theme.card
       }]}>
-        <TouchableOpacity style={styles.planMain} onPress={() => navigation.navigate('PlanDetails', {
+        <Pressable style={styles.planMain} onPress={() => navigation.navigate('PlanDetails', {
           planId: plan.id
-        })} activeOpacity={0.75} accessibilityRole="button" accessibilityLabel={`Відкрити план ${plan.title}`}>
+        })} accessibilityRole="button" accessibilityLabel={`Відкрити план ${plan.title}`}>
           <View style={[styles.planIcon, {
-            backgroundColor: theme.bg
+            backgroundColor: theme.card
           }]}>
-            <Icon name="map" size={23} color={theme.accent} />
+            <Icon name="map" size={23} color={theme.red} />
           </View>
 
           <View style={styles.planInfo}>
@@ -203,15 +204,15 @@ export default function DayPlansScreen({
           </View>
 
           <Icon name="chevron-right" size={22} color={theme.text2} />
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={[styles.planActions, {
           borderTopColor: theme.text2
         }]}>
-          <TouchableOpacity onPress={() => handleDeletePlan(plan)} style={styles.deleteButton} accessibilityRole="button" accessibilityLabel={`Видалити план ${plan.title}`}>
-            <Icon name="trash-2" size={17} color="#ef4444" />
+          <Pressable onPress={() => handleDeletePlan(plan)} style={styles.deleteButton} accessibilityRole="button" accessibilityLabel={`Видалити план ${plan.title}`}>
+            <Icon name="trash-2" size={17} color={theme.red} />
             <Text style={styles.deleteText}>Видалити план</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>)}
     </ScrollView>
@@ -227,9 +228,9 @@ export default function DayPlansScreen({
           </Text>
 
           <View style={styles.calendarHeader}>
-            <TouchableOpacity onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} style={styles.monthButton}>
+            <Pressable onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} style={styles.monthButton}>
               <Icon name="chevron-left" size={24} color={theme.text} />
-            </TouchableOpacity>
+            </Pressable>
 
             <Text style={[styles.monthTitle, {
               color: theme.text
@@ -237,9 +238,9 @@ export default function DayPlansScreen({
               {MONTHS[calendarMonth.getMonth()]} {calendarMonth.getFullYear()}
             </Text>
 
-            <TouchableOpacity onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} style={styles.monthButton}>
+            <Pressable onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} style={styles.monthButton}>
               <Icon name="chevron-right" size={24} color={theme.text} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           <View style={styles.weekdayRow}>
@@ -259,9 +260,9 @@ export default function DayPlansScreen({
               }
               const selectedDate = formatDateKey(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day));
               const isSelected = date === selectedDate;
-              return <TouchableOpacity key={selectedDate} style={[styles.calendarDayCell, isSelected && {
+              return <Pressable key={selectedDate} style={[styles.calendarDayCell, isSelected && {
                 backgroundColor: theme.accent,
-                borderRadius: 22
+                borderRadius: 0
               }]} onPress={() => selectCalendarDate(day)} accessibilityRole="button" accessibilityLabel={`Обрати ${day} ${MONTHS[calendarMonth.getMonth()]} ${calendarMonth.getFullYear()}`} accessibilityState={{
                 selected: isSelected
               }}>
@@ -270,20 +271,20 @@ export default function DayPlansScreen({
                 }]}>
                   {day}
                 </Text>
-              </TouchableOpacity>;
+              </Pressable>;
             })}
           </View>
 
           <View style={styles.calendarFooter}>
-            <TouchableOpacity onPress={() => setIsDatePickerVisible(false)} style={styles.calendarFooterButton}>
+            <Pressable onPress={() => setIsDatePickerVisible(false)} style={styles.calendarFooterButton}>
               <Text style={[styles.footerText, {
                 color: theme.text2
               }]}>
                 Скасувати
               </Text>
-            </TouchableOpacity>
+            </Pressable>
 
-            <TouchableOpacity onPress={() => {
+            <Pressable onPress={() => {
               setDate('');
               setIsDatePickerVisible(false);
             }} style={styles.calendarFooterButton}>
@@ -292,7 +293,7 @@ export default function DayPlansScreen({
               }]}>
                 Очистити дату
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -320,19 +321,19 @@ export default function DayPlansScreen({
           </Text>
 
           <View style={styles.dialogActions}>
-            <TouchableOpacity style={[styles.modalButton, styles.cancelButton]} onPress={() => setPlanToDelete(null)} accessibilityRole="button">
+            <RaisedPressable theme={theme} style={[styles.modalButton, styles.cancelButton]} onPress={() => setPlanToDelete(null)} accessibilityRole="button">
               <Text style={[styles.cancelButtonText, {
                 color: theme.text
               }]}>
                 Скасувати
               </Text>
-            </TouchableOpacity>
+            </RaisedPressable>
 
-            <TouchableOpacity style={[styles.modalButton, styles.deleteConfirmButton]} onPress={confirmDeletePlan} accessibilityRole="button">
+            <RaisedPressable theme={theme} style={[styles.modalButton, styles.deleteConfirmButton]} onPress={confirmDeletePlan} accessibilityRole="button">
               <Text style={styles.deleteConfirmText}>
                 Видалити
               </Text>
-            </TouchableOpacity>
+            </RaisedPressable>
           </View>
         </View>
       </View>
@@ -344,30 +345,12 @@ const createStyles = (theme) => StyleSheet.create({
   container: {
     flex: 1
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    margin: 12,
-    borderRadius: 0,
-    elevation: 5
-  },
-  backButton: {
-    padding: 5,
-    width: 36
-  },
-  headerTitle: {
-    fontSize: 21,
-    fontFamily: theme.fonts.heading
-  },
   content: {
     paddingBottom: 35
   },
   card: {
     padding: 17,
-    marginHorizontal: 16,
+    marginHorizontal: 20,
     marginVertical: 10,
     borderRadius: 0,
     borderWidth: 2,
@@ -375,12 +358,12 @@ const createStyles = (theme) => StyleSheet.create({
     boxShadow: "4px 4px 0px #111111"
   },
   sectionTitle: {
-    fontSize: 19,
+    fontSize: 24,
     fontFamily: theme.fonts.heading,
-    marginBottom: 13
+    marginBottom: 16
   },
   input: {
-    borderWidth: 1,
+    borderWidth: 2,
     borderRadius: 0,
     paddingHorizontal: 13,
     paddingVertical: 12,
@@ -392,21 +375,21 @@ const createStyles = (theme) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 13,
-    borderRadius: 0,
-    marginTop: 3
+    paddingHorizontal: 13,
+    minHeight: 48,
+    marginTop: 4
   },
   createButtonText: {
-    fontSize: 15,
+    fontSize: 18,
     fontFamily: theme.fonts.heading,
     marginLeft: 8
   },
   listTitle: {
-    marginHorizontal: 18,
+    marginHorizontal: 20,
     marginTop: 20
   },
   planCard: {
-    marginHorizontal: 16,
+    marginHorizontal: 20,
     marginVertical: 7,
     padding: 14,
     borderRadius: 0,
@@ -430,7 +413,8 @@ const createStyles = (theme) => StyleSheet.create({
     flex: 1
   },
   planTitle: {
-    fontSize: 17,
+    fontSize: 23,
+    lineHeight: 26,
     fontFamily: theme.fonts.heading
   },
   planSubtitle: {
@@ -450,7 +434,7 @@ const createStyles = (theme) => StyleSheet.create({
     padding: 5
   },
   deleteText: {
-    color: '#ef4444',
+    color: theme.red,
     fontSize: 13,
     fontFamily: theme.fonts.heading,
     marginLeft: 6
@@ -459,12 +443,12 @@ const createStyles = (theme) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    marginHorizontal: 16,
+    marginHorizontal: 20,
     borderRadius: 0
   },
   warningText: {
     flex: 1,
-    color: '#ef4444',
+    color: theme.red,
     marginLeft: 8,
     fontSize: 13,
     fontFamily: theme.fonts.body
@@ -509,24 +493,24 @@ const createStyles = (theme) => StyleSheet.create({
     justifyContent: 'center'
   },
   cancelButton: {
-    backgroundColor: 'rgba(128, 128, 128, 0.15)'
+    backgroundColor: theme.card
   },
   deleteConfirmButton: {
-    backgroundColor: '#ef4444'
+    backgroundColor: theme.red
   },
   cancelButtonText: {
     fontFamily: theme.fonts.heading,
-    fontSize: 14
+    fontSize: 18
   },
   deleteConfirmText: {
     color: '#ffffff',
     fontFamily: theme.fonts.heading,
-    fontSize: 14
+    fontSize: 18
   },
   dateField: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 2,
     borderRadius: 0,
     marginBottom: 12,
     minHeight: 48,
@@ -570,7 +554,10 @@ const createStyles = (theme) => StyleSheet.create({
     marginBottom: 18
   },
   monthButton: {
-    padding: 8
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   monthTitle: {
     fontSize: 17,
@@ -612,10 +599,12 @@ const createStyles = (theme) => StyleSheet.create({
     paddingTop: 12
   },
   calendarFooterButton: {
+    minHeight: 44,
+    justifyContent: 'center',
     padding: 8
   },
   footerText: {
-    fontSize: 13,
+    fontSize: 17,
     fontFamily: theme.fonts.heading
   },
   intro: {

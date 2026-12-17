@@ -1,33 +1,27 @@
 import React, { memo } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Text, ScrollView, Image, StyleSheet } from 'react-native';
 import { Feather as Icon } from '@expo/vector-icons';
+import PageIntro from '../../../shared/components/PageIntro';
+import RaisedPressable from '../../../shared/components/RaisedPressable';
+import { EmptyState } from '../../../shared/components/StateViews';
+
+const filterIcon = type => ({ concert: 'music', theatre: 'film', exhibition: 'image' }[type] || 'calendar');
 
 const EventCard = memo(({ event, theme }) => (
-  <View style={[s.card, { backgroundColor: theme.card }]}>
-    {event.image && <Image source={{ uri: event.image }} style={s.image} />}
+  <View style={[s.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
+    {event.image ? <Image source={{ uri: event.image }} style={s.image} accessibilityLabel={event.title || 'Фото події'} /> : null}
     <View style={s.content}>
-      <Text style={[s.itemTitle, { color: theme.text }]} numberOfLines={1} ellipsizeMode="tail">
+      {event.date ? <View style={s.row}>
+        <Icon name="calendar" size={19} color={theme.red} />
+        <Text style={[s.date, { color: theme.text, fontFamily: theme.fonts.heading }]}>{event.date}</Text>
+      </View> : null}
+      <Text accessibilityRole="header" style={[s.itemTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>
         {event.title || 'Подія без назви'}
       </Text>
-      {event.description && <Text style={[s.desc, { color: theme.text2 }]}>{event.description}</Text>}
-      {event.date ? <View style={s.row}>
-        <Icon name="calendar" size={18} color={theme.text2} style={s.icon} />
-        <Text style={[s.detail, { color: theme.text2, flex: 1 }]} numberOfLines={1} ellipsizeMode="tail">
-          {event.date}
-        </Text>
-      </View> : null}
+      {event.description ? <Text style={[s.desc, { color: theme.text2, fontFamily: theme.fonts.body }]}>{event.description}</Text> : null}
       {event.address ? <View style={s.row}>
-        <Icon name="map-pin" size={18} color={theme.text2} style={s.icon} />
-        <Text style={[s.detail, { color: theme.text2, flex: 1 }]} numberOfLines={1} ellipsizeMode="tail">
-          {event.address}
-        </Text>
+        <Icon name="map-pin" size={18} color={theme.red} />
+        <Text style={[s.detail, { color: theme.text2, fontFamily: theme.fonts.body }]}>{event.address}</Text>
       </View> : null}
     </View>
   </View>
@@ -54,93 +48,59 @@ const EventsScreen = memo(({ events, theme, t, selectedFilter, onFilterChange })
   const filters = [...new Set(upcomingEvents.map((event) => event.type).filter(Boolean))];
   const filteredEvents = upcomingEvents.filter((event) => !selectedFilter || event.type === selectedFilter);
 
-  return (
-    <ScrollView contentContainerStyle={s.section} scrollEventThrottle={16}>
-      <View style={[s.card, { backgroundColor: theme.card }]}>
-        <Text style={[s.title, { color: theme.text }]}>{t.events}</Text>
-        {filters.length > 0 ? <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={s.filters}
-          contentContainerStyle={s.filtersContent}
-        >
-          {[null, ...filters].map((filter) => (
-            <TouchableOpacity
-              key={filter || 'all'}
-              onPress={() => onFilterChange(filter)}
-              style={[
-                s.filter,
-                (selectedFilter || null) === filter
-                  ? { backgroundColor: theme.accent }
-                  : { backgroundColor: theme.card, borderColor: theme.text2, borderWidth: 1 },
-              ]}
-              activeOpacity={0.8}
-            >
-              <Icon
-                name={filter === 'concert' ? 'music' : 'calendar'}
-                size={18}
-                color={selectedFilter === filter ? theme.favBtnText : theme.text}
-              />
-              <Text
-                style={[
-                  s.filterText,
-                  { color: selectedFilter === filter ? theme.favBtnText : theme.text },
-                ]}
-              >
-                {filter ? (t[filter] || filter) : t.allEvents}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView> : null}
-      </View>
 
-      {filteredEvents.length === 0 ? (
-        <View style={s.empty}>
-          <Text style={[s.emptyText, { color: theme.text2 }]}>{t.noEvents}</Text>
-        </View>
-      ) : (
-        filteredEvents.map((event, index) => (
-          <EventCard key={event.id || `${event.title || 'event'}-${index}`} event={event} theme={theme} />
-        ))
-      )}
+  return (
+    <ScrollView contentContainerStyle={s.section} showsVerticalScrollIndicator={false}>
+      <View style={s.intro}>
+        <PageIntro title="ПОДІЇ МІСТА" description="Концерти, виставки й вистави. Оберіть, куди піти під час подорожі." theme={theme} />
+      </View>
+      {filters.length > 0 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filtersContent}>
+        {[null, ...filters].map(filter => {
+          const active = (selectedFilter || null) === filter;
+          return <RaisedPressable
+            key={filter || 'all'}
+            theme={theme}
+            shadowColor={active ? theme.red : theme.border}
+            onPress={() => onFilterChange(filter)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            style={[s.filter, { backgroundColor: active ? theme.text : theme.card }]}
+          >
+            <Icon name={filterIcon(filter)} size={20} color={active ? theme.card : theme.text} />
+            <Text style={[s.filterText, { color: active ? theme.card : theme.text, fontFamily: theme.fonts.heading }]}>
+              {filter ? (t[filter] || filter) : t.allEvents}
+            </Text>
+          </RaisedPressable>;
+        })}
+      </ScrollView> : null}
+      <View style={s.listHeader}>
+        <Text style={[s.listTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>НАЙБЛИЖЧІ ПОДІЇ</Text>
+        <Text style={[s.count, { color: theme.text2, fontFamily: theme.fonts.heading }]}>Подій: {filteredEvents.length}</Text>
+      </View>
+      {filteredEvents.length === 0
+        ? <EmptyState message={t.noEvents} theme={theme} framed={false} />
+        : filteredEvents.map((event, index) => <EventCard key={event.id || `${event.title || 'event'}-${index}`} event={event} theme={theme} />)}
     </ScrollView>
   );
 });
 
 const s = StyleSheet.create({
-  section: { flexGrow: 1, paddingBottom: 48 },
-  card: {
-    padding: 18,
-    borderRadius: 14,
-    marginHorizontal: 18,
-    marginVertical: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  title: { fontSize: 20, fontWeight: '700', marginBottom: 14 },
-  image: { width: '100%', height: 220, borderRadius: 14, marginBottom: 14 },
-  content: { paddingHorizontal: 6 },
-  itemTitle: { fontSize: 18, fontWeight: '700', marginBottom: 8 },
-  desc: { fontSize: 15, fontWeight: '500', marginBottom: 6 },
-  filters: { flexDirection: 'row' },
-  filtersContent: { paddingLeft: 0 },
-  filter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    marginRight: 12,
-  },
-  filterText: { fontSize: 14, fontWeight: '700', marginLeft: 7 },
-  empty: { padding: 28, alignItems: 'center' },
-  emptyText: { fontSize: 16, fontWeight: '600' },
-  row: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
-  detail: { fontSize: 15, fontWeight: '500' },
-  icon: { marginRight: 6 },
+  section: { flexGrow: 1, paddingBottom: 32 },
+  intro: { marginHorizontal: 20, marginBottom: 24 },
+  filtersContent: { paddingHorizontal: 20, paddingBottom: 5, gap: 12 },
+  filter: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  filterText: { fontSize: 17 },
+  listHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginHorizontal: 20, marginTop: 24, marginBottom: 16 },
+  listTitle: { fontSize: 24 },
+  count: { fontSize: 14 },
+  card: { borderWidth: 2, padding: 8, marginHorizontal: 20, marginBottom: 24 },
+  image: { width: '100%', aspectRatio: 1.95 },
+  content: { padding: 4, paddingTop: 12, gap: 8 },
+  itemTitle: { fontSize: 24, lineHeight: 28 },
+  desc: { fontSize: 14, lineHeight: 20 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  date: { flex: 1, fontSize: 17, lineHeight: 21 },
+  detail: { flex: 1, fontSize: 13, lineHeight: 20 },
 });
 
 export default EventsScreen;

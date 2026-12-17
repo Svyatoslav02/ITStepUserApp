@@ -37,8 +37,15 @@ def entry_defaults(raw, hotel=False):
         "photos": photos,
         "extra": {key: value for key, value in raw.items() if key not in LOCATION_FIELDS},
     }
+
     if not hotel:
         defaults["category"] = raw.get("category") or raw.get("type") or ""
+
+    else:
+        defaults["extra"]["accommodationType"] = (
+            raw.get("category") or raw.get("type") or "hotel"
+        )
+
     return defaults
 
 

@@ -32,6 +32,18 @@ const raisedStyle = (pressed, theme, shadowColor = theme.border) => ({
   transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
 });
 
+const getPlaceCategory = (place, accommodation) => {
+  if (accommodation) {
+    return (
+      place.accommodationType ||
+      place.category ||
+      place.type
+    );
+  }
+
+  return place.category || place.type;
+};
+
 const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, onPlacePress, onToggleLike, theme, city, userCoordinates }) => {
   const name = place.name || place.title || 'Місце без назви';
   const photo = place.photos?.find(Boolean) || place.image;
@@ -126,9 +138,16 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
   const activeFilter = filters.some((filter) => filter.id === selectedFilter) ? selectedFilter : 'all';
   const search = query.trim().toLocaleLowerCase('uk-UA');
   const filtered = useMemo(() => (places || []).filter((place) => {
-    const matchesCategory = activeFilter === 'all' || (place.category || place.type) === activeFilter;
-    return matchesCategory && (place.name || place.title || '').toLocaleLowerCase('uk-UA').includes(search);
-  }), [places, activeFilter, search]);
+    const matchesCategory =
+      activeFilter === 'all' ||
+      getPlaceCategory(place, accommodation) === activeFilter;
+
+    const matchesSearch = (place.name || place.title || '')
+      .toLocaleLowerCase('uk-UA')
+      .includes(search);
+
+    return matchesCategory && matchesSearch;
+  }), [places, activeFilter, search, accommodation]);
   const activeCategory = filters.find((filter) => filter.id === activeFilter);
   return (
     <ScrollView style={[s.scroll, { backgroundColor: theme.bg }]} contentContainerStyle={s.section} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
@@ -175,7 +194,10 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
           <PlaceCard
             key={place.id}
             place={place}
-            category={filters.find((filter) => filter.id === (place.category || place.type))}
+            category={filters.find(
+              (filter) =>
+                filter.id === getPlaceCategory(place, accommodation)
+            )}
             liked={likedPlaces.has(place.id)}
             isInDayPlan={dayPlanKeys.has(getDayPlanStopKey(city, place.id))}
             onToggleDayPlan={onToggleDayPlan}

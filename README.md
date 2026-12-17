@@ -16,7 +16,7 @@ React Native app built with Expo. To run it from a fresh clone:
    npm ci
    ```
 
-4. `npm ci` creates `.env` from `.env.example` automatically when `.env` is missing, and keeps an existing `.env` untouched. Set `EXPO_PUBLIC_CITY_API_URL` to the Django server address ending in `/api` (for example, `http://10.0.2.2:8000/api` in an Android emulator). On a physical phone, use your computer's LAN IP and allow that IP in `server/.env`. Add your own OpenWeather API key only if you want live weather; city and place data come from the API.
+4. `npm ci` creates `.env` from `.env.example` automatically when `.env` is missing, and keeps an existing `.env` untouched. Set `EXPO_PUBLIC_CITY_API_URL` to the Django server address ending in `/api` (for example, `http://10.0.2.2:8000/api` in an Android emulator). On a physical phone, use your computer's LAN IP and allow that IP in `server/.env`. The app uses this API for both the catalog and optional live weather.
 
 5. Start Expo and scan the QR code with Expo Go:
 
@@ -24,9 +24,15 @@ React Native app built with Expo. To run it from a fresh clone:
    npx expo start
    ```
 
-## Environment variable note
+## OpenWeather key rotation and setup
 
-`.env` is local and must not be committed. Expo embeds `EXPO_PUBLIC_` values in the client bundle, so these values are visible to app users; do not use this mechanism for private credentials. A weather API key was previously committed in the repository history. Revoke that key and use a new one.
+The OpenWeather account owner must revoke the key exposed in Git history. The server rejects its SHA-256 fingerprint locally. That check cannot invalidate the key at OpenWeather.
+
+1. In [OpenWeather API keys](https://home.openweathermap.org/api_keys), identify the exposed key (SHA-256 prefix `832065bfa6a7`). Create a replacement if needed, then delete the exposed key and confirm it is gone. [OpenWeather requires one active key](https://openweathermap.org/faq).
+2. Set `OPENWEATHER_API_KEY` only in the server environment or the ignored `server/.env` file and restart Django. Leave the tracked example blank. Never paste a key into a pull request or issue.
+3. Remove the old weather variable from local client environments and rebuild any distributed clients. [Expo embeds public variables in the app](https://docs.expo.dev/guides/environment-variables/).
+
+`GET /api/weather/?city=Київ` uses the catalog coordinates for that city. Django caches successful results for ten minutes. Without a usable key, the endpoint returns HTTP 503 and the catalog remains available.
 
 ## Automated tests
 

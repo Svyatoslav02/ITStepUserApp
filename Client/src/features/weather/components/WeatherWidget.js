@@ -18,7 +18,7 @@ import WeatherIcon from './WeatherIcon';
 
 import useWeather from '../hooks/useWeather';
 
-const WeatherWidget = ({ theme, t, coordinates }) => {
+const WeatherWidget = ({ theme, t, city }) => {
   const { width } = useWindowDimensions();
 
   const compact = width < 380;
@@ -29,7 +29,7 @@ const WeatherWidget = ({ theme, t, coordinates }) => {
     isLoading,
     retry,
     canRetry,
-  } = useWeather(coordinates);
+  } = useWeather(city);
 
   if (isLoading) {
     return (

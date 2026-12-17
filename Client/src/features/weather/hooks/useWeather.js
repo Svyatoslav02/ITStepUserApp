@@ -1,88 +1,50 @@
-import {
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import {
-  getWeatherData,
-  isWeatherApiConfigured,
-  isValidWeatherCoordinates,
-} from '../services/weatherService';
+import { getWeatherData } from '../services/weatherService';
 
 const UPDATE_INTERVAL_MS = 30 * 60 * 1000;
 
-export default function useWeather(coordinates) {
+export default function useWeather(city) {
   const [weatherData, setWeatherData] = useState(null);
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [retryKey, setRetryKey] = useState(0);
+  const retry = useCallback(() => setRetryKey((key) => key + 1), []);
 
-  const retry = useCallback(() => {
+  useEffect(() => {
     setWeatherData(null);
-    setError(null);
-    setIsLoading(true);
-
-    setRetryKey((key) => key + 1);
-  }, []);
-
-  const fetchWeather = useCallback(async (signal) => {
-    if (!isWeatherApiConfigured()) {
-      setWeatherData(null);
-      setError('Прогноз погоди тимчасово недоступний.');
-      setIsLoading(false);
-      return;
-    }
-
-    if (!isValidWeatherCoordinates(coordinates)) {
-      setWeatherData(null);
+    if (!city) {
       setError('Для цього міста поки немає прогнозу погоди.');
       setIsLoading(false);
       return;
     }
 
-    try {
-      const data = await getWeatherData(coordinates, signal);
-
-      setWeatherData(data);
-      setError(null);
-      setIsLoading(false);
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-
-      setWeatherData(null);
-      setError(
-        'Не вдалося завантажити погоду. Перевірте інтернет-з’єднання.'
-      );
-      setIsLoading(false);
-    }
-  }, [coordinates]);
-
-  useEffect(() => {
     const controller = new AbortController();
+    const { signal } = controller;
+    const refresh = async () => {
+      try {
+        const data = await getWeatherData(city, signal);
+        if (signal.aborted) return;
+        setWeatherData(data);
+        setError(null);
+      } catch {
+        if (signal.aborted) return;
+        setWeatherData(null);
+        setError('Погода тимчасово недоступна. Спробуйте пізніше.');
+      } finally {
+        if (!signal.aborted) setIsLoading(false);
+      }
+    };
 
-    fetchWeather(controller.signal);
-
-    const intervalId = setInterval(() => {
-      fetchWeather(controller.signal);
-    }, UPDATE_INTERVAL_MS);
-
+    setIsLoading(true);
+    setError(null);
+    refresh();
+    const intervalId = setInterval(refresh, UPDATE_INTERVAL_MS);
     return () => {
       controller.abort();
       clearInterval(intervalId);
     };
-  }, [fetchWeather, retryKey]);
+  }, [city, retryKey]);
 
-  const canRetry = Boolean(
-    isWeatherApiConfigured() &&
-    isValidWeatherCoordinates(coordinates)
-  );
-
-  return {
-    weatherData,
-    error,
-    isLoading,
-    retry,
-    canRetry,
-  };
+  return { weatherData, error, isLoading, retry, canRetry: Boolean(city) };
 }

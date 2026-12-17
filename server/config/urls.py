@@ -16,4 +16,5 @@ urlpatterns = [
     path("api/place/", views.place, name="place"),
     path("api/history/", views.history, name="history"),
     path("api/city-content/", views.city_content, name="city-content"),
+    path("api/weather/", views.weather, name="weather"),
 ]

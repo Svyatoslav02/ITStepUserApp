@@ -2,6 +2,7 @@ from django.http import Http404, JsonResponse
 from django.views.decorators.http import require_GET
 
 from .models import Category, City, HistoryEntry, Hotel, Place
+from .weather import current_weather
 
 
 def _language(request):
@@ -135,3 +136,15 @@ def city_content(request):
         "weather": _localized(city.weather, _language(request)),
         "events": _localized(city.events, _language(request)) or [],
     })
+
+
+@require_GET
+def weather(request):
+    city = _city(request)
+    if city is None:
+        return JsonResponse({"error": "Потрібно вказати місто."}, status=400)
+
+    data = current_weather(city)
+    if data is None:
+        return JsonResponse({"error": "Погода тимчасово недоступна."}, status=503)
+    return JsonResponse(data)

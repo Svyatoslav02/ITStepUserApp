@@ -95,7 +95,7 @@ function PlacesTabScreen() {
         onFilterChange={setPlacesFilter}
         header={(
           <View>
-            <WeatherWidget coordinates={data?.coordinates} theme={theme} t={labels} />
+            <WeatherWidget city={selectedCity} theme={theme} t={labels} />
             <LocationPermissionCard location={context.userLocation} theme={theme} />
           </View>
         )}

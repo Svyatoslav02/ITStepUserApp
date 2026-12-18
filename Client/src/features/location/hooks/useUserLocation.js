@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, Linking } from 'react-native';
+import { Alert, AppState, Linking, Platform } from 'react-native';
 import * as Location from 'expo-location';
 
 const LOCATION_TIMEOUT_MS = 20000;
@@ -134,6 +134,12 @@ export default function useUserLocation() {
     await applyPermission(permission);
     if (!permission.canAskAgain) return;
 
+    // The web card explains the request inline. React Native Web has no Alert dialog.
+    if (Platform.OS === 'web') {
+      await requestPermission();
+      return;
+    }
+
     Alert.alert(
       'Навіщо потрібна геолокація?',
       'Місцезнаходження допоможе визначати відстань до місць поруч. Координати залишаються на пристрої й не надсилаються команді.',
@@ -162,7 +168,10 @@ export default function useUserLocation() {
       if (state === 'active') refreshLocation();
     });
 
-    return () => subscription.remove();
+    return () => {
+      requestIdRef.current += 1;
+      subscription.remove();
+    };
   }, [refreshLocation]);
 
   return {

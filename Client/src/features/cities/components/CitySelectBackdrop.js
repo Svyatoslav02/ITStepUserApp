@@ -6,12 +6,11 @@ export default function CitySelectBackdrop({ height, theme }) {
   const imageHeight = Math.round(height * 0.9);
 
   return (
-    <View pointerEvents="none" accessible={false} style={[styles.backdrop, { height: imageHeight, backgroundColor: theme.bg }]}>
+    <View aria-hidden style={[styles.backdrop, { height: imageHeight, backgroundColor: theme.bg }]}>
       <Image
         source={require('../../../../assets/city-selection-map.png')}
         style={styles.image}
         resizeMode="cover"
-        accessible={false}
       />
       <Svg width="100%" height={imageHeight} viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
         <Defs>
@@ -38,6 +37,6 @@ export default function CitySelectBackdrop({ height, theme }) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden' },
+  backdrop: { pointerEvents: 'none', position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden' },
   image: { width: '100%', height: '100%' },
 });

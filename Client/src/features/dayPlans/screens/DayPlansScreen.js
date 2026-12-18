@@ -95,12 +95,12 @@ export default function DayPlansScreen({
   const calendarDays = getCalendarDays(calendarMonth);
   if (planStorage?.blocked) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+      <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: theme.bg }]}>
         <CityHeader city={selectedCity} navigation={navigation} />
       </SafeAreaView>
     );
   }
-  return <SafeAreaView style={[styles.container, {
+  return <SafeAreaView edges={['top']} style={[styles.container, {
     backgroundColor: theme.bg
   }]}>
     <StatusBar barStyle="dark-content" />
@@ -231,7 +231,7 @@ export default function DayPlansScreen({
           </Text>
 
           <View style={styles.calendarHeader}>
-            <Pressable onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} style={styles.monthButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Попередній місяць" onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} style={styles.monthButton}>
               <Icon name="chevron-left" size={24} color={theme.text} />
             </Pressable>
 
@@ -241,7 +241,7 @@ export default function DayPlansScreen({
               {MONTHS[calendarMonth.getMonth()]} {calendarMonth.getFullYear()}
             </Text>
 
-            <Pressable onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} style={styles.monthButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Наступний місяць" onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} style={styles.monthButton}>
               <Icon name="chevron-right" size={24} color={theme.text} />
             </Pressable>
           </View>

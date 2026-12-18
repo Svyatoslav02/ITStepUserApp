@@ -19,6 +19,7 @@ import Toast from '../../../shared/components/Toast';
 import AppContext from '../../../core/context/AppContext';
 
 import {
+  isSuggestionDemo,
   submitPlaceSuggestion,
 } from '../services/placeSuggestionService';
 
@@ -78,6 +79,7 @@ function FormField({
         accessibilityLabel={label}
         accessibilityHint={error || undefined}
       />
+      {error && <Text style={[styles.error, { color: theme.red, fontFamily: theme.fonts.body }]}>{error}</Text>}
     </View>
   );
 }
@@ -144,7 +146,7 @@ export default function SuggestPlaceScreen({ navigation, route }) {
         senderContact,
       });
       showNotice(result.mode === 'demo'
-        ? 'Форму прийнято локально. Надсилання пропозицій ще не підключено.'
+        ? 'Форму заповнено правильно. У деморежимі дані не надсилаються.'
         : 'Дякуємо! Пропозицію надіслано.', 'success');
       setErrors({});
     } catch {
@@ -158,7 +160,7 @@ export default function SuggestPlaceScreen({ navigation, route }) {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
-      <CityHeader city={selectedCity} navigation={navigation} />
+      <CityHeader city={selectedCity} navigation={navigation} showBack />
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -168,7 +170,13 @@ export default function SuggestPlaceScreen({ navigation, route }) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <PageIntro title="ПОРАДЬТЕ МІСЦЕ" description="Знаєте цікаву локацію? Розкажіть про неї, щоб ми могли додати її до каталогу." theme={theme} />
+          <PageIntro
+            title="ПОРАДЬТЕ МІСЦЕ"
+            description={isSuggestionDemo
+              ? 'Деморежим. Ця форма лише перевіряє дані. Щоб надіслати пропозицію, відкрийте «Контакти» й виберіть «Порадити місце».'
+              : 'Знаєте цікаву локацію? Розкажіть про неї, щоб ми могли додати її до каталогу.'}
+            theme={theme}
+          />
           <View style={styles.form}>
             <FormField
               label="Місто *"
@@ -218,6 +226,7 @@ export default function SuggestPlaceScreen({ navigation, route }) {
                   );
                 })}
               </ScrollView>
+              {errors.category && <Text style={[styles.error, { color: theme.red, fontFamily: theme.fonts.body }]}>{errors.category}</Text>}
 
             </View>
 
@@ -273,7 +282,7 @@ export default function SuggestPlaceScreen({ navigation, route }) {
               {isSubmitting ? (
                 <ActivityIndicator color={theme.card} />
               ) : (
-                <Text style={[styles.submitText, { color: theme.card, fontFamily: theme.fonts.heading }]}>Надіслати пропозицію</Text>
+                <Text style={[styles.submitText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{isSuggestionDemo ? 'Перевірити форму' : 'Надіслати пропозицію'}</Text>
               )}
             </RaisedPressable>
           </View>
@@ -289,6 +298,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingBottom: 32 },
   form: { marginTop: 24 },
   field: { marginBottom: 16 },
+  error: { fontSize: 15, marginTop: 6 },
   label: { fontSize: 17, marginBottom: 8 },
   input: { borderWidth: 2, minHeight: 48, paddingHorizontal: 12, paddingVertical: 12, fontSize: 16 },
   multilineInput: { minHeight: 160 },

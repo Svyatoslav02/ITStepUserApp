@@ -7,6 +7,7 @@ export default function MainScreenBackHandler({ navigation }) {
     if (Platform.OS !== 'android') return undefined;
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (navigation.canGoBack()) return false;
       navigation.replace('CitySelect');
       return true;
     });

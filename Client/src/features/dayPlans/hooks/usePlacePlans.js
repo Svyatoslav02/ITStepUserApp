@@ -39,7 +39,7 @@ export default function usePlacePlans(navigation, city) {
       onSelect={(planId) => addDayPlanStopToPlan(planId, city, place)}
       onCreatePlan={() => {
         setPlace(null);
-        navigation.navigate('Main', { screen: 'DayPlan' });
+        navigation.popTo('Main', { screen: 'DayPlan' });
       }}
     />
   );

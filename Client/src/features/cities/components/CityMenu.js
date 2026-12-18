@@ -18,8 +18,6 @@ import AppContext from '../../../core/context/AppContext';
 import useCities from '../hooks/useCities';
 import CityLabel from './CityLabel';
 
-const PREVIEW_CITIES = ['Київ', 'Львів', 'Одеса'];
-
 export default function CityMenu({ anchor, city, navigation, onClose }) {
   const { theme, setSelectedCity } = useContext(AppContext);
   const { cities, isLoading, error, retry } = useCities();
@@ -29,12 +27,11 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
   const [saveError, setSaveError] = useState(false);
   const busy = useRef(false);
   const progress = useRef(new Animated.Value(0)).current;
-  const menuWidth = width <= 350 ? Math.min(Math.max(anchor.width, 280), width - 40) : anchor.width;
+  const menuWidth = Math.min(Math.max(anchor.width, 280), width - 40);
   const menuLeft = Math.max(20, Math.min(anchor.x, width - menuWidth - 20));
   const search = query.trim().toLocaleLowerCase('uk-UA');
-  const suggestions = cities.length ? [...new Set([...cities, ...PREVIEW_CITIES])].filter((name) => name !== city) : [];
-  const options = suggestions.filter((name) => name.toLocaleLowerCase('uk-UA').includes(search)).slice(0, 3);
-  const listHeight = isLoading || error || options.length === 0 ? 88 : options.length * 48 + (options.length - 1) * 8;
+  const options = cities.filter((name) => name !== city && name.toLocaleLowerCase('uk-UA').includes(search));
+  const listHeight = isLoading || error || options.length === 0 ? 88 : Math.min(options.length, 3) * 56 - 8;
   const bodyHeight = Math.min(136 + listHeight + (saveError ? 40 : 0), Math.max(0, height - anchor.y - anchor.height - 16));
 
   useEffect(() => {
@@ -65,10 +62,6 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
 
   const chooseCity = async (name) => {
     if (busy.current) return;
-    if (name === city) {
-      close();
-      return;
-    }
     busy.current = true;
     setSaving(true);
     setSaveError(false);
@@ -138,15 +131,14 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
                 </Text>
               </View>
             ) : options.map((name) => {
-              const available = cities.includes(name);
               return (
                 <Pressable
                   key={name}
                   onPress={() => chooseCity(name)}
-                  disabled={!available || saving}
+                  disabled={saving}
                   accessibilityRole="button"
-                  accessibilityLabel={available ? name : `${name}, незабаром`}
-                  accessibilityState={{ disabled: !available || saving }}
+                  accessibilityLabel={name}
+                  accessibilityState={{ disabled: saving }}
                   style={({ pressed }) => [styles.option, { borderColor: theme.border, backgroundColor: pressed ? theme.accent : theme.card }]}
                 >
                   <Text numberOfLines={1} style={[styles.optionName, { color: theme.text, fontFamily: theme.fonts.heading }]}>{name}</Text>
@@ -167,8 +159,8 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
               transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
             }]}
           >
-            <Text numberOfLines={1} style={[styles.browseText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>Вийти</Text>
-            <MaterialCommunityIcons name="logout" size={24} color="#FFFFFF" />
+            <Text numberOfLines={1} style={[styles.browseText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>Усі міста</Text>
+            <MaterialCommunityIcons name="format-list-bulleted" size={24} color="#FFFFFF" />
           </Pressable>
         </View>
       </Animated.View>

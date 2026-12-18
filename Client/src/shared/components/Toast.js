@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function Toast({ notice, onDismiss, theme }) {
@@ -17,9 +17,9 @@ export default function Toast({ notice, onDismiss, theme }) {
   useEffect(() => {
     if (!notice) return undefined;
     progress.setValue(0);
-    const hide = () => Animated.timing(progress, { toValue: 0, duration: reduceMotion ? 0 : 160, useNativeDriver: true }).start(({ finished }) => { if (finished) onDismiss(notice.id); });
+    const hide = () => Animated.timing(progress, { toValue: 0, duration: reduceMotion ? 0 : 160, useNativeDriver: Platform.OS !== 'web' }).start(({ finished }) => { if (finished) onDismiss(notice.id); });
     close.current = hide;
-    Animated.timing(progress, { toValue: 1, duration: reduceMotion ? 0 : 200, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(progress, { toValue: 1, duration: reduceMotion ? 0 : 200, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
     AccessibilityInfo.announceForAccessibility(notice.message);
     const timer = setTimeout(hide, notice.kind === 'success' ? 4500 : 6500);
     return () => { clearTimeout(timer); progress.stopAnimation(); };
@@ -28,7 +28,7 @@ export default function Toast({ notice, onDismiss, theme }) {
   if (!notice) return null;
   const error = notice.kind === 'error';
   return (
-    <View pointerEvents="box-none" style={styles.overlay}>
+    <View style={styles.overlay}>
       <Animated.View accessibilityRole={error ? 'alert' : undefined} accessibilityLiveRegion="polite" style={[styles.toast, {
         backgroundColor: theme.text, borderColor: theme.border, boxShadow: `3px 3px 0px ${error ? theme.red : theme.accent}`,
         opacity: progress, transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) }],
@@ -44,7 +44,7 @@ export default function Toast({ notice, onDismiss, theme }) {
 }
 
 const styles = StyleSheet.create({
-  overlay: { position: 'absolute', top: 8, left: 0, right: 0, paddingHorizontal: 20, zIndex: 20 },
+  overlay: { pointerEvents: 'box-none', position: 'absolute', top: 8, left: 0, right: 0, paddingHorizontal: 20, zIndex: 20 },
   toast: { width: '100%', maxWidth: 520, alignSelf: 'center', borderWidth: 2, paddingLeft: 12, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 10 },
   message: { flex: 1, minWidth: 0, color: '#FFFFFF', fontSize: 14, lineHeight: 20 },
   close: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },

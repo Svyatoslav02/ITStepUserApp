@@ -38,16 +38,16 @@
         "uk": [
           {
             "id": 1,
-            "name": "Ресторан \"Десятка\"",
+            "name": "Ресторан «Десятка»",
             "category": "food",
             "reviewCount": 1,
             "coordinates": {
               "latitude": 48.9200388,
               "longitude": 24.7118453
             },
-            "contacts": null,
-            "workingHours": null,
-            "description": "Затишний ресторан із балканською кухнею, коктейлями та можливістю перегляду спортивних трансляцій у стильному інтер’єрі з цегляними стінами.",
+            "contacts": "+380 50 373 82 02",
+            "workingHours": "Щодня 11:00–22:00",
+            "description": "Ресторан народної кухні на вулиці Шашкевича, неподалік від площі Міцкевича.",
             "rating": 4.7,
             "photos": [
               "https://beerclub10.if.ua/wp-content/uploads/2024/11/IMG_3078-44.webp"
@@ -58,16 +58,19 @@
             "id": 2,
             "name": "Vitaliano Pizza",
             "category": "food",
-            "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
-            "workingHours": null,
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.921168,
+              "longitude": 24.705961
+            },
+            "contacts": "+380 50 047 12 46",
+            "workingHours": "Щодня 10:00–22:00",
             "description": "Популярна піцерія з широким вибором піци та зручними опціями доставки.",
-            "rating": 4.8,
+            "rating": null,
             "photos": [
               "https://lh3.googleusercontent.com/p/AF1QipOAD4duBjCJxjM2ZDmnq2ZB78SHH7uO6JrkqcYo=s1360-w1360-h1020-rw"
             ],
-            "address": "Вул. Залізнична, 4а, Івано-Франківськ, Івано-Франківська область, 76018"
+            "address": "Вул. Гетьмана Мазепи, 12, Івано-Франківськ"
           },
           {
             "id": 3,
@@ -78,62 +81,68 @@
               "latitude": 48.9207924,
               "longitude": 24.7115394
             },
-            "contacts": null,
-            "workingHours": null,
+            "contacts": "+380 67 111 66 00",
+            "workingHours": "Щодня 11:00–23:00",
             "description": "Стильний ресторан із вишуканою кухнею, коктейлями та вегетаріанськими стравами в центрі міста.",
             "rating": 4.8,
             "photos": [
               "https://lh3.googleusercontent.com/p/AF1QipNz_cz4PBkrb5pS8JgrCm-1NKqScXNzzrxh9-gz=s1360-w1360-h1020-rw"
             ],
-            "address": "Площа Міцкевича, 4, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Пл. Адама Міцкевича, 4, Івано-Франківськ"
           },
           {
             "id": 4,
             "name": "Cruce de Gustos",
             "category": "food",
-            "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.88138,
+              "longitude": 24.63157
+            },
+            "contacts": "+380 95 550 05 88",
             "workingHours": null,
-            "description": "Ресторан із вишуканою європейською кухнею та унікальною атмосферою.",
-            "rating": 4.6,
+            "description": "Ресторан неподалік Івано-Франківська з літньою терасою та банкетною залою.",
+            "rating": null,
             "photos": [
               "https://cruce-de-gustos.com.ua/wp-content/uploads/2020/12/photo_2020-12-17_11-32-21-1.jpg"
             ],
-            "address": "Вул. Галицька, 7, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Миру, 60, с. Драгомирчани, Івано-Франківська область"
           },
           {
             "id": 5,
-            "name": "Ратуша Івано-Франківська",
+            "name": "Івано-Франківська ратуша",
             "category": "culture",
             "reviewCount": 1,
             "coordinates": {
               "latitude": 48.9227528,
               "longitude": 24.710378
             },
-            "contacts": null,
-            "workingHours": null,
-            "description": "Історична будівля в стилі функціоналізму з позолоченим куполом, музей історії міста.",
+            "contacts": "Краєзнавчий музей · +380 342 75 00 26",
+            "workingHours": "Оглядовий майданчик · вт–нд 10:00–19:00, останній підйом о 18:30",
+            "description": "У ратуші на площі Ринок працює краєзнавчий музей. З оглядового майданчика видно старе місто.",
             "rating": 4.6,
             "photos": [
-              "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Ivano-FrankivskRatusha.jpg/1920px-Ivano-FrankivskRatusha.jpg"
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/%D0%A4%D0%B0%D1%81%D0%B0%D0%B4_%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%BE%D1%97_%D1%80%D0%B0%D1%82%D1%83%D1%88%D1%96.jpg/960px-%D0%A4%D0%B0%D1%81%D0%B0%D0%B4_%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%BE%D1%97_%D1%80%D0%B0%D1%82%D1%83%D1%88%D1%96.jpg"
             ],
-            "address": "Площа Ринок, 1, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Галицька, 4А, пл. Ринок, Івано-Франківськ"
           },
           {
             "id": 6,
-            "name": "Катедральний собор Воскресіння Христового",
+            "name": "Архікатедральний собор Воскресіння Христового",
             "category": "culture",
             "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
+            "coordinates": {
+              "latitude": 48.92242,
+              "longitude": 24.70857
+            },
+            "contacts": "katedra-ugcc.if.ua",
             "workingHours": null,
-            "description": "Вражаючий бароковий собор, важливий релігійний та культурний центр міста.",
+            "description": "Бароковий храм на майдані Шептицького. Усередині зберігся багатоярусний іконостас.",
             "rating": 4.9,
             "photos": [
-              "https://upload.wikimedia.org/wikipedia/commons/4/4a/Cathedral_in_Ivano-Frankivsk.jpg"
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Cathedral_in_Ivano-Frankivsk.jpg/960px-Cathedral_in_Ivano-Frankivsk.jpg"
             ],
-            "address": "Вул. Гетьмана Мазепи, 1, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Майдан Андрея Шептицького, 22, Івано-Франківськ"
           },
           {
             "id": 7,
@@ -144,27 +153,30 @@
               "latitude": 48.9237568,
               "longitude": 24.7091282
             },
-            "contacts": null,
-            "workingHours": null,
+            "contacts": "artmuseum.org.ua",
+            "workingHours": "Вт–нд 10:00–17:00",
             "description": "Музей із колекцією сакрального мистецтва та творів місцевих художників.",
             "rating": 4.5,
             "photos": [
-              "https://upload.wikimedia.org/wikipedia/commons/7/78/%D0%9A%D0%BE%D0%BB%D0%B5%D0%B3%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D0%BA%D0%BE%D1%81%D1%82%D0%B5%D0%BB_%D0%9F%D1%80%D0%B8%D1%81%D0%B2%D1%8F%D1%82%D0%BE%D1%97_%D0%94%D1%96%D0%B2%D0%B8_%D0%9C%D0%B0%D1%80%D1%96%D1%97.jpg"
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/%D0%9A%D0%BE%D0%BB%D0%B5%D0%B3%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D0%BA%D0%BE%D1%81%D1%82%D0%B5%D0%BB_%D0%9F%D1%80%D0%B8%D1%81%D0%B2%D1%8F%D1%82%D0%BE%D1%97_%D0%94%D1%96%D0%B2%D0%B8_%D0%9C%D0%B0%D1%80%D1%96%D1%97.jpg/960px-%D0%9A%D0%BE%D0%BB%D0%B5%D0%B3%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D0%BA%D0%BE%D1%81%D1%82%D0%B5%D0%BB_%D0%9F%D1%80%D0%B8%D1%81%D0%B2%D1%8F%D1%82%D0%BE%D1%97_%D0%94%D1%96%D0%B2%D0%B8_%D0%9C%D0%B0%D1%80%D1%96%D1%97.jpg"
             ],
-            "address": "Площа Шептицького, 8, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Майдан Андрея Шептицького, 8, Івано-Франківськ"
           },
           {
             "id": 8,
-            "name": "Обласна музична філармонія",
+            "name": "Обласна філармонія імені Іри Маланюк",
             "category": "culture",
             "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
-            "workingHours": null,
+            "coordinates": {
+              "latitude": 48.92139,
+              "longitude": 24.7125
+            },
+            "contacts": "+380 96 917 78 08",
+            "workingHours": "За розкладом концертів на filarmonia.if.ua",
             "description": "Центр музичної культури з концертами класичної та сучасної музики.",
             "rating": 4.7,
             "photos": [
-              "https://gloshistorii.pl/wp-content/uploads/2018/07/dsc_0042-1024x683.jpg"
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Ivano-Frankivsk_Lesya_Kurbasa_3.jpg/960px-Ivano-Frankivsk_Lesya_Kurbasa_3.jpg"
             ],
             "address": "Вул. Леся Курбаса, 3, Івано-Франківськ, Івано-Франківська область, 76000"
           },
@@ -178,26 +190,29 @@
               "longitude": 24.7101992
             },
             "contacts": null,
-            "workingHours": null,
+            "workingHours": "Пн–пт 10:00–18:00, сб 11:00–17:00",
             "description": "Музей, присвячений героям Небесної Сотні, з експозиціями про Євромайдан.",
             "rating": 4.8,
             "photos": [
               "https://files.ratelist.top/uploads/images/bs/56099/photos/aed8a9d88ff3c6117e3259b1744cbdc9-original.webp"
             ],
-            "address": "Вул. Гетьмана Мазепи, 1, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Євгена Коновальця, 46, Івано-Франківськ"
           },
           {
             "id": 10,
             "name": "Івано-Франківський драмтеатр",
             "category": "culture",
             "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
-            "workingHours": null,
+            "coordinates": {
+              "latitude": 48.91778,
+              "longitude": 24.71889
+            },
+            "contacts": "Каса · +380 50 535 13 00",
+            "workingHours": "Каса · вт–нд 11:00–15:00 та 16:00–18:30",
             "description": "Театр із різноманітними виставами, від класики до сучасних постановок.",
             "rating": 4.6,
             "photos": [
-              "https://cdn.places.in.ua/enterprises/20105/photos/63299391482167582_thumb.jpg"
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BE%D0%B1%D0%BB%D0%BC%D1%83%D0%B7%D0%B4%D1%80%D0%B0%D0%BC%D1%82%D0%B5%D0%B0%D1%82%D1%80.jpg/960px-%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BE%D0%B1%D0%BB%D0%BC%D1%83%D0%B7%D0%B4%D1%80%D0%B0%D0%BC%D1%82%D0%B5%D0%B0%D1%82%D1%80.jpg"
             ],
             "address": "Вул. Незалежності, 42, Івано-Франківськ, Івано-Франківська область, 76000"
           },
@@ -207,17 +222,17 @@
             "category": "culture",
             "reviewCount": 1,
             "coordinates": {
-              "latitude": 48.9166003,
-              "longitude": 24.7168681
+              "latitude": 48.916274,
+              "longitude": 24.714274
             },
             "contacts": null,
             "workingHours": null,
-            "description": "Тихе місце для вшанування пам’яті з історичними пам’ятниками.",
+            "description": "Сквер на місці колишнього міського цвинтаря. Поміж дерев збереглися давні надгробки та меморіали.",
             "rating": 4.5,
             "photos": [
-              "https://www.mvk.if.ua/uploads/posts/2016-05/1462346433_1.jpg"
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BC%D0%B5%D0%BC%D0%BE%D1%80%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D1%81%D0%BA%D0%B2%D0%B5%D1%80_%28%D0%92%D1%83%D0%BB%D0%B8%D1%86%D1%8F_%D0%A1%D1%82%D0%B5%D0%BF%D0%B0%D0%BD%D0%B0_%D0%91%D0%B0%D0%BD%D0%B4%D0%B5%D1%80%D0%B8%29.jpg/960px-%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BC%D0%B5%D0%BC%D0%BE%D1%80%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D1%81%D0%BA%D0%B2%D0%B5%D1%80_%28%D0%92%D1%83%D0%BB%D0%B8%D1%86%D1%8F_%D0%A1%D1%82%D0%B5%D0%BF%D0%B0%D0%BD%D0%B0_%D0%91%D0%B0%D0%BD%D0%B4%D0%B5%D1%80%D0%B8%29.jpg"
             ],
-            "address": "Вул. Мельничука, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Степана Бандери, біля драмтеатру, Івано-Франківськ"
           },
           {
             "id": 12,
@@ -230,7 +245,7 @@
             },
             "contacts": null,
             "workingHours": null,
-            "description": "Мальовниче озеро в центрі міста, ідеальне місце для прогулянок та відпочинку.",
+            "description": "Прогулянковий маршрут уздовж води поруч із парком Шевченка. На острів посеред озера веде пішохідний міст.",
             "rating": 4.7,
             "photos": [
               "https://versii.if.ua/wp-content/uploads/2025/03/miske_ozero-1024x576.jpg"
@@ -251,34 +266,37 @@
             "description": "Великий парк із зеленими алеями, фонтанами та зонами для відпочинку.",
             "rating": 4.6,
             "photos": [
-              "https://upload.wikimedia.org/wikipedia/commons/d/d5/%D0%A4%D0%BE%D0%BD%D1%82%D0%B0%D0%BD_%D0%B2_%D0%A6%D0%9F%D0%9A%D1%96%D0%92_%D1%96%D0%BC._%D0%A2.%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%B0.jpg"
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/%D0%A4%D0%BE%D0%BD%D1%82%D0%B0%D0%BD_%D0%B2_%D0%A6%D0%9F%D0%9A%D1%96%D0%92_%D1%96%D0%BC._%D0%A2.%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%B0.jpg/960px-%D0%A4%D0%BE%D0%BD%D1%82%D0%B0%D0%BD_%D0%B2_%D0%A6%D0%9F%D0%9A%D1%96%D0%92_%D1%96%D0%BC._%D0%A2.%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%B0.jpg"
             ],
             "address": "Вул. Шевченка, Івано-Франківськ, Івано-Франківська область, 76000"
           },
           {
             "id": 14,
-            "name": "Ботанічний сад",
+            "name": "Ботанічний сад університету імені Василя Стефаника",
             "category": "nature",
             "reviewCount": 1,
             "coordinates": {
               "latitude": 48.9436756,
               "longitude": 24.679052
             },
-            "contacts": null,
+            "contacts": "nauka@pnu.edu.ua",
             "workingHours": null,
-            "description": "Тихе місце з різноманітними рослинами, ідеальне для спокійних прогулянок.",
+            "description": "Університетська колекція рослин на околиці міста. Перед поїздкою варто уточнити в університеті, чи можна відвідати сад.",
             "rating": 4.4,
             "photos": [
-              "https://upload.wikimedia.org/wikipedia/commons/c/c7/Curitiba_Botanic_Garden.jpg"
+              "https://cdn4.suspilne.media/images/resize/680x1.78/71de3ff79f134994.jpg"
             ],
-            "address": "Вул. Карпатська, 15, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Меморіальна, 14, Івано-Франківськ"
           },
           {
             "id": 15,
-            "name": "Панорама Плаза",
+            "name": "ТЦ «Панорама Плаза»",
             "category": "shopping",
             "reviewCount": 1,
-            "coordinates": null,
+            "coordinates": {
+              "latitude": 48.92969,
+              "longitude": 24.70745
+            },
             "contacts": null,
             "workingHours": null,
             "description": "Сучасний торговельний центр із магазинами одягу, техніки та ресторанами.",
@@ -290,72 +308,75 @@
           },
           {
             "id": 16,
-            "name": "Велес Мол",
+            "name": "Veles Mall",
             "category": "shopping",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
-              "latitude": 48.939547,
-              "longitude": 24.7382592
+              "latitude": 48.94005,
+              "longitude": 24.73786
             },
-            "contacts": null,
-            "workingHours": null,
+            "contacts": "+380 50 338 39 98",
+            "workingHours": "Щодня 08:00–23:00. Заклади всередині мають власні графіки.",
             "description": "Торговий центр із широким вибором магазинів та розважальних зон.",
-            "rating": 4.4,
+            "rating": null,
             "photos": [
               "https://galka.if.ua/app/uploads/2023/08/eZy-Watermark_25-08-2023_03-49-34-8970PM.jpeg"
             ],
-            "address": "Вул. Галицька, 201, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Вовчинецька, 225А, Івано-Франківськ"
           },
           {
             "id": 17,
-            "name": "Пасаж",
+            "name": "ТЦ «Пасаж»",
             "category": "shopping",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
-              "latitude": 48.92101,
-              "longitude": 24.7083357
+              "latitude": 48.924936,
+              "longitude": 24.706945
             },
-            "contacts": null,
+            "contacts": "+380 342 71 15 10",
             "workingHours": null,
             "description": "Затишний торговий центр із бутиками та кав’ярнями в центрі міста.",
-            "rating": 4.3,
+            "rating": null,
             "photos": [
               "https://ivano-frankivsk.bestrest.com.ua/sites/default/files/styles/thumb-1000x700px-zaokruglennya/public/images/info/39578/top-39578.jpg?itok=SMLxQyGG"
             ],
-            "address": "Вул. Незалежності, 19, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Павла Тичини, 5, Івано-Франківськ"
           },
           {
             "id": 18,
-            "name": "Менс Простір",
+            "name": "ТЦ «МЕНС Простір»",
             "category": "shopping",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.9484328,
               "longitude": 24.6902348
             },
-            "contacts": null,
-            "workingHours": null,
-            "description": "Магазин для чоловіків із одягом, аксесуарами та барбершопом.",
-            "rating": 4.6,
+            "contacts": "+380 96 900 11 99",
+            "workingHours": "Рівні 0–1 щодня 10:00–20:00. Рівні 2–3 пн–сб 10:00–19:00, нд 11:00–19:00.",
+            "description": "Торговий центр із виставковими залами меблів та матеріалів для ремонту й облаштування оселі.",
+            "rating": null,
             "photos": [
               "https://mens.com.ua/wp-content/uploads/2020/10/00004.jpg"
             ],
-            "address": "Вул. Гетьмана Мазепи, 6, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Галицька, 201Г, Івано-Франківськ"
           },
           {
             "id": 19,
-            "name": "City Plaza",
+            "name": "ТЦ City Plaza",
             "category": "shopping",
-            "reviewCount": 1,
-            "coordinates": null,
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.933947,
+              "longitude": 24.743933
+            },
             "contacts": null,
             "workingHours": null,
-            "description": "Торговий центр із різноманітними магазинами та фудкортом.",
-            "rating": 4.5,
+            "description": "Торговий центр із салонами меблів та кухонь. Перед візитом перевірте графік потрібного салону.",
+            "rating": null,
             "photos": [
-              "https://cf.bstatic.com/xdata/images/hotel/max1024x768/504242144.jpg?k=6c2ab1f3bd6a671655cd3391bc9f69e7766139424ea9b03b4c442a9838482638&o=&hp=1"
+              "https://blanche.eu/wp-content/uploads/2019/11/b_921845d06b1f45b28660d9b9661e69a4.jpg"
             ],
-            "address": "Вул. Галицька, 112, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Володимира Івасюка, 1, Івано-Франківськ"
           },
           {
             "id": 20,
@@ -363,47 +384,53 @@
             "category": "entertainment",
             "reviewCount": 1,
             "coordinates": {
-              "latitude": 48.9412345,
-              "longitude": 24.7386665
+              "latitude": 48.94005,
+              "longitude": 24.73786
             },
             "contacts": null,
-            "workingHours": null,
-            "description": "Найбільший дитячий розважальний комплекс із батутами, лабіринтами, гірками та анімаційними програмами.",
+            "workingHours": "Щодня 10:00–21:00",
+            "description": "Дитячий розважальний центр із батутами, лабіринтами та гірками.",
             "rating": 4.7,
             "photos": [
               "https://veles.in.ua/wp-content/uploads/2023/08/DSC_3409_resized-1-768x513.jpg"
             ],
-            "address": "Вул. Вовчинецька, 225А, ТРЦ Велес, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Вовчинецька, 225А, Veles Mall, 3-й поверх, Івано-Франківськ"
           },
           {
             "id": 21,
             "name": "Парк веселих розваг",
             "category": "entertainment",
             "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
-            "workingHours": null,
+            "coordinates": {
+              "latitude": 48.936817,
+              "longitude": 24.747867
+            },
+            "contacts": "+380 95 699 99 37",
+            "workingHours": "Щодня 10:00–21:00",
             "description": "Сімейний розважальний центр із атракціонами, ігровими зонами та організацією дитячих свят.",
             "rating": 4.3,
             "photos": [
               "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSpJySb3jh_5b7BEZ3LEFb3qdYFgKKabvLlg&s"
             ],
-            "address": "Вул. Вовчинецька, 76000"
+            "address": "Вул. Івана Миколайчука, 11А, Івано-Франківськ"
           },
           {
             "id": 22,
-            "name": "Unit Game Space",
+            "name": "Ігровий простір Unit",
             "category": "entertainment",
-            "reviewCount": 1,
-            "coordinates": null,
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.94005,
+              "longitude": 24.73786
+            },
             "contacts": null,
-            "workingHours": null,
-            "description": "Ігровий простір із сучасними консолями, VR-іграми та організацією турнірів.",
-            "rating": 4.6,
+            "workingHours": "Щодня 10:00–22:00",
+            "description": "Зона розваг із настільними іграми й атракціонами в торговому центрі Veles Mall.",
+            "rating": null,
             "photos": [
               "https://veles.in.ua/wp-content/uploads/2024/07/YUnit-pryyednujsya-do-gry.png"
             ],
-            "address": "Вул. Гетьмана Мазепи, 6, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Вовчинецька, 225А, Veles Mall, 0-й поверх, Івано-Франківськ"
           },
           {
             "id": 23,
@@ -414,83 +441,122 @@
               "latitude": 48.9199001,
               "longitude": 24.6979867
             },
-            "contacts": null,
-            "workingHours": null,
+            "contacts": "+380 98 600 99 33",
+            "workingHours": "Пн–пт 11:00–21:00, сб–нд 10:00–21:00",
             "description": "Багатоповерховий розважальний центр із мотузковим парком, батутами та віртуальною реальністю.",
             "rating": 4.8,
             "photos": [
-              "https://eventlocations.com.ua//assets/cache_image/assets/gallery/553/1737_4096x4096_d20.jpg"
+              "https://chubi-boom.com/wp-content/uploads/2026/04/hero-main-poster.jpg.webp"
             ],
             "address": "Вул. Південний бульвар, 36В, Івано-Франківськ, Івано-Франківська область, 76000"
           },
           {
             "id": 24,
-            "name": "Парк атракціонів Лис Микита",
+            "name": "Парк атракціонів «Лис Микита»",
             "category": "entertainment",
             "reviewCount": 1,
             "coordinates": {
               "latitude": 48.909866,
               "longitude": 24.6942037
             },
-            "contacts": null,
-            "workingHours": null,
+            "contacts": "+380 93 228 89 35",
+            "workingHours": "У сезон щодня 11:00–21:00",
             "description": "Парк із різноманітними атракціонами для дітей і дорослих, ідеальний для сімейного відпочинку.",
             "rating": 4.5,
             "photos": [
               "https://firtka.if.ua/media/cache/blog_thumb/data/blog/295786/290c25d01368b75848719ddeeb7ae2fa.jpeg"
             ],
-            "address": "Вул. Гетьмана Мазепи, Івано-Франківський, Івано-Франківська область, 76000"
+            "address": "Вул. В’ячеслава Чорновола, 126, Івано-Франківськ"
           },
           {
             "id": 25,
             "name": "Kids Club",
             "category": "entertainment",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
-              "latitude": 48.9060489,
-              "longitude": 24.6715372
+              "latitude": 48.906084,
+              "longitude": 24.671556
             },
             "contacts": null,
             "workingHours": null,
             "description": "Дитячий клуб із ігровими зонами, майстер-класами та організацією свят.",
-            "rating": 4.4,
+            "rating": null,
             "photos": [
-              "https://passport-cdn.kiwicollection.com/blog/drive/uploads/2020/05/102272-14-Kids-Club-Grand-Velas-Los-Cabos-1.jpg"
+              "https://franyk.com/places/17/57c32972ca67c22af62239f1e670bd05e9267e.jpg"
             ],
-            "address": "Вул. Мулика, 21, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. Слобідська, 38, Крихівці, Івано-Франківськ"
           },
           {
             "id": 26,
-            "name": "Кінотеатр \"Люм’єр\"",
+            "name": "Кінотеатр «Люм’єр»",
             "category": "entertainment",
             "reviewCount": 1,
             "coordinates": {
               "latitude": 48.9205942,
               "longitude": 24.7104248
             },
-            "contacts": null,
-            "workingHours": null,
+            "contacts": "+380 66 992 00 00",
+            "workingHours": "За розкладом сеансів на kinolumiere.com",
             "description": "Сучасний кінотеатр із комфортними залами, новинками кінопрокату та 3D-показами.",
             "rating": 4.6,
             "photos": [
-              "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Lumiere_cinema_in_Ivano-Frankivsk.jpg/1200px-Lumiere_cinema_in_Ivano-Frankivsk.jpg"
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Lumiere_cinema_in_Ivano-Frankivsk.jpg/960px-Lumiere_cinema_in_Ivano-Frankivsk.jpg"
             ],
             "address": "Вул. Грушевського, 3, Івано-Франківськ, Івано-Франківська область, 76000"
           },
           {
             "id": 27,
-            "name": "Кінобаза \"Час Кіно\"",
+            "name": "Кінотеатр «Час кіно» у Калуші",
             "category": "entertainment",
-            "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.02917,
+              "longitude": 24.37095
+            },
+            "contacts": "+380 95 015 72 40",
             "workingHours": null,
-            "description": "Затишний кінотеатр із камерними залами та ексклюзивними кінопоказами.",
-            "rating": 4.7,
+            "description": "Кінозал у палаці культури «Мінерал» у сусідньому Калуші. Перед поїздкою з Івано-Франківська перевірте афішу.",
+            "rating": null,
             "photos": [
-              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsmvAWBmJLoEJRWxWk-BkN6phpC7iY4akeDA&s"
+              "https://img.vikna.if.ua/assets/gallery/2021/06/19/123296/1624025869_8edc17bd67f1c0dfbec3.jpg"
             ],
-            "address": "Вул. Галицька, 43, Івано-Франківськ, Івано-Франківська область, 76000"
+            "address": "Вул. В’ячеслава Чорновола, 20, Калуш, Івано-Франківська область"
+          },
+          {
+            "id": 28,
+            "name": "Фортечна галерея «Бастіон»",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.922272,
+              "longitude": 24.707769
+            },
+            "contacts": "+380 342 75 08 71",
+            "workingHours": null,
+            "description": "У галереї біля залишків Станиславівської фортеці можна побачити старе мурування, оглянути виставки та зазирнути до крамниць місцевих майстрів.",
+            "rating": null,
+            "photos": [
+              "https://carpathianculturalroute.com/wp-content/uploads/2023/09/1-8.jpg"
+            ],
+            "address": "Пров. Фортечний, 1, Івано-Франківськ"
+          },
+          {
+            "id": 29,
+            "name": "Палац Потоцьких",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.924252,
+              "longitude": 24.713267
+            },
+            "contacts": "picpalace.com.ua",
+            "workingHours": null,
+            "description": "За оздобленою брамою колишньої резиденції засновників міста розташований цілий комплекс будівель. У дворі проходять виставки та культурні події.",
+            "rating": null,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/StanislawowPalacBrama2009.JPG/960px-StanislawowPalacBrama2009.JPG"
+            ],
+            "address": "Вул. Шпитальна, 5, Івано-Франківськ"
           }
         ]
       },
@@ -498,141 +564,159 @@
         "uk": [
           {
             "id": 101,
-            "name": "Ganz Hotel",
+            "name": "GANZ Hotel & Spa",
             "category": "hotel",
-            "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.928662,
+              "longitude": 24.71916
+            },
+            "contacts": "+380 96 606 20 50",
             "workingHours": null,
-            "description": "Сучасний готель із стильним дизайном та зручним розташуванням у центрі міста.",
-            "rating": 4.7,
+            "description": "Готель зі спа-зоною на вулиці Генерала Тарнавського, неподалік історичного центру.",
+            "rating": null,
             "photos": [
-              "https://ganz.com.ua/wp-content/uploads/2020/11/facade_010-2-scaled.jpg"
+              "https://if.ganz.com.ua/wp-content/uploads/2023/11/gallery-fasade-27.jpg"
             ],
-            "address": "Вул. Гетьмана Мазепи, 4, Івано-Франківський, Івано-Франківська область, 76000"
+            "address": "Вул. Генерала Тарнавського, 28, Івано-Франківськ"
           },
           {
             "id": 102,
-            "name": "Atrium Hotel",
+            "name": "Готель «Атріум»",
             "category": "hotel",
             "reviewCount": 1,
             "coordinates": {
               "latitude": 48.9235286,
               "longitude": 24.7097171
             },
-            "contacts": null,
+            "contacts": "+380 342 78 42 49",
             "workingHours": null,
-            "description": "Елегантний готель із просторими номерами та рестораном європейської кухні.",
+            "description": "Готель у старому місті, поряд із майданом Шептицького та архікатедральним собором.",
             "rating": 4.6,
             "photos": [
-              "https://cf.bstatic.com/xdata/images/hotel/max1024x768/42073787.jpg?k=3a200a9617d121ab94f8b9b0c29e4f802348f5b2b342f460c4c64bff18f5b5d5&o=&hp=1"
+              "https://atriumhotel.com.ua/wp-content/uploads/2018/08/Slide_1.jpg"
             ],
-            "address": "Вул. Галицька, 31, Івано-Франківський, Івано-Франківська область, 76000"
+            "address": "Вул. Галицька, 31, Івано-Франківськ"
           },
           {
             "id": 103,
-            "name": "Nadiya Place",
+            "name": "Готель Nadiya Palace",
             "category": "hotel",
-            "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.91967,
+              "longitude": 24.706812
+            },
+            "contacts": "+380 50 585 11 88",
             "workingHours": null,
-            "description": "Комфортний готель із сучасними зручностями та привітним персоналом.",
-            "rating": 4.8,
+            "description": "Готель на вулиці Січових Стрільців. На даху будівлі працює панорамний ресторан.",
+            "rating": null,
             "photos": [
               "https://nadiyapalace.com/wp-content/uploads/2023/10/mg_8929-edit-2-sky-light-hh-1-1024x616.jpg"
             ],
-            "address": "Вул. Незалежності, 40, Івано-Франківський, Івано-Франківська область, 76000"
+            "address": "Вул. Січових Стрільців, 12, Івано-Франківськ"
           },
           {
             "id": 104,
-            "name": "Мотель \"Затишок\"",
+            "name": "Мотель «Затишок»",
             "category": "motel",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": null,
             "contacts": null,
             "workingHours": null,
-            "description": "Комфортний мотель на околиці міста, ідеальний для мандрівників.",
-            "rating": 4.4,
+            "description": "Мотель на околиці міста. Роботу закладу та адресу варто перевірити перед поїздкою.",
+            "rating": null,
             "photos": [
               "https://cf.bstatic.com/xdata/images/hotel/max1024x768/110594862.jpg?k=82cc8b01c8b2824497d4eb39587fb9974d985ba75e39f68a2f28ef8ff3ffe9eb&o=&hp=1"
             ],
-            "address": "Вул. Тисменицька, 220, Івано-Франківський, Івано-Франківська область, 76000"
+            "address": "Вул. Тисменицька, 220, Івано-Франківськ"
           },
           {
             "id": 105,
-            "name": "Мотель \"Карпатський\"",
-            "category": "motel",
-            "reviewCount": 1,
-            "coordinates": null,
+            "name": "Готель «Карпати»",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.933705,
+              "longitude": 24.749673
+            },
             "contacts": null,
-            "workingHours": null,
-            "description": "Невеликий мотель із доступними цінами та зручним розташуванням.",
-            "rating": 4.3,
+            "workingHours": "Заїзд 14:00–22:00, виїзд 08:00–12:00",
+            "description": "Готель у східній частині міста, поблизу торгового центру «Арсен».",
+            "rating": null,
             "photos": [
-              "https://karpat-ski.com/uploads/slider/1a1ad2972adf423c16317aa4fded9d4d.png"
+              "https://cheaphotels.if.ua/Karpati-1065186f.jpg"
             ],
-            "address": "Вул. Надвірна, 10, Івано-Франківський, Івано-Франківська область, 76000"
+            "address": "Вул. Василя Стуса, 35А, Івано-Франківськ"
           },
           {
             "id": 106,
-            "name": "Мотель \"Прикарпаття\"",
-            "category": "motel",
-            "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
+            "name": "Готель «Прикарпаття»",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.911987,
+              "longitude": 24.691401
+            },
+            "contacts": "+380 97 560 32 31",
             "workingHours": null,
-            "description": "Зручний мотель із паркінгом та основними зручностями.",
-            "rating": 4.2,
+            "description": "Від готелю можна пішки дістатися до міського озера та парку імені Тараса Шевченка.",
+            "rating": null,
             "photos": [
-              "https://hotel-prykarpattya.com.ua/wp-content/uploads/home-game-1024x682.jpg"
+              "https://hotel-prykarpattya.com.ua/wp-content/uploads/title.webp"
             ],
-            "address": "Вул. Галицька, 201, Івано-Франківський, Івано-Франківська область, 76000"
+            "address": "Вул. Гетьмана Мазепи, 140А, Івано-Франківськ"
           },
           {
             "id": 107,
             "name": "Lama Hostel",
             "category": "hostel",
-            "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
-            "workingHours": null,
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.922122,
+              "longitude": 24.712218
+            },
+            "contacts": "lamahostel.2023@gmail.com",
+            "workingHours": "Заїзд з 14:00, виїзд до 11:00",
             "description": "Затишний хостел із сучасним дизайном та дружньою атмосферою.",
-            "rating": 4.5,
+            "rating": null,
             "photos": [
-              "https://cf.bstatic.com/xdata/images/hotel/max1024x768/514259161.jpg?k=b9fe2dfc14f97b01e22d198a2a5152bfb52c3d9c666d6146bc1a0905a07ebf5a&o=&hp=1"
+              "https://api.bronui.com/storage/hotels/a5/de/a5ded52e-9f17-4501-9cba-2bb7c2459a1c/photos/999f9bfd-06d2-4325-9daa-a4c645938212/999f9bfd-06d2-4325-9daa-a4c645938212_original.jpg"
             ],
-            "address": "Вул. Січових Стрільців, 10, Івано-Франківський, Івано-Франківська область, 76000"
+            "address": "Вул. Соломії Крушельницької, 2, Івано-Франківськ"
           },
           {
             "id": 108,
-            "name": "Хостел \"Центр\"",
+            "name": "Хостел «Центральний»",
             "category": "hostel",
-            "reviewCount": 1,
-            "coordinates": null,
-            "contacts": null,
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.92059,
+              "longitude": 24.705404
+            },
+            "contacts": "+380 68 210 12 70",
             "workingHours": null,
             "description": "Бюджетний хостел у самому центрі міста з усіма зручностями.",
-            "rating": 4.4,
+            "rating": null,
             "photos": [
-              "https://cf.bstatic.com/xdata/images/hotel/max1024x768/154476330.jpg?k=09bd07fde78f8b1a0710727cf2a81514b693a56b41c17c513ef26c2c9edd7d59&o=&hp=1"
+              "https://misto.biz.ua/frankivsk/wp-content/uploads/sites/35/crb-foto/hostel-czentralnyj.webp"
             ],
-            "address": "Вул. Незалежності, 12, Івано-Франківський, Івано-Франківська область, 76000"
+            "address": "Вул. Гетьмана Мазепи, 5/2, Івано-Франківськ"
           },
           {
             "id": 109,
-            "name": "Хостел \"Мандри\"",
+            "name": "Хостел «Мандри»",
             "category": "hostel",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": null,
             "contacts": null,
             "workingHours": null,
-            "description": "Затишний хостел для мандрівників із спільною кухнею та лаундж-зоною.",
-            "rating": 4.3,
+            "description": "Хостел для мандрівників. Перед поїздкою варто уточнити адресу та наявність місць.",
+            "rating": null,
             "photos": [
               "https://cf.bstatic.com/xdata/images/hotel/max1024x768/472358481.jpg?k=5b2293d3bcad177fe1fa1336c7299eada2f75a46bb56f6729778f7c1983a2acf&o=&hp=1"
             ],
-            "address": "Вул. Шевченка, 25, Івано-Франківський, Івано-Франківська область, 76000"
+            "address": "Вул. Тараса Шевченка, 25, Івано-Франківськ"
           }
         ]
       },
@@ -701,14 +785,16 @@
             "category": "culture",
             "reviewCount": 0,
             "coordinates": {
-              "latitude": 50.4529,
-              "longitude": 30.5143
+              "latitude": 50.45278,
+              "longitude": 30.51444
             },
-            "contacts": null,
-            "workingHours": null,
+            "contacts": "+380 44 279 22 56",
+            "workingHours": "Щодня 10:00–18:00, вхід до 17:30",
             "description": "Історичний собор і музейний комплекс у центрі Києва, частина об’єкта Світової спадщини ЮНЕСКО.",
             "rating": null,
-            "photos": [],
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/80-391-0151_Kyiv_St.Sophia%27s_Cathedral_RB_18_2_%28cropped%29.jpg/960px-80-391-0151_Kyiv_St.Sophia%27s_Cathedral_RB_18_2_%28cropped%29.jpg"
+            ],
             "address": "Вул. Володимирська, 24, Київ, 01001"
           },
           {
@@ -720,12 +806,68 @@
               "latitude": 50.4489,
               "longitude": 30.5133
             },
-            "contacts": null,
-            "workingHours": null,
+            "contacts": "tickets.sofiia-kyivska.ua",
+            "workingHours": "Вт–чт 10:00–18:00, пт–нд 11:00–19:00. Вхід припиняється за 30 хвилин до закриття.",
             "description": "Середньовічна пам’ятка та музей, пов’язані з укріпленнями давнього Києва.",
             "rating": null,
-            "photos": [],
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Golden_Gate_Kiev_2018_G1.jpg/960px-Golden_Gate_Kiev_2018_G1.jpg"
+            ],
             "address": "Вул. Володимирська, 40А, Київ, 01034"
+          },
+          {
+            "id": 203,
+            "name": "Маріїнський парк",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.44694,
+              "longitude": 30.53972
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Парк на печерських схилах із тінистими алеями. З оглядових майданчиків відкривається краєвид на Дніпро та лівий берег.",
+            "rating": null,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/%D0%9C%D0%B0%D1%80%D1%96%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BF%D0%B0%D1%80%D0%BA.jpg/960px-%D0%9C%D0%B0%D1%80%D1%96%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BF%D0%B0%D1%80%D0%BA.jpg"
+            ],
+            "address": "Вул. Михайла Грушевського, біля Маріїнського палацу, Київ"
+          },
+          {
+            "id": 204,
+            "name": "Андріївська церква",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.45889,
+              "longitude": 30.51806
+            },
+            "contacts": "+380 44 278 12 21",
+            "workingHours": "Вт–нд 10:00–18:00, вхід до 17:30",
+            "description": "Барокова церква XVIII століття на горі над Подолом. Із тераси навколо храму видно узвіз та Дніпро.",
+            "rating": null,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/%D0%90%D0%BD%D0%B4%D1%80%D1%96%D1%97%D0%B2%D1%81%D1%8C%D0%BA%D0%B0_%D1%86%D0%B5%D1%80%D0%BA%D0%B2%D0%B0_DJI_0176.jpg/960px-%D0%90%D0%BD%D0%B4%D1%80%D1%96%D1%97%D0%B2%D1%81%D1%8C%D0%BA%D0%B0_%D1%86%D0%B5%D1%80%D0%BA%D0%B2%D0%B0_DJI_0176.jpg"
+            ],
+            "address": "Андріївський узвіз, 23, Київ"
+          },
+          {
+            "id": 205,
+            "name": "Київський фунікулер",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.4575,
+              "longitude": 30.52333
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Короткий рейковий маршрут з’єднує Поділ із Верхнім містом. Від верхньої станції можна пройти до парку «Володимирська гірка».",
+            "rating": null,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/2948279_%D0%9A%D0%B8%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%84%D1%83%D0%BD%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%80.jpg/960px-2948279_%D0%9A%D0%B8%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%84%D1%83%D0%BD%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%80.jpg"
+            ],
+            "address": "Поштова площа, нижня станція, Київ"
           }
         ]
       },
@@ -740,11 +882,13 @@
               "latitude": 50.4485,
               "longitude": 30.5272
             },
-            "contacts": null,
-            "workingHours": null,
+            "contacts": "+380 95 273 28 50",
+            "workingHours": "Заїзд з 14:00, виїзд до 12:00",
             "description": "Готель у центральній частині міста, поруч із Майданом Незалежності.",
             "rating": null,
-            "photos": [],
+            "photos": [
+              "https://ukraine-hotel.s3.amazonaws.com/cache/62/77/6277cdd4848301edd570dcfeed6a46d5.jpg"
+            ],
             "address": "Алея Героїв Небесної Сотні, 4, Київ, 01001"
           },
           {
@@ -756,11 +900,13 @@
               "latitude": 50.4458,
               "longitude": 30.5381
             },
-            "contacts": null,
+            "contacts": "+380 67 220 81 31",
             "workingHours": null,
-            "description": "Готель у політичному та історичному центрі столиці.",
+            "description": "Готель на Печерську біля Маріїнського парку й будинку Верховної Ради України.",
             "rating": null,
-            "photos": [],
+            "photos": [
+              "https://hotel-kyiv.kyiv.ua/wp-content/uploads/2020/07/kyiv-hotel-homepage-facade.jpg"
+            ],
             "address": "Вул. Михайла Грушевського, 26/1, Київ, 01021"
           }
         ]
@@ -786,14 +932,16 @@
             "category": "culture",
             "reviewCount": 0,
             "coordinates": {
-              "latitude": 49.8419,
-              "longitude": 24.0315
+              "latitude": 49.84139,
+              "longitude": 24.03139
             },
-            "contacts": null,
+            "contacts": "lviv.travel",
             "workingHours": null,
             "description": "Історичний центр Львова з ратушею та кам’яницями різних архітектурних періодів.",
             "rating": null,
-            "photos": [],
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/0/0f/Town_hall_in_Lviv2018.jpg"
+            ],
             "address": "Пл. Ринок, 1, Львів, 79008"
           },
           {
@@ -805,12 +953,68 @@
               "latitude": 49.8442,
               "longitude": 24.0266
             },
+            "contacts": "Каса · +380 68 168 70 96",
+            "workingHours": "Каса · вт–нд 11:00–13:00 та 14:00–18:00",
+            "description": "Театр на проспекті Свободи з алегоричними скульптурами на фасаді. У репертуарі є опери, балети й концерти.",
+            "rating": null,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/%D0%9B%D1%8C%D0%B2%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BD%D0%B0%D1%86%D1%96%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D0%B0%D0%BA%D0%B0%D0%B4%D0%B5%D0%BC%D1%96%D1%87%D0%BD%D0%B8%D0%B9_%D1%82%D0%B5%D0%B0%D1%82%D1%80_%D0%BE%D0%BF%D0%B5%D1%80%D0%B8_%D1%82%D0%B0_%D0%B1%D0%B0%D0%BB%D0%B5%D1%82%D1%83_%D1%96%D0%BC%D0%B5%D0%BD%D1%96_%D0%A1%D0%BE%D0%BB%D0%BE%D0%BC%D1%96%D1%97_%D0%9A%D1%80%D1%83%D1%88%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D1%8C%D0%BA%D0%BE%D1%97_13.jpg/960px-thumbnail.jpg"
+            ],
+            "address": "Просп. Свободи, 28, Львів, 79000"
+          },
+          {
+            "id": 303,
+            "name": "Стрийський парк",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.82278,
+              "longitude": 24.02611
+            },
             "contacts": null,
             "workingHours": null,
-            "description": "Театр опери та балету і одна з архітектурних пам’яток проспекту Свободи.",
+            "description": "Від входу з вулиці Паркової алея веде до ставка. Доріжки на схилах з’єднують нижню частину парку з верхньою терасою.",
             "rating": null,
-            "photos": [],
-            "address": "Просп. Свободи, 28, Львів, 79000"
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/%D0%A1%D1%82%D1%80%D0%B8%D0%B9%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BF%D0%B0%D1%80%D0%BA%2C_%D0%BE%D1%81%D1%96%D0%BD%D1%8C.jpg/960px-%D0%A1%D1%82%D1%80%D0%B8%D0%B9%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BF%D0%B0%D1%80%D0%BA%2C_%D0%BE%D1%81%D1%96%D0%BD%D1%8C.jpg"
+            ],
+            "address": "Вхід з вул. Паркової, Львів"
+          },
+          {
+            "id": 304,
+            "name": "Домініканський собор",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.84278,
+              "longitude": 24.03417
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Колишній костел домініканців із великим овальним куполом. Нині в будівлі діє храм Пресвятої Євхаристії.",
+            "rating": null,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Lwow_Dom.JPG/960px-Lwow_Dom.JPG"
+            ],
+            "address": "Пл. Музейна, 1, Львів"
+          },
+          {
+            "id": 305,
+            "name": "Вірменський собор",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.84333,
+              "longitude": 24.03083
+            },
+            "contacts": "+380 32 274 29 56",
+            "workingHours": null,
+            "description": "Храм вірменської громади XIV століття. До комплексу входять собор, дзвіниця та внутрішні дворики.",
+            "rating": null,
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/%D0%9B%D1%8C%D0%B2%D1%96%D0%B2_%D0%92%D1%96%D1%80%D0%BC%D0%B5%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80.jpg/960px-%D0%9B%D1%8C%D0%B2%D1%96%D0%B2_%D0%92%D1%96%D1%80%D0%BC%D0%B5%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80.jpg"
+            ],
+            "address": "Вул. Вірменська, 7/13, Львів"
           }
         ]
       },
@@ -825,11 +1029,13 @@
               "latitude": 49.8388,
               "longitude": 24.0306
             },
-            "contacts": null,
-            "workingHours": null,
+            "contacts": "+380 32 232 62 36",
+            "workingHours": "Рецепція працює цілодобово",
             "description": "Історичний готель у центрі Львова, біля площі Міцкевича.",
             "rating": null,
-            "photos": [],
+            "photos": [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/%D0%9B%D1%8C%D0%B2%D1%96%D0%B2%2C_%D0%B3%D0%BE%D1%82%D0%B5%D0%BB%D1%8C_%D0%96%D0%BE%D1%80%D0%B6.jpg/960px-%D0%9B%D1%8C%D0%B2%D1%96%D0%B2%2C_%D0%B3%D0%BE%D1%82%D0%B5%D0%BB%D1%8C_%D0%96%D0%BE%D1%80%D0%B6.jpg"
+            ],
             "address": "Пл. Міцкевича, 1, Львів, 79005"
           },
           {
@@ -838,14 +1044,16 @@
             "category": "hotel",
             "reviewCount": 0,
             "coordinates": {
-              "latitude": 49.8378,
-              "longitude": 24.0319
+              "latitude": 49.835723,
+              "longitude": 24.03258
             },
-            "contacts": null,
+            "contacts": "+380 32 261 47 64",
             "workingHours": null,
-            "description": "Готель у центральній частині Львова, неподалік площі Ринок.",
+            "description": "Готель на проспекті Шевченка з рестораном європейської кухні. До площі Ринок можна дійти пішки.",
             "rating": null,
-            "photos": [],
+            "photos": [
+              "https://atlasdeluxe.com/upload/banner/100/43/87b3985.jpg"
+            ],
             "address": "Просп. Тараса Шевченка, 27, Львів, 79005"
           }
         ]

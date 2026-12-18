@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import RaisedPressable from '../../../shared/components/RaisedPressable';
 import { Feather as Icon } from '@expo/vector-icons';
 
@@ -10,7 +10,9 @@ function getStatus(location) {
   if (location.permissionStatus === 'denied') {
     return {
       title: 'Доступ до геолокації вимкнено',
-      detail: 'Застосунок працює далі. За бажанням доступ можна дозволити пізніше.',
+      detail: Platform.OS === 'web'
+        ? 'Щоб побачити відстані, дозвольте геолокацію в налаштуваннях сайту й повторіть спробу.'
+        : 'Застосунок працює далі. За бажанням доступ можна дозволити пізніше.',
       icon: 'map-pin',
     };
   }
@@ -35,7 +37,7 @@ function getStatus(location) {
   }
   return {
     title: 'Відстань до місць',
-    detail: 'Геолокація — за бажанням.',
+    detail: 'Увімкніть геолокацію, щоб бачити відстані. Координати залишаються на пристрої.',
     icon: 'map-pin',
   };
 }

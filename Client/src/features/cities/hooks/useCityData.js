@@ -1,42 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  getAccommodation,
-  getCategories,
-  getCityContent,
-  getCityHistory,
-  getPlaces,
-} from '../services/cityService';
 
-export default function useCityData(city, language = 'uk') {
-  const [result, setResult] = useState({ data: null, categories: [], isLoading: true, error: null });
-  const [reloadKey, setReloadKey] = useState(0);
-  const retry = useCallback(() => setReloadKey((key) => key + 1), []);
+export default function useCityData(city, load) {
+  const [result, setResult] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((value) => value + 1), []);
 
   useEffect(() => {
-    let isActive = true;
-    setResult({ data: null, categories: [], isLoading: true, error: null });
+    let active = true;
+    const complete = (data, error) => {
+      if (active) setResult({ city, load, attempt, data, error });
+    };
+    load(city).then((data) => complete(data, null), (error) => complete(null, error));
+    return () => { active = false; };
+  }, [city, load, attempt]);
 
-    Promise.all([
-      getCategories(language),
-      getPlaces(city, language),
-      getCityHistory(city, language),
-      getCityContent(city, language),
-      getAccommodation(city, language),
-    ]).then(([categories, places, history, content, accommodation]) => {
-      if (isActive) {
-        setResult({
-          categories,
-          data: { ...content, places, history, accommodation },
-          isLoading: false,
-          error: null,
-        });
-      }
-    }).catch((error) => {
-      if (isActive) setResult({ data: null, categories: [], isLoading: false, error });
-    });
-
-    return () => { isActive = false; };
-  }, [city, language, reloadKey]);
-
-  return { ...result, retry };
+  const current = result?.city === city && result?.load === load && result?.attempt === attempt;
+  return {
+    data: current ? result.data : null,
+    error: current ? result.error : null,
+    isLoading: !current,
+    retry,
+  };
 }

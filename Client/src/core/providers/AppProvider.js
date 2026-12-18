@@ -61,25 +61,22 @@ export default function AppProvider({ children }) {
   useEffect(() => {
     let isActive = true;
 
-    Promise.all([
-      AsyncStorage.getItem(SELECTED_CITY_KEY),
-      getCities(),
-    ])
-      .then(([storedCity, cities]) => {
-        if (!isActive) return;
-
-        setSelectedCityState(
-          cities.includes(storedCity) ? storedCity : null
-        );
-
-        setIsCityReady(true);
-      })
-      .catch((error) => {
-        console.error('Не вдалося відновити вибране місто:', error);
-
-        if (isActive) {
-          setIsCityReady(true);
+    AsyncStorage.getItem(SELECTED_CITY_KEY)
+      .then(async (storedCity) => {
+        if (!storedCity || !isActive) return;
+        try {
+          const cities = await getCities();
+          if (isActive && cities.includes(storedCity)) setSelectedCityState(storedCity);
+        } catch {
+          // A temporary outage must not lock the user out of locally saved plans.
+          if (isActive) setSelectedCityState(storedCity);
         }
+      })
+      .catch(() => {
+        // A failed read leaves the city picker available without overwriting storage.
+      })
+      .finally(() => {
+        if (isActive) setIsCityReady(true);
       });
 
     return () => {

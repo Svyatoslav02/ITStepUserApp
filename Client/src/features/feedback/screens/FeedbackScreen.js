@@ -133,7 +133,7 @@ export default function FeedbackScreen({ navigation }) {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: theme.bg }]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
-      <CityHeader city={selectedCity} navigation={navigation} contactsActive />
+      <CityHeader city={selectedCity} navigation={navigation} showBack />
       <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           style={styles.scroll}
@@ -310,7 +310,7 @@ export default function FeedbackScreen({ navigation }) {
                 {isSubmitting ? <ActivityIndicator size="small" color="#FFFFFF" /> : null}
                 <Text style={[styles.submitText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>{isSubmitting ? 'Надсилаємо…' : status === 'error' ? 'Спробувати ще раз' : 'Надіслати'}</Text>
               </Pressable>
-              {!selectedCity ? <Pressable onPress={() => navigation.navigate('CitySelect')} accessibilityRole="button" style={styles.chooseCity}><Text style={[styles.chooseCityText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Обрати місто</Text></Pressable> : null}
+              {!selectedCity ? <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" style={styles.chooseCity}><Text style={[styles.chooseCityText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Обрати місто</Text></Pressable> : null}
             </View>
           </View>
         </ScrollView>

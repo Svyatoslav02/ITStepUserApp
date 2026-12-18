@@ -18,31 +18,15 @@ import {
   sharePlace,
 } from '../../../shared/utils/placeActions';
 
-const DEFAULT_FILTERS = [
-  { id: 'food', icon: 'silverware-fork-knife', name: 'Їжа' },
-  { id: 'culture', icon: 'drama-masks', name: 'Культура' },
-  { id: 'nature', icon: 'tree-outline', name: 'Природа' },
-  { id: 'shopping', icon: 'shopping-outline', name: 'Покупки' },
-  { id: 'entertainment', icon: 'movie-open-outline', name: 'Розваги' },
-];
-
 const raisedStyle = (pressed, theme, shadowColor = theme.border) => ({
   borderColor: theme.border,
   boxShadow: pressed ? '0px 0px 0px transparent' : '3px 3px 0px ' + shadowColor,
   transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
 });
 
-const getPlaceCategory = (place, accommodation) => {
-  if (accommodation) {
-    return (
-      place.accommodationType ||
-      place.category ||
-      place.type
-    );
-  }
-
-  return place.category || place.type;
-};
+export const getPlaceCategory = (place) => (
+  place.accommodationType || (place.category === 'hotels' ? 'hotel' : place.category || place.type)
+);
 
 const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, onPlacePress, onToggleLike, theme, city, userCoordinates }) => {
   const name = place.name || place.title || 'Місце без назви';
@@ -85,7 +69,7 @@ const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, 
               {category ? (
                 <View style={s.categoryGroup}>
                   <Icon name={category.icon} size={18} color={theme.red} />
-                  <Text style={[s.category, { color: theme.red, fontFamily: theme.fonts.heading }]}>{category.id === 'shopping' ? 'Покупки' : category.name}</Text>
+                  <Text style={[s.category, { color: theme.red, fontFamily: theme.fonts.heading }]}>{category.name}</Text>
                 </View>
               ) : null}
               {category && place.address ? <View accessible={false} style={[s.metadataDivider, { backgroundColor: theme.text2 }]} /> : null}
@@ -130,29 +114,30 @@ const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, 
   );
 });
 
-const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPlanKeys, onToggleDayPlan, onToggleLike, onPlacePress, selectedFilter, onFilterChange, header, accommodation = false, saved = false, userCoordinates }) => {
+const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPlanKeys, onToggleDayPlan, onToggleLike, onPlacePress, header, accommodation = false, saved = false, userCoordinates }) => {
   const { width } = useWindowDimensions();
   const silhouetteWidth = Math.min(240, (width - 40) * 0.58) * 0.7;
   const [query, setQuery] = useState('');
-  const filters = [{ id: 'all', icon: 'view-grid-outline', name: 'Усі' }, ...(categories ?? DEFAULT_FILTERS)];
+  const [selectedFilter, setSelectedFilter] = useState('all');
+  const filters = [{ id: 'all', icon: 'view-grid-outline', name: 'Усі' }, ...categories.map((category) => category.id === 'shopping' ? { ...category, name: 'Покупки' } : category)];
   const activeFilter = filters.some((filter) => filter.id === selectedFilter) ? selectedFilter : 'all';
   const search = query.trim().toLocaleLowerCase('uk-UA');
   const filtered = useMemo(() => (places || []).filter((place) => {
     const matchesCategory =
       activeFilter === 'all' ||
-      getPlaceCategory(place, accommodation) === activeFilter;
+      getPlaceCategory(place) === activeFilter;
 
     const matchesSearch = (place.name || place.title || '')
       .toLocaleLowerCase('uk-UA')
       .includes(search);
 
     return matchesCategory && matchesSearch;
-  }), [places, activeFilter, search, accommodation]);
+  }), [places, activeFilter, search]);
   const activeCategory = filters.find((filter) => filter.id === activeFilter);
   return (
     <ScrollView style={[s.scroll, { backgroundColor: theme.bg }]} contentContainerStyle={s.section} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
       <View style={s.intro}>
-        {city === 'Івано-Франківськ' ? <Image source={require('../../../../assets/ivano-frankivsk-silhouette.png')} style={[s.citySilhouette, { width: silhouetteWidth, height: silhouetteWidth * 989 / 1590 }]} resizeMode="contain" pointerEvents="none" accessible={false} /> : null}
+        {city === 'Івано-Франківськ' ? <Image source={require('../../../../assets/ivano-frankivsk-silhouette.png')} style={[s.citySilhouette, { width: silhouetteWidth, height: silhouetteWidth * 989 / 1590 }]} resizeMode="contain" aria-hidden /> : null}
         <PageIntro title={saved ? 'ОБРАНІ МІСЦЯ' : accommodation ? 'ЗНАЙДІТЬ НОЧІВЛЮ' : 'ВІДКРИВАЙТЕ МІСТО'} description={saved ? 'Усі збережені місця для вашої наступної подорожі.' : accommodation ? 'Оберіть місце для комфортного відпочинку під час подорожі.' : 'Знайдіть, де поїсти, прогулятися, зайнятися спортом чи відпочити.'} theme={theme} />
       </View>
       {header}
@@ -175,13 +160,14 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
         {filters.map((filter) => (
           <Pressable
             key={filter.id}
-            onPress={() => onFilterChange(filter.id)}
+            onPress={() => setSelectedFilter(filter.id)}
+            accessibilityLabel={`Фільтр: ${filter.name}`}
             accessibilityRole="button"
             accessibilityState={{ selected: activeFilter === filter.id }}
             style={({ pressed }) => [s.filter, { backgroundColor: activeFilter === filter.id ? theme.text : theme.card }, raisedStyle(pressed, theme, activeFilter === filter.id ? theme.red : theme.border)]}
           >
             <Icon name={filter.icon} size={21} color={activeFilter === filter.id ? '#FFFFFF' : theme.text} />
-            <Text style={[s.filterText, { color: activeFilter === filter.id ? '#FFFFFF' : theme.text, fontFamily: theme.fonts.heading }]}>{filter.id === 'shopping' ? 'Покупки' : filter.name}</Text>
+            <Text style={[s.filterText, { color: activeFilter === filter.id ? '#FFFFFF' : theme.text, fontFamily: theme.fonts.heading }]}>{filter.name}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -196,7 +182,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
             place={place}
             category={filters.find(
               (filter) =>
-                filter.id === getPlaceCategory(place, accommodation)
+                filter.id === getPlaceCategory(place)
             )}
             liked={likedPlaces.has(place.id)}
             isInDayPlan={dayPlanKeys.has(getDayPlanStopKey(city, place.id))}
@@ -220,7 +206,7 @@ const s = StyleSheet.create({
   scroll: { flex: 1, minHeight: 0 },
   section: { paddingBottom: 32 },
   intro: { marginHorizontal: 20, marginBottom: 24 },
-  citySilhouette: { position: 'absolute', right: 0, bottom: -20, opacity: 0.38 },
+  citySilhouette: { pointerEvents: 'none', position: 'absolute', right: 0, bottom: -20, opacity: 0.38 },
   search: { flexDirection: 'row', alignItems: 'center', borderWidth: 2, minHeight: 52, marginHorizontal: 20, paddingLeft: 12, paddingRight: 4, marginBottom: 12 },
   input: { flex: 1, minWidth: 0, fontSize: 16, paddingVertical: 12, marginLeft: 8 },
   clearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
@@ -234,7 +220,7 @@ const s = StyleSheet.create({
   results: { marginHorizontal: 20, gap: 24, paddingRight: 4 },
   card: { borderWidth: 2 },
   photoArea: { position: 'relative', marginTop: 8, marginHorizontal: 8 },
-  photo: { width: '100%', aspectRatio: 1.95, resizeMode: 'cover' },
+  photo: { width: '100%', aspectRatio: 1.95 },
   placeholder: { alignItems: 'center', justifyContent: 'center', gap: 8 },
   favorite: { position: 'absolute', top: 4, right: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   cardContent: { padding: 12 },
@@ -249,8 +235,8 @@ const s = StyleSheet.create({
   addressRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 },
   address: { flex: 1 },
   cardFooter: { marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingBottom: 3, paddingRight: 3 },
-  cardButton: { flex: 1, minWidth: 104, minHeight: 48, paddingHorizontal: 8, borderWidth: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  cardButtonText: { fontSize: 18 },
+  cardButton: { flex: 1, minWidth: 120, minHeight: 48, paddingHorizontal: 8, borderWidth: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  cardButtonText: { flexShrink: 1, fontSize: 16, textAlign: 'center' },
   emptyDescription: { fontSize: 15, lineHeight: 22 },
 });
 

@@ -24,7 +24,6 @@
     "expo-asset": "~11.1.7",
     "expo-font": "~13.3.2",
     "expo-location": "~18.1.6",
-    "expo-status-bar": "~2.2.3",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-native": "0.79.6",

@@ -1,4 +1,5 @@
 const PLACE_SUGGESTION_API_URL = process.env.EXPO_PUBLIC_PLACE_SUGGESTION_API_URL?.trim();
+export const isSuggestionDemo = !PLACE_SUGGESTION_API_URL;
 const REQUEST_TIMEOUT_MS = 15000;
 
 /**
@@ -16,10 +17,7 @@ export async function submitPlaceSuggestion(suggestion) {
     senderContact: suggestion.senderContact.trim(),
   };
 
-  if (!PLACE_SUGGESTION_API_URL) {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return { mode: 'demo', id: Date.now().toString(), suggestion: payload };
-  }
+  if (isSuggestionDemo) return { mode: 'demo' };
 
   let response;
   const controller = new AbortController();

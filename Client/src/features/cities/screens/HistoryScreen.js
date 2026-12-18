@@ -1,5 +1,6 @@
 import React, { memo, useState } from 'react';
-import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { openExternalLink } from '../../../shared/utils/placeActions';
 import PageIntro from '../../../shared/components/PageIntro';
 
 const HistoryCard = memo(({ item, index, theme, city }) => {
@@ -8,7 +9,7 @@ const HistoryCard = memo(({ item, index, theme, city }) => {
   return (
     <View>
     {city === 'Івано-Франківськ' ? <View style={[styles.illustrationSpace, { alignItems: index % 2 === 0 ? 'flex-start' : 'flex-end' }]}>
-      <Image source={require('../../../../assets/ivano-frankivsk-silhouette.png')} style={styles.illustration} resizeMode="contain" pointerEvents="none" accessible={false} />
+      <Image source={require('../../../../assets/ivano-frankivsk-silhouette.png')} style={styles.illustration} resizeMode="contain" aria-hidden />
     </View> : null}
     <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
       {item.image && !imageFailed ? (
@@ -22,7 +23,7 @@ const HistoryCard = memo(({ item, index, theme, city }) => {
           <Text key={paragraphIndex} style={[styles.paragraph, { color: theme.text2, fontFamily: theme.fonts.body }]}>{paragraph}</Text>
         ))}
         {item.image && !imageFailed && item.imageCredit && item.imageSource ? (
-          <Pressable onPress={() => Linking.openURL(item.imageSource)} accessibilityRole="link" accessibilityLabel={item.imageCredit}>
+          <Pressable onPress={() => openExternalLink(item.imageSource)} accessibilityRole="link" accessibilityLabel={item.imageCredit}>
             <Text style={[styles.credit, { color: theme.text2, fontFamily: theme.fonts.body }]}>{item.imageCredit}</Text>
           </Pressable>
         ) : null}
@@ -46,10 +47,10 @@ const styles = StyleSheet.create({
   scroll: { flex: 1, minHeight: 0 },
   content: { paddingHorizontal: 20, paddingRight: 24, paddingBottom: 40, gap: 12 },
   illustrationSpace: { height: 86, justifyContent: 'flex-end', paddingBottom: 4 },
-  illustration: { width: 160, height: 78, opacity: 0.38 },
+  illustration: { pointerEvents: 'none', width: 160, height: 78, opacity: 0.38 },
   card: { borderWidth: 2 },
   imageArea: { marginHorizontal: 8, marginTop: 8 },
-  image: { width: '100%', aspectRatio: 1.8, resizeMode: 'cover' },
+  image: { width: '100%', aspectRatio: 1.8 },
   cardContent: { padding: 12, gap: 12 },
   credit: { fontSize: 11, lineHeight: 16 },
   title: { fontSize: 32, lineHeight: 36 },

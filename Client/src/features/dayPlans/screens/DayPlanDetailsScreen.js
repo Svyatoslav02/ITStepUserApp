@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { Alert, Image, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AppContext from '../../../core/context/AppContext';
@@ -60,10 +60,7 @@ function DayPlanStop({ stop, description, rating, index, totalStops, nextStop, t
     setDraft(String(value));
     updateVisitMinutes(stop.city, stop.placeId, value);
   };
-  const openMap = async () => {
-    try { await openPlaceInMaps(stop, stop.city); }
-    catch { Alert.alert('Не вдалося відкрити карту', 'Спробуйте ще раз.'); }
-  };
+  const openMap = () => openPlaceInMaps(stop, stop.city);
 
   return (
     <View>
@@ -115,7 +112,7 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
   const removeDayPlanStop = (city, id) => removeDayPlanStopFromPlan(plan.id, city, id);
   const updateDayPlanVisitMinutes = (city, id, minutes) => updateDayPlanVisitMinutesInPlan(plan.id, city, id, minutes);
   const [placeDetails, setPlaceDetails] = useState({});
-  const stopKeys = JSON.stringify(dayPlan.map((stop) => [stop.city, stop.placeId]));
+  const stopKeys = JSON.stringify(dayPlan.map((stop) => [stop.city, stop.placeId]).sort());
   useEffect(() => {
     let active = true;
     const stops = JSON.parse(stopKeys);
@@ -133,9 +130,9 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
       <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
       <CityHeader city={selectedCity} navigation={navigation} />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-        <PlanButton theme={theme} icon="logout" label="Мої плани" primary onPress={() => navigation.goBack()} />
+        <PlanButton theme={theme} icon="arrow-left" label="Мої плани" primary onPress={() => navigation.goBack()} />
         <View style={styles.intro}>
-          {dayPlan.length > 0 ? <Image source={require('../../../../assets/ivano-frankivsk-silhouette.png')} style={[styles.citySilhouette, { width: silhouetteWidth, height: silhouetteWidth * 989 / 1590 }]} resizeMode="contain" pointerEvents="none" accessible={false} /> : null}
+          {dayPlan.length > 0 && selectedCity === 'Івано-Франківськ' ? <Image source={require('../../../../assets/ivano-frankivsk-silhouette.png')} style={[styles.citySilhouette, { width: silhouetteWidth, height: silhouetteWidth * 989 / 1590 }]} resizeMode="contain" aria-hidden /> : null}
           <PageIntro title={plan?.title || "ПЛАН НЕДОСТУПНИЙ"} description={plan?.date ? `Дата подорожі: ${plan.date.split("-").reverse().join(".")}` : "Зберіть місця, які хочете відвідати, у зручному порядку."} theme={theme} />
         </View>
         {dayPlan.length ? <>
@@ -148,12 +145,12 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
             <Text style={[styles.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>ВАШ МАРШРУТ</Text>
             <View style={styles.list}>{dayPlan.map((stop, index) => <DayPlanStop key={getDayPlanStopKey(stop.city, stop.placeId)} stop={stop} description={placeDetails[getDayPlanStopKey(stop.city, stop.placeId)]?.description} rating={placeDetails[getDayPlanStopKey(stop.city, stop.placeId)]?.rating} index={index} totalStops={dayPlan.length} nextStop={dayPlan[index + 1]} theme={theme} moveStop={moveDayPlanStop} removeStop={removeDayPlanStop} updateVisitMinutes={updateDayPlanVisitMinutes} />)}</View>
           </View>
-          <PlanButton theme={theme} icon="plus" label="Додати місця" onPress={() => navigation.navigate('Main', { screen: 'Places' })} />
+          <PlanButton theme={theme} icon="plus" label="Додати місця" onPress={() => navigation.popTo('Main', { screen: 'Places' })} />
         </> : <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
           <Icon name="calendar-outline" size={36} color={theme.red} />
           <Text style={[styles.emptyTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{plan ? 'СПЛАНУЙТЕ СВІЙ ДЕНЬ' : 'ЦЕЙ ПЛАН НЕ ЗНАЙДЕНО'}</Text>
           <Text style={[styles.emptyText, { color: theme.text2, fontFamily: theme.fonts.body }]}>{plan ? 'Додайте місця, які хочете відвідати. Тут можна змінити їхній порядок і час на кожній зупинці.' : 'Поверніться до списку та оберіть інший план.'}</Text>
-          <PlanButton theme={theme} icon="plus" label="Знайти місця" primary onPress={() => navigation.navigate('Main', { screen: 'Places' })} />
+          <PlanButton theme={theme} icon="plus" label="Знайти місця" primary onPress={() => navigation.popTo('Main', { screen: 'Places' })} />
         </View>}
       </ScrollView>
     </SafeAreaView>
@@ -165,7 +162,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1, minHeight: 0 },
   content: { paddingHorizontal: 20, paddingRight: 24, paddingBottom: 40, gap: 24 },
   intro: { position: 'relative' },
-  citySilhouette: { position: 'absolute', right: 0, bottom: -20, opacity: 0.38 },
+  citySilhouette: { pointerEvents: 'none', position: 'absolute', right: 0, bottom: -20, opacity: 0.38 },
   summary: { borderWidth: 2, paddingHorizontal: 14, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 14 },
   summaryItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   summaryContent: { flex: 1, minWidth: 0 },
@@ -176,7 +173,7 @@ const styles = StyleSheet.create({
   route: { gap: 16 },
   list: { gap: 16 },
   card: { borderWidth: 2, padding: 8, gap: 12 },
-  photo: { width: '100%', aspectRatio: 1.95, resizeMode: 'cover' },
+  photo: { width: '100%', aspectRatio: 1.95 },
   placeInfo: { minWidth: 0, gap: 6, paddingHorizontal: 4 },
   cardHeading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
   placeName: { flex: 1, minWidth: 140 },

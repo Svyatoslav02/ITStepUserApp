@@ -7,7 +7,7 @@ import CityMenu from './CityMenu';
 import CityLabel from './CityLabel';
 import HeaderActions from './HeaderActions';
 
-export default function CityHeader({ city, navigation, contactsActive = false }) {
+export default function CityHeader({ city, navigation, showBack = false }) {
   const { theme, favoriteStorage, planStorage } = useContext(AppContext);
   const triggerRef = useRef(null);
   const [menuAnchor, setMenuAnchor] = useState(null);
@@ -32,7 +32,7 @@ export default function CityHeader({ city, navigation, contactsActive = false })
         >
           <CityLabel city={city} expanded={false} />
         </Pressable> : null}
-        <HeaderActions navigation={navigation} contactsActive={contactsActive} />
+        <HeaderActions navigation={navigation} showBack={showBack} />
       </View>
       <StorageNotice storage={favoriteStorage} label="Обране" theme={theme} />
       <StorageNotice storage={planStorage} label="Плани" theme={theme} />

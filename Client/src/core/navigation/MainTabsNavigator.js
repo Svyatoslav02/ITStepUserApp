@@ -2,8 +2,6 @@ import React, {
   createContext,
   useCallback,
   useContext,
-  useEffect,
-  useMemo,
   useState,
 } from 'react';
 
@@ -19,6 +17,7 @@ import MainScreenBackHandler from './components/MainScreenBackHandler';
 
 import CityHeader from '../../features/cities/components/CityHeader';
 import useCityData from '../../features/cities/hooks/useCityData';
+import { getCategories, getCityContent, getCityHistory, getPlaces } from '../../features/cities/services/cityService';
 import HistoryScreen from '../../features/cities/screens/HistoryScreen';
 import EventsScreen from '../../features/cities/screens/EventsScreen';
 
@@ -31,7 +30,6 @@ import usePlacePlans from '../../features/dayPlans/hooks/usePlacePlans';
 import FavoritesScreen from '../../features/favorites/screens/FavoritesScreen';
 
 import WeatherWidget from '../../features/weather/components/WeatherWidget';
-import FeedbackScreen from '../../features/feedback/screens/FeedbackScreen';
 import LocationPermissionCard from '../../features/location/components/LocationPermissionCard';
 
 import {
@@ -43,18 +41,11 @@ const Tab = createBottomTabNavigator();
 const CityTabsContext = createContext(null);
 
 const labels = {
-  history: 'Історія',
-  places: 'Місця',
-  accommodation: 'Ночівля',
-  emptyPlaces: 'За цим фільтром місць поки немає.',
-  placesUnavailable: 'За цим фільтром житла поки немає.',
   weather: 'Погода',
-  currentWeather: 'Поточна погода',
   temperature: 'Температура',
   humidity: 'Вологість',
   wind: 'Вітер',
   unavailable: 'недоступна',
-  events: 'Події',
   allEvents: 'Усі події',
   concert: 'Концерти',
   theatre: 'Вистави',
@@ -62,88 +53,90 @@ const labels = {
   noEvents: 'Найближчих подій поки немає.',
 };
 
-function CitySection({ children }) {
-  const { selectedCity, theme, navigation, isLoading, error, data, retry } = useContext(CityTabsContext);
+async function loadCatalog(city) {
+  const [categories, places] = await Promise.all([getCategories(), getPlaces(city)]);
+  return {
+    categories: categories.filter((category) => category.id !== 'hotels'),
+    places: places.filter((place) => place.category !== 'hotels'),
+    accommodation: places.filter((place) => place.category === 'hotels'),
+    all: places,
+  };
+}
 
+function CitySection({ request, children }) {
+  const { selectedCity, theme, navigation } = useContext(CityTabsContext);
+  const { isLoading, error, retry } = request;
   return (
     <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: theme.bg }]}>
       <CityHeader city={selectedCity} navigation={navigation} />
-      {isLoading ? <LoadingState message="Завантаження даних міста…" theme={theme} /> : error || !data ? (
-        <ErrorState message="Не вдалося завантажити дані міста. Перевірте інтернет-з’єднання." onRetry={retry} theme={theme} />
+      {isLoading ? <LoadingState message="Завантаження даних міста…" theme={theme} /> : error ? (
+        <ErrorState message="Не вдалося завантажити дані. Перевірте з’єднання та спробуйте ще раз." onRetry={retry} theme={theme} />
       ) : children}
     </SafeAreaView>
   );
 }
 
 function PlacesTabScreen() {
-  const context = useContext(CityTabsContext);
-  const { data, selectedCity, theme, placesFilter, setPlacesFilter } = context;
-
+  const { catalog, selectedCity, theme, userLocation, placeProps } = useContext(CityTabsContext);
   return (
-    <CitySection>
+    <CitySection request={catalog}>
       <PlacesScreen
-        places={data?.places.filter((place) => place.category !== 'hotels') || []}
-        userCoordinates={context.userLocation?.coordinates}
-        city={selectedCity}
-        categories={context.categories.filter((category) => category.id !== 'hotels')}
-        likedPlaces={context.likedPlaces}
-        dayPlanKeys={context.dayPlanKeys}
-        onToggleDayPlan={context.toggleDayPlan}
-        onToggleLike={context.toggleLike}
-        onPlacePress={context.openPlaceDetails}
-        selectedFilter={placesFilter}
-        onFilterChange={setPlacesFilter}
+        {...placeProps}
+        places={catalog.data?.places}
+        categories={catalog.data?.categories}
         header={(
           <View>
             <WeatherWidget city={selectedCity} theme={theme} t={labels} />
-            <LocationPermissionCard location={context.userLocation} theme={theme} />
+            <LocationPermissionCard location={userLocation} theme={theme} />
           </View>
         )}
-        theme={theme}
-        t={labels}
       />
     </CitySection>
   );
 }
 
 function AccommodationTabScreen() {
-  const context = useContext(CityTabsContext);
-
+  const { catalog, placeProps } = useContext(CityTabsContext);
   return (
-    <CitySection>
-      <AccommodationScreen
-        accommodation={context.data?.accommodation || []}
-        userCoordinates={context.userLocation?.coordinates}
-        city={context.selectedCity}
-        selectedFilter={context.accommodationFilter}
-        onFilterChange={context.setAccommodationFilter}
-        onPlacePress={context.openPlaceDetails}
-        likedPlaces={context.likedPlaces}
-        dayPlanKeys={context.dayPlanKeys}
-        onToggleDayPlan={context.toggleDayPlan}
-        onToggleLike={context.toggleLike}
-        theme={context.theme}
-        t={labels}
-      />
+    <CitySection request={catalog}>
+      <AccommodationScreen {...placeProps} accommodation={catalog.data?.accommodation} />
+    </CitySection>
+  );
+}
+
+function SavedTabScreen() {
+  const { catalog, placeProps, favoriteStorage } = useContext(CityTabsContext);
+  return (
+    <CitySection request={catalog}>
+      {!favoriteStorage?.blocked && (
+        <FavoritesScreen {...placeProps} places={catalog.data?.all} categories={catalog.data?.categories} />
+      )}
     </CitySection>
   );
 }
 
 function HistoryTabScreen() {
-  const { data, theme, selectedCity } = useContext(CityTabsContext);
-  return <CitySection><HistoryScreen items={data?.history} theme={theme} city={selectedCity} t={labels} /></CitySection>;
+  const { theme, selectedCity } = useContext(CityTabsContext);
+  const history = useCityData(selectedCity, getCityHistory);
+  return (
+    <CitySection request={history}>
+      <HistoryScreen items={history.data} theme={theme} city={selectedCity} />
+    </CitySection>
+  );
 }
 
 function EventsTabScreen() {
-  const { data, theme, eventsFilter, setEventsFilter } = useContext(CityTabsContext);
+  const { theme, selectedCity } = useContext(CityTabsContext);
+  const content = useCityData(selectedCity, getCityContent);
+  const [filter, setFilter] = useState(null);
   return (
-    <CitySection>
+    <CitySection request={content}>
       <EventsScreen
-        events={data?.events || []}
+        events={content.data?.events}
         theme={theme}
         t={labels}
-        selectedFilter={eventsFilter}
-        onFilterChange={setEventsFilter}
+        selectedFilter={filter}
+        onFilterChange={setFilter}
       />
     </CitySection>
   );
@@ -152,11 +145,7 @@ function EventsTabScreen() {
 export default function MainTabsNavigator({ navigation, route }) {
   const { likedPlaces, setLikedPlaces, favoriteStorage, selectedCity: storedCity, theme, userLocation } = useContext(AppContext);
   const selectedCity = storedCity || route.params?.city;
-  const [placesFilter, setPlacesFilter] = useState('all');
-  const [accommodationFilter, setAccommodationFilter] = useState('all');
-  const [eventsFilter, setEventsFilter] = useState(null);
-  useEffect(() => setEventsFilter(null), [selectedCity]);
-  const cityData = useCityData(selectedCity, 'uk');
+  const catalog = useCityData(selectedCity, loadCatalog);
   const { dayPlanKeys, openPlanPicker: toggleDayPlan, planPicker } = usePlacePlans(navigation, selectedCity);
 
   const toggleLike = useCallback((id) => {
@@ -172,30 +161,26 @@ export default function MainTabsNavigator({ navigation, route }) {
     [navigation, selectedCity]
   );
 
-  const contextValue = useMemo(() => ({
-    ...cityData,
-    selectedCity,
-    navigation,
-    theme,
-    userLocation,
-    likedPlaces,
-    dayPlanKeys,
-    placesFilter,
-    setPlacesFilter,
-    accommodationFilter,
-    setAccommodationFilter,
-    eventsFilter,
-    setEventsFilter,
-    toggleLike: favoriteStorage?.blocked ? undefined : toggleLike,
-    openPlaceDetails,
-    toggleDayPlan,
-  }), [cityData.data, cityData.categories, cityData.isLoading, cityData.error, cityData.retry, selectedCity, navigation, theme, userLocation, likedPlaces, dayPlanKeys, placesFilter, accommodationFilter, eventsFilter, favoriteStorage?.blocked, toggleLike, openPlaceDetails, toggleDayPlan]);
+  const contextValue = {
+    catalog, selectedCity, navigation, theme, userLocation, favoriteStorage,
+    placeProps: {
+      city: selectedCity,
+      theme,
+      likedPlaces,
+      dayPlanKeys,
+      userCoordinates: userLocation?.coordinates,
+      onToggleLike: favoriteStorage?.blocked ? undefined : toggleLike,
+      onToggleDayPlan: toggleDayPlan,
+      onPlacePress: openPlaceDetails,
+    },
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.bg }]}>
       <MainScreenBackHandler navigation={navigation} />
       <CityTabsContext.Provider value={contextValue}>
         <Tab.Navigator
+          key={selectedCity}
           initialRouteName="Places"
           backBehavior="history"
           detachInactiveScreens={false}
@@ -207,8 +192,7 @@ export default function MainTabsNavigator({ navigation, route }) {
           <Tab.Screen name="DayPlan" component={DayPlansScreen} options={{ title: 'План' }} />
           <Tab.Screen name="History" component={HistoryTabScreen} options={{ title: 'Історія' }} />
           <Tab.Screen name="Events" component={EventsTabScreen} options={{ title: 'Події' }} />
-          <Tab.Screen name="Saved" component={FavoritesScreen} options={{ title: 'Обране' }} />
-          <Tab.Screen name="Contacts" component={FeedbackScreen} options={{ title: 'Контакти' }} />
+          <Tab.Screen name="Saved" component={SavedTabScreen} options={{ title: 'Обране' }} />
         </Tab.Navigator>
       </CityTabsContext.Provider>
       {planPicker}

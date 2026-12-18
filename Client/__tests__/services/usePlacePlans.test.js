@@ -9,7 +9,7 @@ jest.mock('../../src/features/dayPlans/components/PlanPickerModal', () => () => 
 
 test('passes the chosen place and plan to the new API and links creation to the plans tab', () => {
   const addDayPlanStopToPlan = jest.fn(() => true);
-  const navigation = { navigate: jest.fn() };
+  const navigation = { popTo: jest.fn() };
   const value = { theme, addDayPlanStopToPlan, dayPlans: [{ id: 'trip', stops: [{ city: 'City', placeId: 'old' }] }] };
   const wrapper = ({ children }) => <AppContext.Provider value={value}>{children}</AppContext.Provider>;
   const { result } = renderHook(() => usePlacePlans(navigation, 'City'), { wrapper });
@@ -20,6 +20,6 @@ test('passes the chosen place and plan to the new API and links creation to the 
   result.current.planPicker.props.onSelect('trip');
   expect(addDayPlanStopToPlan).toHaveBeenCalledWith('trip', 'City', place);
   act(() => result.current.planPicker.props.onCreatePlan());
-  expect(navigation.navigate).toHaveBeenCalledWith('Main', { screen: 'DayPlan' });
+  expect(navigation.popTo).toHaveBeenCalledWith('Main', { screen: 'DayPlan' });
   expect(result.current.planPicker.props.visible).toBe(false);
 });

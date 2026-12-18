@@ -24,16 +24,11 @@ import StarRating from '../components/StarRating';
 import PlaceDistance from '../components/PlaceDistance';
 
 import {
+  getContactUrl,
+  openExternalLink,
   openPlaceInMaps,
   sharePlace,
 } from '../../../shared/utils/placeActions';
-
-const EXAMPLE_REVIEWS = [
-  { author: 'Олена', rating: 5, avatar: 'https://i.pravatar.cc/100?img=47', text: 'Приємне місце, із задоволенням завітаю ще.' },
-  { author: 'Андрій', rating: 4, text: 'Гарна атмосфера та зручне розташування. Заходили з друзями, добре провели час і залишилися задоволені.' },
-  { author: 'Марія', rating: 5 },
-  { author: 'Олег', rating: 1, avatar: 'https://i.pravatar.cc/100?img=12', text: 'На жаль, цього разу очікування не справдилися.' },
-];
 
 const displayLines = (value) => {
   if (typeof value === 'string') return value.trim() ? [value.trim()] : [];
@@ -57,7 +52,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
   const liked = place ? (savedPlacesByCity?.[city] || []).includes(place.id) : false;
   const photo = place?.photos?.find(Boolean) || place?.image;
   const reviews = Array.isArray(place?.reviews) ? place.reviews.filter((review) => review && typeof review === 'object') : [];
-  const shownReviews = reviews.length ? reviews : EXAMPLE_REVIEWS;
+  const reviewCount = Math.max(place?.reviewCount || 0, reviews.length);
   const buttonStyle = (pressed, background, shadow = theme.border) => [
     styles.button, {
       backgroundColor: background, borderColor: theme.border,
@@ -80,7 +75,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
         boxShadow: pressed ? '0px 0px 0px transparent' : `3px 3px 0px ${theme.red}`,
         transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
       }]}>
-        <Icon name="logout" size={21} color="#FFFFFF" />
+        <Icon name="arrow-left" size={21} color="#FFFFFF" />
         <Text style={[styles.backText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>Назад</Text>
       </Pressable>
       {isLoading ? <LoadingState message="Завантаження місця…" theme={theme} /> :
@@ -137,22 +132,34 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                       <Icon name="share-variant-outline" size={20} color={theme.text} /><Text style={[styles.buttonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Поділитися</Text>
                     </Pressable>
                   </View>
-                  {[{ title: 'КОНТАКТИ', value: place.contacts }, { title: 'ГОДИНИ РОБОТИ', value: place.workingHours }].map((section) => {
+                  {[{ title: 'КОНТАКТИ', value: place.contacts, isContact: true }, { title: 'ГОДИНИ РОБОТИ', value: place.workingHours }].map((section) => {
                     const lines = displayLines(section.value);
                     return lines.length ? <View key={section.title} style={[styles.info, { borderColor: theme.border }]}>
                       <Text style={[styles.infoTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{section.title}</Text>
-                      {lines.map((line, index) => <Text key={index} style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }]}>{line}</Text>)}
+                      {lines.map((line, index) => {
+                        const url = section.isContact && getContactUrl(line);
+                        return (
+                          <Text
+                            key={index}
+                            style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }, url && styles.link]}
+                            accessibilityRole={url ? 'link' : undefined}
+                            onPress={url ? () => openExternalLink(url) : undefined}
+                          >
+                            {line}
+                          </Text>
+                        );
+                      })}
                     </View> : null;
                   })}
                   {(place.photos || []).filter((item) => item && item !== photo).map((item, index) => <Image key={index} source={{ uri: item }} style={styles.extraPhoto} />)}
                 </View>
               </View>
-              <View style={styles.reviews}>
+              {reviewCount > 0 && <View style={styles.reviews}>
                 <View style={styles.reviewsHeading}>
                   <Text style={[styles.reviewsTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>ВІДГУКИ</Text>
-                  <Text style={[styles.reviewNote, { color: theme.text2, fontFamily: theme.fonts.body }]}>Відгуків: {shownReviews.length}</Text>
+                  <Text style={[styles.reviewNote, { color: theme.text2, fontFamily: theme.fonts.body }]}>Відгуків: {reviewCount}</Text>
                 </View>
-                {shownReviews.map((review, index) => {
+                {reviews.map((review, index) => {
                   const author = review.author || review.name || 'Гість';
                   const text = review.text || review.comment;
                   return <View key={review.id || index} style={[styles.reviewCard, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
@@ -169,7 +176,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                     {typeof text === 'string' && text.trim() ? <Text style={[styles.reviewText, { color: theme.text2, fontFamily: theme.fonts.body }]}>«{text.trim()}»</Text> : null}
                   </View>;
                 })}
-              </View>
+              </View>}
             </ScrollView>}
       {planPicker}
     </SafeAreaView>
@@ -186,7 +193,7 @@ const styles = StyleSheet.create({
   card: { borderWidth: 2 },
   cardContent: { padding: 12, gap: 12 },
   photoArea: { position: 'relative', marginTop: 8, marginHorizontal: 8 },
-  photo: { width: '100%', aspectRatio: 1.6, resizeMode: 'cover' },
+  photo: { width: '100%', aspectRatio: 1.6 },
   placeholder: { borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 8 },
   favorite: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   heading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
@@ -196,12 +203,13 @@ const styles = StyleSheet.create({
   addressText: { flex: 1, fontSize: 14, lineHeight: 20 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingRight: 3, paddingBottom: 3 },
   button: { flex: 1, minWidth: 140, minHeight: 48, borderWidth: 2, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  buttonText: { fontSize: 18 },
+  buttonText: { fontSize: 16, flexShrink: 1, textAlign: 'center' },
+  link: { textDecorationLine: 'underline', paddingVertical: 6 },
   info: { borderTopWidth: 2, paddingTop: 12, gap: 6 },
   infoTitle: { fontSize: 20 },
-  extraPhoto: { width: '100%', aspectRatio: 1.6, resizeMode: 'cover' },
+  extraPhoto: { width: '100%', aspectRatio: 1.6 },
   reviews: { marginTop: 28, gap: 16 },
-  reviewsHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  reviewsHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   reviewsTitle: { fontSize: 24, lineHeight: 28 },
   reviewNote: { fontSize: 13, lineHeight: 18 },
   reviewCard: { borderWidth: 2, padding: 14, gap: 12 },

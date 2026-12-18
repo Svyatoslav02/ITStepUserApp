@@ -46,7 +46,7 @@ test('returns null for an unknown place', async () => {
 
 test('requests history in the selected language', async () => {
   await expect(getCityHistory('City', 'en')).resolves.toEqual([{ title: 'Історія' }]);
-  expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('lang=en'));
+  expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('lang=en'), expect.objectContaining({ signal: expect.anything() }));
 });
 
 test('surfaces API errors for an unavailable city so the screen can offer retry', async () => {

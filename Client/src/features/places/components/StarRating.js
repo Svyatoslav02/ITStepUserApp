@@ -17,7 +17,7 @@ export default function StarRating({ rating, theme }) {
         const remaining = displayedValue - index;
         const clipId = `rating-half-${id}-${index}`;
         return (
-          <Svg key={index} accessible={false} width={SIZE} height={SIZE} viewBox="0 0 512 512">
+          <Svg key={index} width={SIZE} height={SIZE} viewBox="0 0 512 512">
             <Path d={STAR} fill={remaining >= 1 ? theme.accent : theme.ratingEmpty} />
             {remaining === 0.5 ? (
               <>

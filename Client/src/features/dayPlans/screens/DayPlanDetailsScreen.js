@@ -24,7 +24,10 @@ import {
 } from '../../cities/services/cityService';
 
 import {
+  getCoordinates,
   getDayPlanStopKey,
+  MIN_VISIT_MINUTES,
+  MAX_VISIT_MINUTES,
 } from '../utils/dayPlanUtils';
 
 const raised = (theme, pressed, background, shadow = theme.border) => ({
@@ -44,7 +47,7 @@ function PlanButton({ theme, icon, label, onPress, disabled, primary, compact, a
   );
 }
 
-function DayPlanStop({ stop, description, rating, index, totalStops, nextStop, theme, moveStop, removeStop, updateVisitMinutes }) {
+function DayPlanStop({ stop, index, totalStops, nextStop, theme, moveStop, removeStop, updateVisitMinutes }) {
   const [draft, setDraft] = useState(String(stop.visitMinutes));
   const [photoFailed, setPhotoFailed] = useState(false);
   const [timeFocused, setTimeFocused] = useState(false);
@@ -56,9 +59,9 @@ function DayPlanStop({ stop, description, rating, index, totalStops, nextStop, t
   const saveTime = () => {
     const minutes = Number.parseInt(draft, 10);
     if (!Number.isFinite(minutes)) { setDraft(String(stop.visitMinutes)); return; }
-    const value = Math.min(480, Math.max(5, minutes));
+    const value = Math.min(MAX_VISIT_MINUTES, Math.max(MIN_VISIT_MINUTES, minutes));
     setDraft(String(value));
-    updateVisitMinutes(stop.city, stop.placeId, value);
+    if (value !== stop.visitMinutes) updateVisitMinutes(stop.city, stop.placeId, value);
   };
   const openMap = () => openPlaceInMaps(stop, stop.city);
 
@@ -68,10 +71,10 @@ function DayPlanStop({ stop, description, rating, index, totalStops, nextStop, t
         {stop.photo && !photoFailed ? <Image source={{ uri: stop.photo }} style={styles.photo} onError={() => setPhotoFailed(true)} /> : null}
         <View style={styles.placeInfo}>
           <View style={styles.cardHeading}>
-            <StarRating rating={rating} theme={theme} />
+            <StarRating rating={stop.rating} theme={theme} />
             <Text style={[styles.placeName, placeTypography.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{stop.name}</Text>
           </View>
-          {description ? <Text numberOfLines={2} style={[placeTypography.description, { color: theme.text2, fontFamily: theme.fonts.body }]}>{description}</Text> : null}
+          {stop.description ? <Text numberOfLines={2} style={[placeTypography.description, { color: theme.text2, fontFamily: theme.fonts.body }]}>{stop.description}</Text> : null}
           {stop.address ? <View style={styles.addressRow}><Icon name="map-marker-outline" size={18} color={theme.text2} /><Text style={[styles.address, placeTypography.address, { color: theme.text2, fontFamily: theme.fonts.body }]}>{stop.address}</Text></View> : null}
           <View style={styles.timeRow}>
             <View style={styles.timeLabel}><Icon name="clock-outline" size={20} color={theme.red} />
@@ -96,7 +99,11 @@ function DayPlanStop({ stop, description, rating, index, totalStops, nextStop, t
       </View>
       {nextStop ? <View style={styles.connection}>
         <Icon name="map-marker-distance" size={20} color={theme.red} />
-        <Text style={[styles.connectionText, { color: theme.text2, fontFamily: theme.fonts.body }]}>До наступної зупинки: ≈ {formatDistance(distance ?? 800)}{distance !== null ? ' по прямій' : ''}</Text>
+        <Text style={[styles.connectionText, { color: theme.text2, fontFamily: theme.fonts.body }]}>
+          {distance === null
+            ? 'Відстань до наступної зупинки невідома'
+            : `До наступної зупинки: ≈ ${formatDistance(distance)} по прямій`}
+        </Text>
       </View> : null}
     </View>
   );
@@ -122,6 +129,16 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
     })).then((entries) => { if (active) setPlaceDetails(Object.fromEntries(entries)); });
     return () => { active = false; };
   }, [stopKeys]);
+  const displayStops = dayPlan.map((stop) => {
+    const details = placeDetails[getDayPlanStopKey(stop.city, stop.placeId)];
+    return {
+      ...stop,
+      coordinates: stop.coordinates ?? getCoordinates(details),
+      photo: stop.photo || details?.photos?.find(Boolean),
+      description: details?.description,
+      rating: details?.rating,
+    };
+  });
   const totalMinutes = dayPlan.reduce((sum, stop) => sum + stop.visitMinutes, 0);
   const duration = [Math.floor(totalMinutes / 60) ? `${Math.floor(totalMinutes / 60)} год` : '', totalMinutes % 60 ? `${totalMinutes % 60} хв` : ''].filter(Boolean).join(' ');
 
@@ -143,7 +160,21 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
           </View>
           <View style={styles.route}>
             <Text style={[styles.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>ВАШ МАРШРУТ</Text>
-            <View style={styles.list}>{dayPlan.map((stop, index) => <DayPlanStop key={getDayPlanStopKey(stop.city, stop.placeId)} stop={stop} description={placeDetails[getDayPlanStopKey(stop.city, stop.placeId)]?.description} rating={placeDetails[getDayPlanStopKey(stop.city, stop.placeId)]?.rating} index={index} totalStops={dayPlan.length} nextStop={dayPlan[index + 1]} theme={theme} moveStop={moveDayPlanStop} removeStop={removeDayPlanStop} updateVisitMinutes={updateDayPlanVisitMinutes} />)}</View>
+            <View style={styles.list}>
+              {displayStops.map((stop, index) => (
+                <DayPlanStop
+                  key={getDayPlanStopKey(stop.city, stop.placeId)}
+                  stop={stop}
+                  index={index}
+                  totalStops={displayStops.length}
+                  nextStop={displayStops[index + 1]}
+                  theme={theme}
+                  moveStop={moveDayPlanStop}
+                  removeStop={removeDayPlanStop}
+                  updateVisitMinutes={updateDayPlanVisitMinutes}
+                />
+              ))}
+            </View>
           </View>
           <PlanButton theme={theme} icon="plus" label="Додати місця" onPress={() => navigation.popTo('Main', { screen: 'Places' })} />
         </> : <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>

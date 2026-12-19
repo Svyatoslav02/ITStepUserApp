@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React from 'react';
 
 import {
@@ -19,6 +20,7 @@ import WeatherIcon from './WeatherIcon';
 import useWeather from '../hooks/useWeather';
 
 const WeatherWidget = ({ theme, t, city }) => {
+  const { tr } = useLanguage();
   const { width, fontScale } = useWindowDimensions();
 
   const compact = width < 380;
@@ -35,7 +37,7 @@ const WeatherWidget = ({ theme, t, city }) => {
   if (isLoading) {
     return (
       <LoadingState
-        message="Завантаження погоди…"
+        message={tr('Завантаження погоди…')}
         theme={theme}
       />
     );

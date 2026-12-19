@@ -54,6 +54,21 @@ class WeatherTests(TestCase):
         connection.assert_called_once_with("api.openweathermap.org", timeout=5)
         connection.return_value.close.assert_called_once()
 
+    def test_weather_is_cached_separately_by_language(self, connection):
+        response = connection.return_value.getresponse.return_value
+        response.status = 200
+        for lang, description in (("uk", "ясно"), ("en", "clear sky")):
+            response.read.return_value = json.dumps({
+                "main": {"temp": 8, "humidity": 70},
+                "wind": {"speed": 3},
+                "weather": [{"icon": "01d", "description": description}],
+            }).encode()
+            result = self.client.get(self.url, {"city": self.city.name, "lang": lang})
+            self.assertEqual(result.json()["description"], description)
+            self.assertIn(f"lang={lang}", connection.return_value.request.call_args.args[1])
+        self.assertEqual(self.weather().json()["description"], "ясно")
+        self.assertEqual(connection.call_count, 2)
+
     def test_provider_failure_does_not_expose_credentials_or_retry_immediately(self, connection):
         connection.return_value.request.side_effect = TimeoutError("appid=test-only")
         for _ in range(2):

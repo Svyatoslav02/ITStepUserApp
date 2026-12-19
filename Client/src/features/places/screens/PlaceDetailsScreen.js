@@ -1,11 +1,13 @@
-import React, { useContext, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
+import React, { useContext } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AppContext from '../../../core/context/AppContext';
 
 import CityHeader from '../../cities/components/CityHeader';
 
+import PlaceGallery from '../components/PlaceGallery';
 import usePlace from '../hooks/usePlace';
 import usePlacePlans from '../../dayPlans/hooks/usePlacePlans';
 
@@ -41,16 +43,15 @@ const displayLines = (value) => {
 };
 
 export default function PlaceDetailsScreen({ navigation, route }) {
+  const { tr, language } = useLanguage();
   const { theme, reviewSummaries, selectedCity, savedPlacesByCity, setLikedPlaces, favoriteStorage, userLocation } = useContext(AppContext);
   const canLike = !favoriteStorage?.blocked;
   const { placeId } = route.params;
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
-  const { place, isLoading, error, retry } = usePlace(city, placeId, 'uk');
-  const [failedPhoto, setFailedPhoto] = useState(null);
+  const { place, isLoading, error, retry } = usePlace(city, placeId, language);
   const { dayPlanKeys, openPlanPicker, planPicker } = usePlacePlans(navigation, city);
   const isInDayPlan = dayPlanKeys.has(getDayPlanStopKey(city, placeId));
   const liked = place ? (savedPlacesByCity?.[city] || []).includes(place.id) : false;
-  const photo = place?.photos?.find(Boolean) || place?.image;
   const buttonStyle = (pressed, background, shadow = theme.border) => [
     styles.button, {
       backgroundColor: background, borderColor: theme.border,
@@ -68,45 +69,34 @@ export default function PlaceDetailsScreen({ navigation, route }) {
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
 
       <CityHeader city={city} navigation={navigation} />
-      <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Повернутися назад" style={({ pressed }) => [styles.back, {
+      <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel={tr('Повернутися назад')} style={({ pressed }) => [styles.back, {
         backgroundColor: theme.text, borderColor: theme.border,
         boxShadow: pressed ? '0px 0px 0px transparent' : `3px 3px 0px ${theme.red}`,
         transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
       }]}>
         <Icon name="arrow-left" size={21} color={theme.card} />
-        <Text style={[styles.backText, { color: theme.card, fontFamily: theme.fonts.heading }]}>Назад</Text>
+        <Text style={[styles.backText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{tr('Назад')}</Text>
       </Pressable>
-      {isLoading ? <LoadingState message="Завантаження місця…" theme={theme} /> :
-        error ? <ErrorState message="Не вдалося завантажити місце. Перевірте інтернет-з’єднання." onRetry={retry} theme={theme} /> :
-          !place ? <EmptyState message="Це місце більше недоступне." theme={theme} /> :
+      {isLoading ? <LoadingState message={tr('Завантаження місця…')} theme={theme} /> :
+        error ? <ErrorState message={tr('Не вдалося завантажити місце. Перевірте інтернет-з’єднання.')} onRetry={retry} theme={theme} /> :
+          !place ? <EmptyState message={tr('Це місце більше недоступне.')} theme={theme} /> :
             <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
-                <View style={styles.photoArea}>
-                  {photo && failedPhoto !== photo ? <Image source={{ uri: photo }} style={styles.photo} onError={() => setFailedPhoto(photo)} /> :
-                    <View style={[styles.photo, styles.placeholder, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                      <Icon name="image-outline" size={40} color={theme.text2} />
-                      <Text style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }]}>Фото поки немає</Text>
-                    </View>}
+                <PlaceGallery key={`${city}:${place.id}`} place={place} theme={theme}>
                   <Pressable
                     disabled={!canLike}
                     onPress={toggleLike}
                     accessibilityRole="button"
-                    accessibilityLabel={liked ? 'Прибрати з обраного' : 'Зберегти в обране'}
+                    accessibilityLabel={liked ? tr('Прибрати з обраного') : tr('Зберегти в обране')}
                     accessibilityState={{ selected: liked, disabled: !canLike }}
                     style={[styles.favorite, !canLike && styles.disabled]}
                   >
                     {({ pressed }) => <FavoriteIcon selected={liked} pressed={pressed} theme={theme} />}
                   </Pressable>
-                </View>
+                </PlaceGallery>
                 <View style={styles.cardContent}>
-                  {place.imageCredit && place.imageSource?.startsWith('https://') && photo && failedPhoto !== photo ? (
-                    <Text accessibilityRole="link" onPress={() => openExternalLink(place.imageSource)}
-                      style={[styles.credit, { color: theme.text2, fontFamily: theme.fonts.body }]}>
-                      Фото · {place.imageCredit}
-                    </Text>
-                  ) : null}
                   <View style={styles.heading}>
-                    <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{place.name || 'Місце без назви'}</Text>
+                    <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{place.name || tr('Місце без назви')}</Text>
                     <StarRating rating={(reviewSummaries?.[city]?.[place.id] ?? place.community)?.rating ?? place.rating} theme={theme} />
                   </View>
                   {place.summary && place.summary !== place.description ? (
@@ -130,11 +120,11 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                       ]}
                     >
                       <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color={isInDayPlan ? theme.card : theme.onRed} />
-                      <Text style={[styles.buttonText, { color: isInDayPlan ? theme.card : theme.onRed, fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
+                      <Text style={[styles.buttonText, { color: isInDayPlan ? theme.card : theme.onRed, fontFamily: theme.fonts.heading }]}>{isInDayPlan ? tr('У плані') : tr('До плану')}</Text>
                     </Pressable>
                     <PlaceLinks place={place} city={city} theme={theme} />
                   </View>
-                  {[{ title: 'КОНТАКТИ', value: place.contacts, isContact: true }, { title: 'ГОДИНИ РОБОТИ', value: place.workingHours }].map((section) => {
+                  {[{ title: tr('КОНТАКТИ'), value: place.contacts, isContact: true }, { title: tr('ГОДИНИ РОБОТИ'), value: place.workingHours }].map((section) => {
                     const lines = displayLines(section.value);
                     return lines.length ? <View key={section.title} style={[styles.info, { borderColor: theme.border }]}>
                       <Text style={[styles.infoTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{section.title}</Text>
@@ -145,7 +135,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                             key={index}
                             style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }, url && styles.link]}
                             accessibilityRole={url ? 'link' : undefined}
-                            onPress={url ? () => openExternalLink(url) : undefined}
+                            onPress={url ? () => openExternalLink(url, tr) : undefined}
                           >
                             {line}
                           </Text>
@@ -153,7 +143,6 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                       })}
                     </View> : null;
                   })}
-                  {(place.photos || []).filter((item) => item && item !== photo).map((item, index) => <Image key={index} source={{ uri: item }} style={styles.extraPhoto} />)}
                 </View>
               </View>
               {place.community && <CommunityReviews key={`reviews:${city}:${place.id}`} city={city} id={place.id} theme={theme} />}
@@ -173,9 +162,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingRight: 24, paddingBottom: 40 },
   card: { borderWidth: 2 },
   cardContent: { padding: 16, gap: 12 },
-  photoArea: { position: 'relative', marginTop: 8, marginHorizontal: 8 },
-  photo: { width: '100%', aspectRatio: 1.6 },
-  placeholder: { borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 8 },
   favorite: { position: 'absolute', top: 4, right: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   heading: { gap: 4 },
   title: { fontSize: 26, lineHeight: 30 },
@@ -189,6 +175,4 @@ const styles = StyleSheet.create({
   link: { textDecorationLine: 'underline', paddingVertical: 6 },
   info: { borderTopWidth: 1, paddingTop: 12, gap: 6 },
   infoTitle: { fontSize: 20 },
-  extraPhoto: { width: '100%', aspectRatio: 1.6 },
-  credit: { fontSize: 13, lineHeight: 18, textDecorationLine: 'underline' },
 });

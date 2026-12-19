@@ -1,3 +1,5 @@
+import { displayPlanTitle } from '../utils/dayPlanUtils';
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, {
   useContext,
   useMemo,
@@ -37,6 +39,7 @@ import {
 export default function DayPlansScreen({
   navigation
 }) {
+  const { tr } = useLanguage();
   const {
     dayPlans = [],
     createDayPlan,
@@ -57,7 +60,7 @@ export default function DayPlansScreen({
   const [planToDelete, setPlanToDelete] = useState(null);
   const handleCreatePlan = () => {
     if (!title.trim() && !date.trim()) {
-      setCreateError('Вкажіть назву плану або дату подорожі.');
+      setCreateError(tr('Вкажіть назву плану або дату подорожі.'));
       return;
     }
     const newPlan = createDayPlan({
@@ -65,7 +68,7 @@ export default function DayPlansScreen({
       date
     });
     if (!newPlan) {
-      setCreateError('Не вдалося створити план.');
+      setCreateError(tr('Не вдалося створити план.'));
       return;
     }
     setCreateError('');
@@ -107,8 +110,8 @@ export default function DayPlansScreen({
     <CityHeader city={selectedCity} navigation={navigation} />
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={styles.intro}><PageIntro
-        title="МОЇ ПЛАНИ"
-        description="Створіть подорож і зберіть місця для кожного дня."
+        title={tr('МОЇ ПЛАНИ')}
+        description={tr('Створіть подорож і зберіть місця для кожного дня.')}
         theme={theme}
       /></View>
       <View style={[styles.card, {
@@ -117,14 +120,14 @@ export default function DayPlansScreen({
         <Text style={[styles.sectionTitle, {
           color: theme.text
         }]}>
-          Створити новий план
+          {tr('Створити новий план')}
         </Text>
 
         <TextInput style={[styles.input, {
           backgroundColor: theme.card,
           color: theme.text,
           borderColor: theme.border
-        }]} placeholder="Назва подорожі..." placeholderTextColor={theme.text2} value={title} onChangeText={value => {
+        }]} placeholder={tr('Назва подорожі...')} placeholderTextColor={theme.text2} value={title} onChangeText={value => {
           setTitle(value);
           setCreateError('');
         }} maxLength={60} />
@@ -133,19 +136,19 @@ export default function DayPlansScreen({
           backgroundColor: theme.card,
           borderColor: theme.border
         }]}>
-          <Pressable style={styles.datePickerButton} onPress={openDatePicker} accessibilityRole="button" accessibilityLabel="Вибрати дату подорожі">
+          <Pressable style={styles.datePickerButton} onPress={openDatePicker} accessibilityRole="button" accessibilityLabel={tr('Вибрати дату подорожі')}>
             <Icon name="calendar" size={19} color={theme.red} />
 
             <Text style={[styles.datePickerText, {
               color: date ? theme.text : theme.text2
             }]}>
-              {date ? formatDateDisplay(date) : 'Дата (необов’язково)'}
+              {date ? formatDateDisplay(date) : tr('Дата (необов’язково)')}
             </Text>
 
             <Icon name="chevron-down" size={19} color={theme.text2} />
           </Pressable>
 
-          {date ? <Pressable onPress={() => setDate('')} style={styles.clearDateButton} accessibilityRole="button" accessibilityLabel="Очистити дату">
+          {date ? <Pressable onPress={() => setDate('')} style={styles.clearDateButton} accessibilityRole="button" accessibilityLabel={tr('Очистити дату')}>
             <Icon name="x-circle" size={19} color={theme.text2} />
           </Pressable> : null}
         </View>
@@ -158,7 +161,7 @@ export default function DayPlansScreen({
           <Text style={[styles.createButtonText, {
             color: theme.card
           }]}>
-            Створити план
+            {tr('Створити план')}
           </Text>
         </RaisedPressable>
         {createError ? (
@@ -168,16 +171,16 @@ export default function DayPlansScreen({
 
       {dayPlans.length > 0 && (
         <Text style={[styles.sectionTitle, styles.listTitle, { color: theme.text }]}>
-          Ваші подорожі ({dayPlans.length})
+          {tr('Ваші подорожі (')}{dayPlans.length})
         </Text>
       )}
 
-      {dayPlans.length === 0 ? <EmptyState message="У вас поки немає планів. Створіть свій перший план подорожі!" theme={theme} framed={false} /> : dayPlans.map(plan => <View key={plan.id} style={[styles.planCard, {
+      {dayPlans.length === 0 ? <EmptyState message={tr('У вас поки немає планів. Створіть свій перший план подорожі!')} theme={theme} framed={false} /> : dayPlans.map(plan => <View key={plan.id} style={[styles.planCard, {
         backgroundColor: theme.card
       }]}>
         <Pressable style={styles.planMain} onPress={() => navigation.navigate('PlanDetails', {
           planId: plan.id
-        })} accessibilityRole="button" accessibilityLabel={`Відкрити план ${plan.title}`}>
+        })} accessibilityRole="button" accessibilityLabel={`${tr('Відкрити план')} ${displayPlanTitle(plan, tr)}`}>
           <View style={[styles.planIcon, {
             backgroundColor: theme.card
           }]}>
@@ -188,20 +191,20 @@ export default function DayPlansScreen({
             <Text style={[styles.planTitle, {
               color: theme.text
             }]}>
-              {plan.title}
+              {displayPlanTitle(plan, tr)}
             </Text>
 
             <Text style={[styles.planSubtitle, {
               color: theme.text2
             }]}>
-              {formatDateDisplay(plan.date)}
+              {tr(formatDateDisplay(plan.date))}
             </Text>
 
             <Text style={[styles.planSubtitle, {
               color: theme.text2
             }]}>
               {plan.stops.length}{' '}
-              {plan.stops.length === 1 ? 'місце' : 'місць'}
+              {plan.stops.length === 1 ? tr('місце') : tr('місць')}
             </Text>
           </View>
 
@@ -211,9 +214,9 @@ export default function DayPlansScreen({
         <View style={[styles.planActions, {
           borderTopColor: theme.text2
         }]}>
-          <Pressable onPress={() => handleDeletePlan(plan)} style={styles.deleteButton} accessibilityRole="button" accessibilityLabel={`Видалити план ${plan.title}`}>
+          <Pressable onPress={() => handleDeletePlan(plan)} style={styles.deleteButton} accessibilityRole="button" accessibilityLabel={`${tr('Видалити план')} ${displayPlanTitle(plan, tr)}`}>
             <Icon name="trash-2" size={17} color={theme.red} />
-            <Text style={styles.deleteText}>Видалити план</Text>
+            <Text style={styles.deleteText}>{tr('Видалити план')}</Text>
           </Pressable>
         </View>
       </View>)}
@@ -226,21 +229,21 @@ export default function DayPlansScreen({
           <Text style={[styles.dialogTitle, {
             color: theme.text
           }]}>
-            Оберіть дату подорожі
+            {tr('Оберіть дату подорожі')}
           </Text>
 
           <View style={styles.calendarHeader}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Попередній місяць" onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} style={styles.monthButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Попередній місяць')} onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} style={styles.monthButton}>
               <Icon name="chevron-left" size={24} color={theme.text} />
             </Pressable>
 
             <Text style={[styles.monthTitle, {
               color: theme.text
             }]}>
-              {MONTHS[calendarMonth.getMonth()]} {calendarMonth.getFullYear()}
+              {tr(MONTHS[calendarMonth.getMonth()])} {calendarMonth.getFullYear()}
             </Text>
 
-            <Pressable accessibilityRole="button" accessibilityLabel="Наступний місяць" onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} style={styles.monthButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Наступний місяць')} onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} style={styles.monthButton}>
               <Icon name="chevron-right" size={24} color={theme.text} />
             </Pressable>
           </View>
@@ -250,7 +253,7 @@ export default function DayPlansScreen({
               <Text style={[styles.weekdayText, {
                 color: theme.text2
               }]}>
-                {day}
+                {tr(day)}
               </Text>
             </View>)}
           </View>
@@ -265,7 +268,7 @@ export default function DayPlansScreen({
               return <Pressable key={selectedDate} style={[styles.calendarDayCell, isSelected && {
                 backgroundColor: theme.accent,
                 borderRadius: 0
-              }]} onPress={() => selectCalendarDate(day)} accessibilityRole="button" accessibilityLabel={`Обрати ${day} ${MONTHS[calendarMonth.getMonth()]} ${calendarMonth.getFullYear()}`} accessibilityState={{
+              }]} onPress={() => selectCalendarDate(day)} accessibilityRole="button" accessibilityLabel={`${tr('Обрати')} ${day} ${tr(MONTHS[calendarMonth.getMonth()])} ${calendarMonth.getFullYear()}`} accessibilityState={{
                 selected: isSelected
               }}>
                 <Text style={[styles.calendarDayText, {
@@ -282,7 +285,7 @@ export default function DayPlansScreen({
               <Text style={[styles.footerText, {
                 color: theme.text2
               }]}>
-                Скасувати
+                {tr('Скасувати')}
               </Text>
             </Pressable>
 
@@ -293,7 +296,7 @@ export default function DayPlansScreen({
               <Text style={[styles.footerText, {
                 color: theme.text2
               }]}>
-                Очистити дату
+                {tr('Очистити дату')}
               </Text>
             </Pressable>
           </View>
@@ -309,17 +312,17 @@ export default function DayPlansScreen({
           <Text style={[styles.dialogTitle, {
             color: theme.text
           }]}>
-            Видалити план?
+            {tr('Видалити план?')}
           </Text>
 
           <Text style={[styles.dialogMessage, {
             color: theme.text2
           }]}>
-            Ви впевнені, що хочете видалити
+            {tr('Ви впевнені, що хочете видалити')}
             {' '}
-            "{planToDelete?.title}"?
+            "{displayPlanTitle(planToDelete, tr)}"?
             {'\n'}
-            Усі місця цього плану також будуть видалені з нього.
+            {tr('Усі місця цього плану також будуть видалені з нього.')}
           </Text>
 
           <View style={styles.dialogActions}>
@@ -327,13 +330,13 @@ export default function DayPlansScreen({
               <Text style={[styles.cancelButtonText, {
                 color: theme.text
               }]}>
-                Скасувати
+                {tr('Скасувати')}
               </Text>
             </RaisedPressable>
 
             <RaisedPressable theme={theme} style={[styles.modalButton, styles.deleteConfirmButton]} onPress={confirmDeletePlan} accessibilityRole="button">
               <Text style={styles.deleteConfirmText}>
-                Видалити
+                {tr('Видалити')}
               </Text>
             </RaisedPressable>
           </View>

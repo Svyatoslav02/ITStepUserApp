@@ -103,6 +103,10 @@ jest.mock('../src/core/navigation/RootNavigator', () => {
   };
 });
 
+// Simulate a failure or delay only for favourites, regardless of startup read order.
+const readItem = AsyncStorage.getItem.getMockImplementation();
+afterEach(() => AsyncStorage.getItem.mockImplementation(readItem));
+
 beforeEach(async () => {
   await AsyncStorage.setItem('selectedCity', 'City');
 });
@@ -133,12 +137,8 @@ test('restores favorites before persisting and opens the saved city', async () =
 test('waits for saved favorites before opening the city or writing to storage', async () => {
   let resolveFavorites;
 
-  AsyncStorage.getItem.mockResolvedValueOnce('City');
-
-  AsyncStorage.getItem.mockImplementationOnce(
-    () => new Promise((resolve) => {
-      resolveFavorites = resolve;
-    })
+  AsyncStorage.getItem.mockImplementation((key) =>
+    key === KEY ? new Promise((resolve) => { resolveFavorites = resolve; }) : readItem(key)
   );
 
   render(<App />);
@@ -202,10 +202,8 @@ test('persists saving, duplicate prevention and removal through app state', asyn
 test('does not overwrite existing favorites if restoring storage fails', async () => {
   const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-  AsyncStorage.getItem.mockImplementationOnce(async () => 'City');
-
-  AsyncStorage.getItem.mockRejectedValueOnce(
-    new Error('Storage unavailable')
+  AsyncStorage.getItem.mockImplementation((key) =>
+    key === KEY ? Promise.reject(new Error('Storage unavailable')) : readItem(key)
   );
 
   render(<App />);

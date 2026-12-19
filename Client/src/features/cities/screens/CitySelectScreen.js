@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, { useContext, useRef, useState } from 'react';
 import {
   FlatList,
@@ -23,13 +24,14 @@ import PageIntro from '../../../shared/components/PageIntro';
 import CitySelectBackdrop from '../components/CitySelectBackdrop';
 
 function CityOption({ city, onSelect, disabled, isSelecting, fontSize, theme }) {
+  const { tr, locale } = useLanguage();
   return (
     <Pressable
       onPress={() => onSelect(city)}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={city}
-      accessibilityHint="Відкрити місто"
+      accessibilityLabel={tr(city)}
+      accessibilityHint={tr('Відкрити місто')}
       accessibilityState={{ disabled, busy: isSelecting }}
       style={({ pressed }) => {
         const down = pressed || isSelecting;
@@ -43,7 +45,7 @@ function CityOption({ city, onSelect, disabled, isSelecting, fontSize, theme }) 
       <Text
         style={[cityStyles.cityName, { color: theme.text, fontFamily: theme.fonts.heading, fontSize }]}
       >
-        {city.toLocaleUpperCase('uk-UA')}
+        {tr(city).toLocaleUpperCase(locale)}
       </Text>
       <MaterialCommunityIcons name="map-marker-outline" size={32} color={theme.red} />
     </Pressable>
@@ -51,6 +53,7 @@ function CityOption({ city, onSelect, disabled, isSelecting, fontSize, theme }) 
 }
 
 export default function CitySelectScreen({ navigation }) {
+  const { tr, locale } = useLanguage();
   const { theme, setSelectedCity } = useContext(AppContext);
   const styles = React.useMemo(() => createStyles(theme), [theme]);
   const { cities, isLoading, error, retry } = useCities();
@@ -61,8 +64,8 @@ export default function CitySelectScreen({ navigation }) {
   const [selectionError, setSelectionError] = useState(false);
   const selectionInProgress = useRef(false);
   const cityFontSize = width < 360 ? 22 : 24;
-  const query = searchQuery.trim().toLocaleLowerCase('uk-UA');
-  const filteredCities = cities.filter((city) => city.toLocaleLowerCase('uk-UA').includes(query));
+  const query = searchQuery.trim().toLocaleLowerCase(locale);
+  const filteredCities = cities.filter((city) => tr(city).toLocaleLowerCase(locale).includes(query));
 
   const selectCity = async (city) => {
     if (selectionInProgress.current) return;
@@ -82,17 +85,17 @@ export default function CitySelectScreen({ navigation }) {
   };
 
   const emptyList = isLoading ? (
-    <LoadingState message="Завантаження міст…" theme={theme} />
+    <LoadingState message={tr('Завантаження міст…')} theme={theme} />
   ) : error ? (
     <ErrorState
-      message="Не вдалося завантажити міста. Спробуйте ще раз."
+      message={tr('Не вдалося завантажити міста. Спробуйте ще раз.')}
       onRetry={retry}
       theme={theme}
     />
   ) : (
     <View style={styles.empty}>
       <Text style={[styles.emptyText, { color: theme.text, fontFamily: theme.fonts.heading }]}>
-        {query ? 'Міст не знайдено. Спробуйте іншу назву.' : 'Міста поки недоступні.'}
+        {query ? tr('Міст не знайдено. Спробуйте іншу назву.') : tr('Міста поки недоступні.')}
       </Text>
     </View>
   );
@@ -112,11 +115,11 @@ export default function CitySelectScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={(
           <View>
-            <PageIntro title="КУДИ ЇДЕМО?" description="Оберіть місто для поїздки — знайдіть цікаві місця та сплануйте відпочинок." theme={theme} />
+            <PageIntro title={tr('КУДИ ЇДЕМО?')} description={tr('Оберіть місто для поїздки — знайдіть цікаві місця та сплануйте відпочинок.')} theme={theme} />
 
             <View style={styles.sectionHeading}>
               <View style={styles.sectionLabel}>
-                <Text style={[styles.sectionTitle, { fontFamily: theme.fonts.heading }]}>МІСТА</Text>
+                <Text style={[styles.sectionTitle, { fontFamily: theme.fonts.heading }]}>{tr('МІСТА')}</Text>
               </View>
               <View style={styles.rule} />
             </View>
@@ -124,8 +127,8 @@ export default function CitySelectScreen({ navigation }) {
             <View style={[styles.search, { backgroundColor: theme.card }]}>
               <Feather name="search" size={25} color={theme.text} />
               <TextInput
-                accessibilityLabel="Пошук міста"
-                placeholder="Пошук міста"
+                accessibilityLabel={tr('Пошук міста')}
+                placeholder={tr('Пошук міста')}
                 placeholderTextColor={theme.text}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -138,7 +141,7 @@ export default function CitySelectScreen({ navigation }) {
             </View>
             {selectionError ? (
               <Text accessibilityRole="alert" style={[styles.selectionError, { fontFamily: theme.fonts.body }]}>
-                Не вдалося зберегти вибір. Натисніть на місто ще раз.
+                {tr('Не вдалося зберегти вибір. Натисніть на місто ще раз.')}
               </Text>
             ) : null}
           </View>

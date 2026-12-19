@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -85,6 +86,7 @@ function FormField({
 }
 
 export default function SuggestPlaceScreen({ navigation, route }) {
+  const { tr } = useLanguage();
   const { theme, selectedCity } = useContext(AppContext);
   const [city, setCity] = useState(route.params?.city || selectedCity || '');
   const [name, setName] = useState('');
@@ -116,13 +118,13 @@ export default function SuggestPlaceScreen({ navigation, route }) {
 
   const validate = () => {
     const nextErrors = {};
-    if (!city.trim()) nextErrors.city = 'Вкажіть місто.';
-    if (!name.trim()) nextErrors.name = 'Вкажіть назву місця.';
-    if (!category) nextErrors.category = 'Оберіть категорію.';
-    if (address.trim().length > 200) nextErrors.address = 'Адреса має містити не більше 200 символів.';
-    if (description.trim().length > 1000) nextErrors.description = 'Опис має містити не більше 1000 символів.';
-    if (!validateContact(placeContacts)) nextErrors.placeContacts = 'Вкажіть телефон, email або посилання на сайт.';
-    if (!validateContact(senderContact)) nextErrors.senderContact = 'Вкажіть коректний email, телефон або посилання.';
+    if (!city.trim()) nextErrors.city = tr('Вкажіть місто.');
+    if (!name.trim()) nextErrors.name = tr('Вкажіть назву місця.');
+    if (!category) nextErrors.category = tr('Оберіть категорію.');
+    if (address.trim().length > 200) nextErrors.address = tr('Адреса має містити не більше 200 символів.');
+    if (description.trim().length > 1000) nextErrors.description = tr('Опис має містити не більше 1000 символів.');
+    if (!validateContact(placeContacts)) nextErrors.placeContacts = tr('Вкажіть телефон, email або посилання на сайт.');
+    if (!validateContact(senderContact)) nextErrors.senderContact = tr('Вкажіть коректний email, телефон або посилання.');
 
     setErrors(nextErrors);
     const firstError = Object.values(nextErrors)[0];
@@ -146,11 +148,11 @@ export default function SuggestPlaceScreen({ navigation, route }) {
         senderContact,
       });
       showNotice(result.mode === 'demo'
-        ? 'Форму заповнено правильно. У деморежимі дані не надсилаються.'
-        : 'Дякуємо! Пропозицію надіслано.', 'success');
+        ? tr('Форму заповнено правильно. У деморежимі дані не надсилаються.')
+        : tr('Дякуємо! Пропозицію надіслано.'), 'success');
       setErrors({});
     } catch {
-      showNotice('Не вдалося надіслати пропозицію. Перевірте інтернет і спробуйте ще раз.', 'error');
+      showNotice(tr('Не вдалося надіслати пропозицію. Перевірте інтернет і спробуйте ще раз.'), 'error');
     } finally {
       submissionLockRef.current = false;
       setIsSubmitting(false);
@@ -171,34 +173,34 @@ export default function SuggestPlaceScreen({ navigation, route }) {
           showsVerticalScrollIndicator={false}
         >
           <PageIntro
-            title="ПОРАДЬТЕ МІСЦЕ"
+            title={tr('ПОРАДЬТЕ МІСЦЕ')}
             description={isSuggestionDemo
-              ? 'Деморежим. Ця форма лише перевіряє дані. Щоб надіслати пропозицію, відкрийте «Контакти» й виберіть «Порадити місце».'
-              : 'Знаєте цікаву локацію? Розкажіть про неї, щоб ми могли додати її до каталогу.'}
+              ? tr('Деморежим. Ця форма лише перевіряє дані. Щоб надіслати пропозицію, відкрийте «Контакти» й виберіть «Порадити місце».')
+              : tr('Знаєте цікаву локацію? Розкажіть про неї, щоб ми могли додати її до каталогу.')}
             theme={theme}
           />
           <View style={styles.form}>
             <FormField
-              label="Місто *"
-              value={city}
+              label={tr('Місто *')}
+              value={tr(city)}
               onChangeText={updateField('city', setCity)}
-              placeholder="Наприклад, Івано-Франківськ"
+              placeholder={tr('Наприклад, Івано-Франківськ')}
               theme={theme}
               error={errors.city}
               maxLength={100}
             />
             <FormField
-              label="Назва місця *"
+              label={tr('Назва місця *')}
               value={name}
               onChangeText={updateField('name', setName)}
-              placeholder="Назва закладу або локації"
+              placeholder={tr('Назва закладу або локації')}
               theme={theme}
               error={errors.name}
               maxLength={120}
             />
 
             <View style={styles.field}>
-              <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>Категорія *</Text>
+              <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('Категорія *')}</Text>
               <ChoiceGrid inset={false}>
                 {CATEGORIES.map((item) => {
                   const isSelected = category === item.id;
@@ -221,7 +223,7 @@ export default function SuggestPlaceScreen({ navigation, route }) {
                       ]}
                     >
                       <Icon name={item.icon} size={20} color={isSelected ? theme.card : theme.text} />
-                      <Text style={[styles.categoryText, { color: isSelected ? theme.card : theme.text, fontFamily: theme.fonts.heading }]}>{item.label}</Text>
+                      <Text style={[styles.categoryText, { color: isSelected ? theme.card : theme.text, fontFamily: theme.fonts.heading }]}>{tr(item.label)}</Text>
                     </RaisedPressable>
                   );
                 })}
@@ -231,39 +233,39 @@ export default function SuggestPlaceScreen({ navigation, route }) {
             </View>
 
             <FormField
-              label="Адреса"
+              label={tr('Адреса')}
               value={address}
               onChangeText={updateField('address', setAddress)}
-              placeholder="Вулиця, номер будинку"
+              placeholder={tr('Вулиця, номер будинку')}
               theme={theme}
               error={errors.address}
               maxLength={200}
             />
             <FormField
-              label="Опис"
+              label={tr('Опис')}
               value={description}
               onChangeText={updateField('description', setDescription)}
-              placeholder="Що варто знати про це місце?"
+              placeholder={tr('Що варто знати про це місце?')}
               theme={theme}
               error={errors.description}
               multiline
               maxLength={1000}
             />
             <FormField
-              label="Контакти місця"
+              label={tr('Контакти місця')}
               value={placeContacts}
               onChangeText={updateField('placeContacts', setPlaceContacts)}
-              placeholder="Телефон, email або https://сайт"
+              placeholder={tr('Телефон, email або https://сайт')}
               theme={theme}
               error={errors.placeContacts}
               autoCapitalize="none"
               maxLength={160}
             />
             <FormField
-              label="Ваш контакт для уточнень"
+              label={tr('Ваш контакт для уточнень')}
               value={senderContact}
               onChangeText={updateField('senderContact', setSenderContact)}
-              placeholder="Email або телефон (необов’язково)"
+              placeholder={tr('Email або телефон (необов’язково)')}
               theme={theme}
               error={errors.senderContact}
               autoCapitalize="none"
@@ -282,7 +284,7 @@ export default function SuggestPlaceScreen({ navigation, route }) {
               {isSubmitting ? (
                 <ActivityIndicator color={theme.card} />
               ) : (
-                <Text style={[styles.submitText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{isSuggestionDemo ? 'Перевірити форму' : 'Надіслати пропозицію'}</Text>
+                <Text style={[styles.submitText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{isSuggestionDemo ? tr('Перевірити форму') : tr('Надіслати пропозицію')}</Text>
               )}
             </RaisedPressable>
           </View>

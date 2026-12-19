@@ -30,7 +30,7 @@ def _localized(value, language):
     return value.get(language, value.get("uk"))
 
 
-def _entry_payload(entry, hotel=False):
+def _entry_payload(entry, language, *, hotel=False):
     payload = dict(entry.extra or {})
     payload.update({
         "id": entry.legacy_id,
@@ -47,6 +47,12 @@ def _entry_payload(entry, hotel=False):
         "workingHours": entry.working_hours,
         "photos": entry.photos or [],
     })
+    translations = payload.pop("translations", {})
+    localized = translations.get(language, {})
+    # Never translate identifiers, coordinates, ratings or user-generated reviews.
+    for field in ("name", "description", "summary", "address", "workingHours", "contacts", "imageCredit"):
+        if localized.get(field):
+            payload[field] = localized[field]
     return payload
 
 
@@ -84,7 +90,9 @@ def places(request):
     city = _city(request)
     if city is None:
         return JsonResponse({"error": "Потрібно вказати місто."}, status=400)
-    return JsonResponse([_entry_payload(item) for item in community_reviews.with_reviews(Place.objects.filter(city=city))], safe=False)
+    language = _language(request)
+    entries = community_reviews.with_reviews(Place.objects.filter(city=city))
+    return JsonResponse([_entry_payload(item, language) for item in entries], safe=False)
 
 
 @require_GET
@@ -92,7 +100,9 @@ def hotels(request):
     city = _city(request)
     if city is None:
         return JsonResponse({"error": "Потрібно вказати місто."}, status=400)
-    return JsonResponse([_entry_payload(item, hotel=True) for item in community_reviews.with_reviews(Hotel.objects.filter(city=city))], safe=False)
+    language = _language(request)
+    entries = community_reviews.with_reviews(Hotel.objects.filter(city=city))
+    return JsonResponse([_entry_payload(item, language, hotel=True) for item in entries], safe=False)
 
 
 def _find_entry(request):
@@ -116,7 +126,7 @@ def place(request):
         return JsonResponse({"error": "Потрібно вказати місто та коректний ID місця."}, status=400)
     if entry is None:
         return JsonResponse(None, safe=False)
-    return JsonResponse(_entry_payload(entry, hotel=isinstance(entry, Hotel)))
+    return JsonResponse(_entry_payload(entry, _language(request), hotel=isinstance(entry, Hotel)))
 
 
 # No cookies or session authentication. Only the per-entry bearer key can edit a review.
@@ -193,7 +203,7 @@ def weather(request):
     if city is None:
         return JsonResponse({"error": "Потрібно вказати місто."}, status=400)
 
-    data = current_weather(city)
+    data = current_weather(city, _language(request))
     if data is None:
         return JsonResponse({"error": "Погода тимчасово недоступна."}, status=503)
     return JsonResponse(data)

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, { useCallback, useContext, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -42,11 +43,12 @@ const DETAIL_FIELDS = {
 };
 
 export default function FeedbackScreen({ navigation }) {
+  const { tr } = useLanguage();
   const { theme, selectedCity } = useContext(AppContext);
   const [replyContact, setReplyContact] = useState('');
   const [message, setMessage] = useState('');
   const [topic, setTopic] = useState('other');
-  const [details, setDetails] = useState({ screen: '', placeName: '', city: selectedCity || '', address: '' });
+  const [details, setDetails] = useState({ screen: '', placeName: '', city: tr(selectedCity) || '', address: '' });
   const [rating, setRating] = useState(0);
   const [starSize, setStarSize] = useState(36);
   const [errors, setErrors] = useState({});
@@ -106,17 +108,17 @@ export default function FeedbackScreen({ navigation }) {
       lastSubmission.current = null;
       setReplyContact('');
       setMessage('');
-      setDetails({ screen: '', placeName: '', city: selectedCity || '', address: '' });
+      setDetails({ screen: '', placeName: '', city: tr(selectedCity) || '', address: '' });
       setRating(0);
       setErrors({});
       setStatus('success');
-      showNotice('Дякуємо! Ваше звернення надіслано.', 'success');
+      showNotice(tr('Дякуємо! Ваше звернення надіслано.'), 'success');
     } catch (error) {
       const fields = error.fields || {};
       setErrors(fields);
       focusInvalidField(fields);
       setStatus('error');
-      showNotice(error.message || 'Не вдалося надіслати. Спробуйте ще раз.');
+      showNotice(error.message || tr('Не вдалося надіслати. Спробуйте ще раз.'));
     } finally {
       submitting.current = false;
       setIsSubmitting(false);
@@ -143,14 +145,14 @@ export default function FeedbackScreen({ navigation }) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.intro}>
-            <PageIntro title="НАПИШІТЬ НАМ" description="Знайшли помилку чи знаєте класне місце? Напишіть нам — візьмемо це до уваги." theme={theme} />
+            <PageIntro title={tr('НАПИШІТЬ НАМ')} description={tr('Знайшли помилку чи знаєте класне місце? Напишіть нам — візьмемо це до уваги.')} theme={theme} />
           </View>
 
           <View style={styles.section}>
             <View style={styles.form}>
               <View style={styles.topicField}>
-                <Text style={[styles.label, styles.topicLabel, { color: theme.text, fontFamily: theme.fonts.heading }]}>Тема</Text>
-                <ChoiceGrid accessibilityRole="radiogroup" accessibilityLabel="Тема звернення">
+                <Text style={[styles.label, styles.topicLabel, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('Тема')}</Text>
+                <ChoiceGrid accessibilityRole="radiogroup" accessibilityLabel={tr('Тема звернення')}>
                   {TOPICS.map((item) => {
                     const selected = topic === item.id;
                     const color = selected ? theme.card : theme.text;
@@ -164,7 +166,7 @@ export default function FeedbackScreen({ navigation }) {
                         }}
                         disabled={isSubmitting}
                         accessibilityRole="radio"
-                        accessibilityLabel={item.label}
+                        accessibilityLabel={tr(item.label)}
                         accessibilityState={{ checked: selected, disabled: isSubmitting }}
                         style={({ pressed }) => [styles.topic, {
                           backgroundColor: selected ? theme.text : theme.card,
@@ -174,7 +176,7 @@ export default function FeedbackScreen({ navigation }) {
                         }]}
                       >
                         <MaterialCommunityIcons name={item.icon} size={21} color={color} />
-                        <Text style={[styles.topicText, { color, fontFamily: theme.fonts.heading }]}>{item.label}</Text>
+                        <Text style={[styles.topicText, { color, fontFamily: theme.fonts.heading }]}>{tr(item.label)}</Text>
                       </Pressable>
                     );
                   })}
@@ -182,10 +184,10 @@ export default function FeedbackScreen({ navigation }) {
               </View>
               {detailFields.map((field, index) => (
                 <View key={field.name} style={styles.field}>
-                  <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>{field.label}</Text>
+                  <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr(field.label)}</Text>
                   <TextInput
                     ref={(input) => { detailInputs.current[field.name] = input; }}
-                    value={details[field.name]}
+                    value={field.name === 'city' ? tr(details.city) : details[field.name]}
                     onChangeText={(value) => {
                       setDetails((current) => ({ ...current, [field.name]: value }));
                       setErrors((current) => ({ ...current, [field.name]: undefined }));
@@ -193,10 +195,10 @@ export default function FeedbackScreen({ navigation }) {
                     }}
                     onFocus={() => setFocusedField(field.name)}
                     onBlur={() => setFocusedField(null)}
-                    placeholder={field.placeholder}
+                    placeholder={tr(field.placeholder)}
                     placeholderTextColor={theme.text2}
-                    accessibilityLabel={field.label}
-                    accessibilityHint={errors[field.name]}
+                    accessibilityLabel={tr(field.label)}
+                    accessibilityHint={tr(errors[field.name])}
                     editable={!isSubmitting}
                     maxLength={200}
                     returnKeyType="next"
@@ -212,19 +214,19 @@ export default function FeedbackScreen({ navigation }) {
               ))}
               {isReview ? (
                 <View style={styles.field}>
-                  <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>Ваша оцінка</Text>
+                  <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('Ваша оцінка')}</Text>
                   <View
                     style={styles.stars}
                     onLayout={({ nativeEvent }) => setStarSize(Math.max(0, (nativeEvent.layout.width - 4 * 8) / 5))}
                     accessibilityRole="radiogroup"
-                    accessibilityLabel="Оцінка застосунку від 1 до 5 зірок"
+                    accessibilityLabel={tr('Оцінка застосунку від 1 до 5 зірок')}
                   >
                     {[1, 2, 3, 4, 5].map((value) => (
                       <Pressable
                         key={value}
                         ref={value === 1 ? firstStar : undefined}
                         accessibilityRole="radio"
-                        accessibilityLabel={`${value} з 5`}
+                        accessibilityLabel={`${value} ${tr('з 5')}`}
                         accessibilityState={{ checked: rating === value, disabled: isSubmitting }}
                         disabled={isSubmitting}
                         onPress={() => {
@@ -241,7 +243,7 @@ export default function FeedbackScreen({ navigation }) {
                 </View>
               ) : (
                 <View style={styles.field}>
-                  <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>Email або телефон</Text>
+                  <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('Email або телефон')}</Text>
                   <TextInput
                     ref={replyInput}
                     value={replyContact}
@@ -254,8 +256,8 @@ export default function FeedbackScreen({ navigation }) {
                     onBlur={() => setFocusedField(null)}
                     placeholder="name@example.com"
                     placeholderTextColor={theme.text2}
-                    accessibilityLabel="Контакт для відповіді"
-                    accessibilityHint={errors.replyContact || 'Введіть ваш email або номер телефону.'}
+                    accessibilityLabel={tr('Контакт для відповіді')}
+                    accessibilityHint={tr(errors.replyContact) || tr('Введіть ваш email або номер телефону.')}
                     maxLength={254}
                     autoCapitalize="none"
                     autoCorrect={false}
@@ -271,7 +273,7 @@ export default function FeedbackScreen({ navigation }) {
 
               <View style={styles.field}>
                 <View style={styles.messageLabel}>
-                  <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>Повідомлення</Text>
+                  <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('Повідомлення')}</Text>
                   <Text style={[styles.counter, { color: theme.text2, fontFamily: theme.fonts.body }]}>{message.length} / 1000</Text>
                 </View>
                 <TextInput
@@ -284,10 +286,10 @@ export default function FeedbackScreen({ navigation }) {
                   }}
                   onFocus={() => setFocusedField('message')}
                   onBlur={() => setFocusedField(null)}
-                  placeholder={selectedTopic.placeholder}
+                  placeholder={tr(selectedTopic.placeholder)}
                   placeholderTextColor={theme.text2}
-                  accessibilityLabel="Повідомлення"
-                  accessibilityHint={errors.message || 'Від 10 до 1000 символів.'}
+                  accessibilityLabel={tr('Повідомлення')}
+                  accessibilityHint={tr(errors.message) || tr('Від 10 до 1000 символів.')}
                   editable={!isSubmitting}
                   multiline
                   textAlignVertical="top"
@@ -308,9 +310,9 @@ export default function FeedbackScreen({ navigation }) {
                 }]}
               >
                 {isSubmitting ? <ActivityIndicator size="small" color={theme.card} /> : null}
-                <Text style={[styles.submitText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{isSubmitting ? 'Надсилаємо…' : status === 'error' ? 'Спробувати ще раз' : 'Надіслати'}</Text>
+                <Text style={[styles.submitText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{isSubmitting ? tr('Надсилаємо…') : status === 'error' ? tr('Спробувати ще раз') : tr('Надіслати')}</Text>
               </Pressable>
-              {!selectedCity ? <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" style={styles.chooseCity}><Text style={[styles.chooseCityText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Обрати місто</Text></Pressable> : null}
+              {!selectedCity ? <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" style={styles.chooseCity}><Text style={[styles.chooseCityText, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('Обрати місто')}</Text></Pressable> : null}
             </View>
           </View>
         </ScrollView>

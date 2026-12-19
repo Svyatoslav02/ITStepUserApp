@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, { memo } from 'react';
 import { View, Text, ScrollView, Image, StyleSheet } from 'react-native';
 import { Feather as Icon } from '@expo/vector-icons';
@@ -8,31 +9,34 @@ import { EmptyState } from '../../../shared/components/StateViews';
 
 const filterIcon = type => ({ concert: 'music', theatre: 'film', exhibition: 'image' }[type] || 'calendar');
 
-const EventCard = memo(({ event, theme }) => (
-  <View style={[s.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
-    {event.image ? <Image source={{ uri: event.image }} style={s.image} accessibilityLabel={event.title || 'Фото події'} /> : null}
-    <View style={s.content}>
-      {event.date ? <View style={s.row}>
-        <Icon name="calendar" size={19} color={theme.red} />
-        <Text style={[s.date, { color: theme.text, fontFamily: theme.fonts.heading }]}>{event.date}</Text>
-      </View> : null}
-      <Text accessibilityRole="header" style={[s.itemTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>
-        {event.title || 'Подія без назви'}
-      </Text>
-      {event.description ? <Text style={[s.desc, { color: theme.text2, fontFamily: theme.fonts.body }]}>{event.description}</Text> : null}
-      {event.address ? <View style={s.row}>
-        <Icon name="map-pin" size={18} color={theme.red} />
-        <Text style={[s.detail, { color: theme.text2, fontFamily: theme.fonts.body }]}>{event.address}</Text>
-      </View> : null}
-      {event.source?.startsWith('https://') && (
-        <Text accessibilityRole="link" onPress={() => openExternalLink(event.source)}
-          style={[s.desc, { color: theme.red, fontFamily: theme.fonts.heading, textDecorationLine: 'underline' }]}>
-          Перевірити афішу
+const EventCard = memo(({ event, theme }) => {
+  const { tr } = useLanguage();
+  return (
+    <View style={[s.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
+      {event.image ? <Image source={{ uri: event.image }} style={s.image} accessibilityLabel={event.title || tr('Фото події')} /> : null}
+      <View style={s.content}>
+        {event.date ? <View style={s.row}>
+          <Icon name="calendar" size={19} color={theme.red} />
+          <Text style={[s.date, { color: theme.text, fontFamily: theme.fonts.heading }]}>{event.date}</Text>
+        </View> : null}
+        <Text accessibilityRole="header" style={[s.itemTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>
+          {event.title || tr('Подія без назви')}
         </Text>
-      )}
+        {event.description ? <Text style={[s.desc, { color: theme.text2, fontFamily: theme.fonts.body }]}>{event.description}</Text> : null}
+        {event.address ? <View style={s.row}>
+          <Icon name="map-pin" size={18} color={theme.red} />
+          <Text style={[s.detail, { color: theme.text2, fontFamily: theme.fonts.body }]}>{event.address}</Text>
+        </View> : null}
+        {event.source?.startsWith('https://') && (
+          <Text accessibilityRole="link" onPress={() => openExternalLink(event.source, tr)}
+            style={[s.desc, { color: theme.red, fontFamily: theme.fonts.heading, textDecorationLine: 'underline' }]}>
+            {tr('Перевірити афішу')}
+          </Text>
+        )}
+      </View>
     </View>
-  </View>
-));
+  );
+});
 
 const getEventTimestamp = (event) => {
   const timestamp = Date.parse(event?.startsAt || '');
@@ -40,6 +44,7 @@ const getEventTimestamp = (event) => {
 };
 
 const EventsScreen = memo(({ events, theme, t, selectedFilter, onFilterChange }) => {
+  const { tr } = useLanguage();
   const now = Date.now();
   const upcomingEvents = (Array.isArray(events) ? events : [])
     .filter((event) => event && typeof event === 'object')
@@ -64,14 +69,14 @@ const EventsScreen = memo(({ events, theme, t, selectedFilter, onFilterChange })
   return (
     <ScrollView contentContainerStyle={s.section} showsVerticalScrollIndicator={false}>
       <View style={s.intro}>
-        <PageIntro title="ПОДІЇ МІСТА" description="Концерти, виставки й вистави. Оберіть, куди піти під час подорожі." theme={theme} />
+        <PageIntro title={tr('ПОДІЇ МІСТА')} description={tr('Концерти, виставки й вистави. Оберіть, куди піти під час подорожі.')} theme={theme} />
       </View>
       {filters.length > 1 && (
         <FilterGrid items={filters} selected={selectedFilter || null} onSelect={onFilterChange} theme={theme} iconSet={Icon} />
       )}
       <View style={s.listHeader}>
-        <Text style={[s.listTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>НАЙБЛИЖЧІ ПОДІЇ</Text>
-        <Text style={[s.count, { color: theme.text2, fontFamily: theme.fonts.heading }]}>Подій: {filteredEvents.length}</Text>
+        <Text style={[s.listTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('НАЙБЛИЖЧІ ПОДІЇ')}</Text>
+        <Text style={[s.count, { color: theme.text2, fontFamily: theme.fonts.heading }]}>{tr('Подій:')} {filteredEvents.length}</Text>
       </View>
       {filteredEvents.length === 0
         ? <EmptyState message={t.noEvents} theme={theme} framed={false} />

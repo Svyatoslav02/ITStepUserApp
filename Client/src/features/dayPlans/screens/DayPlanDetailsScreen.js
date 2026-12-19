@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,6 +25,7 @@ import {
 } from '../../cities/services/cityService';
 
 import {
+  displayPlanTitle,
   getCoordinates,
   getDayPlanStopKey,
   MIN_VISIT_MINUTES,
@@ -48,6 +50,7 @@ function PlanButton({ theme, icon, label, onPress, disabled, primary, compact, a
 }
 
 function DayPlanStop({ stop, index, totalStops, nextStop, theme, moveStop, removeStop, updateVisitMinutes }) {
+  const { tr, language } = useLanguage();
   const [draft, setDraft] = useState(String(stop.visitMinutes));
   const [photoFailed, setPhotoFailed] = useState(false);
   const [timeFocused, setTimeFocused] = useState(false);
@@ -63,7 +66,7 @@ function DayPlanStop({ stop, index, totalStops, nextStop, theme, moveStop, remov
     setDraft(String(value));
     if (value !== stop.visitMinutes) updateVisitMinutes(stop.city, stop.placeId, value);
   };
-  const openMap = () => openPlaceInMaps(stop, stop.city);
+  const openMap = () => openPlaceInMaps(stop, stop.city, tr);
 
   return (
     <View>
@@ -78,31 +81,31 @@ function DayPlanStop({ stop, index, totalStops, nextStop, theme, moveStop, remov
           {stop.address ? <View style={styles.addressRow}><Icon name="map-marker-outline" size={18} color={theme.text2} /><Text style={[styles.address, placeTypography.address, { color: theme.text2, fontFamily: theme.fonts.body }]}>{stop.address}</Text></View> : null}
           <View style={styles.timeRow}>
             <View style={styles.timeLabel}><Icon name="clock-outline" size={20} color={theme.red} />
-              <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>Час на місці</Text></View>
+              <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('Час на місці')}</Text></View>
             <View accessible={false} style={[styles.timeDivider, { backgroundColor: theme.text2 }]} />
-            <Pressable hitSlop={2} onPress={() => timeInput.current?.focus()} accessibilityRole="button" accessibilityLabel={`Змінити час відвідування: ${stop.name}`} style={[styles.timeControl, { borderColor: timeFocused ? theme.red : theme.border, backgroundColor: theme.bg }]}>
+            <Pressable hitSlop={2} onPress={() => timeInput.current?.focus()} accessibilityRole="button" accessibilityLabel={`${tr('Змінити час відвідування')}: ${stop.name}`} style={[styles.timeControl, { borderColor: timeFocused ? theme.red : theme.border, backgroundColor: theme.bg }]}>
               <Icon name="pencil-outline" size={18} color={theme.text2} />
-              <TextInput ref={timeInput} accessibilityLabel={`Час відвідування: ${stop.name}, хвилин`} keyboardType="number-pad" maxLength={3}
+              <TextInput ref={timeInput} accessibilityLabel={`${tr('Час відвідування')}: ${stop.name}, ${tr('хвилин')}`} keyboardType="number-pad" maxLength={3}
                 onFocus={() => setTimeFocused(true)} onBlur={() => { setTimeFocused(false); saveTime(); }} onChangeText={(value) => setDraft(value.replace(/\D/g, ''))} onSubmitEditing={saveTime}
                 returnKeyType="done" selectTextOnFocus value={draft}
                 style={[styles.timeInput, { color: theme.text, fontFamily: theme.fonts.body }]} />
-              <Text style={[styles.minutes, { color: theme.text2, fontFamily: theme.fonts.body }]}>хв</Text>
+              <Text style={[styles.minutes, { color: theme.text2, fontFamily: theme.fonts.body }]}>{tr('хв')}</Text>
             </Pressable>
           </View>
         </View>
         <View style={styles.actions}>
-          <PlanButton theme={theme} compact icon="arrow-up" label="Перемістити зупинку вгору" disabled={index === 0} onPress={() => moveStop(stop.city, stop.placeId, -1)} />
-          <PlanButton theme={theme} compact icon="arrow-down" label="Перемістити зупинку вниз" disabled={index === totalStops - 1} onPress={() => moveStop(stop.city, stop.placeId, 1)} />
+          <PlanButton theme={theme} compact icon="arrow-up" label={tr('Перемістити зупинку вгору')} disabled={index === 0} onPress={() => moveStop(stop.city, stop.placeId, -1)} />
+          <PlanButton theme={theme} compact icon="arrow-down" label={tr('Перемістити зупинку вниз')} disabled={index === totalStops - 1} onPress={() => moveStop(stop.city, stop.placeId, 1)} />
           <PlanButton theme={theme} accent icon="map-marker-outline" label="Google Maps" onPress={openMap} />
-          <PlanButton theme={theme} compact destructive icon="trash-can-outline" label={`Видалити ${stop.name} з плану`} onPress={() => removeStop(stop.city, stop.placeId)} />
+          <PlanButton theme={theme} compact destructive icon="trash-can-outline" label={language === 'en' ? `Remove ${stop.name} from plan` : `Видалити ${stop.name} з плану`} onPress={() => removeStop(stop.city, stop.placeId)} />
         </View>
       </View>
       {nextStop ? <View style={styles.connection}>
         <Icon name="map-marker-distance" size={20} color={theme.red} />
         <Text style={[styles.connectionText, { color: theme.text2, fontFamily: theme.fonts.body }]}>
           {distance === null
-            ? 'Відстань до наступної зупинки невідома'
-            : `До наступної зупинки: ≈ ${formatDistance(distance)} по прямій`}
+            ? tr('Відстань до наступної зупинки невідома')
+            : `${tr('До наступної зупинки')}: ≈ ${formatDistance(distance, language)} ${tr('по прямій')}`}
         </Text>
       </View> : null}
     </View>
@@ -110,6 +113,7 @@ function DayPlanStop({ stop, index, totalStops, nextStop, theme, moveStop, remov
 }
 
 export default function DayPlanDetailsScreen({ navigation, route }) {
+  const { tr, language } = useLanguage();
   const { width } = useWindowDimensions();
   const silhouetteWidth = Math.min(240, (width - 40) * 0.58) * 0.7;
   const { dayPlans, moveDayPlanStopInPlan, removeDayPlanStopFromPlan, updateDayPlanVisitMinutesInPlan, theme, selectedCity } = useContext(AppContext);
@@ -124,15 +128,17 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
     let active = true;
     const stops = JSON.parse(stopKeys);
     Promise.all(stops.map(async ([city, id]) => {
-      try { return [getDayPlanStopKey(city, id), await getPlace(city, id, 'uk')]; }
+      try { return [getDayPlanStopKey(city, id), await getPlace(city, id, language)]; }
       catch { return [getDayPlanStopKey(city, id), null]; }
     })).then((entries) => { if (active) setPlaceDetails(Object.fromEntries(entries)); });
     return () => { active = false; };
-  }, [stopKeys]);
+  }, [stopKeys, language]);
   const displayStops = dayPlan.map((stop) => {
     const details = placeDetails[getDayPlanStopKey(stop.city, stop.placeId)];
     return {
       ...stop,
+      name: details?.name || stop.name,
+      address: details?.address || stop.address,
       coordinates: stop.coordinates ?? getCoordinates(details),
       photo: stop.photo || details?.photos?.find(Boolean),
       description: details?.summary || details?.description,
@@ -140,26 +146,26 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
     };
   });
   const totalMinutes = dayPlan.reduce((sum, stop) => sum + stop.visitMinutes, 0);
-  const duration = [Math.floor(totalMinutes / 60) ? `${Math.floor(totalMinutes / 60)} год` : '', totalMinutes % 60 ? `${totalMinutes % 60} хв` : ''].filter(Boolean).join(' ');
+  const duration = [Math.floor(totalMinutes / 60) ? `${Math.floor(totalMinutes / 60)} ${tr('год')}` : '', totalMinutes % 60 ? `${totalMinutes % 60} ${tr('хв')}` : ''].filter(Boolean).join(' ');
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
 
       <CityHeader city={selectedCity} navigation={navigation} />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-        <PlanButton theme={theme} icon="arrow-left" label="Мої плани" primary onPress={() => navigation.goBack()} />
+        <PlanButton theme={theme} icon="arrow-left" label={tr('Мої плани')} primary onPress={() => navigation.goBack()} />
         <View style={styles.intro}>
           {dayPlan.length > 0 && selectedCity === 'Івано-Франківськ' ? <Image source={require('../../../../assets/ivano-frankivsk-silhouette.png')} style={[styles.citySilhouette, { width: silhouetteWidth, height: silhouetteWidth * 989 / 1590 }]} resizeMode="contain" aria-hidden /> : null}
-          <PageIntro title={plan?.title || "ПЛАН НЕДОСТУПНИЙ"} description={plan?.date ? `Дата подорожі: ${plan.date.split("-").reverse().join(".")}` : "Зберіть місця, які хочете відвідати, у зручному порядку."} theme={theme} />
+          <PageIntro title={displayPlanTitle(plan, tr) || tr('ПЛАН НЕДОСТУПНИЙ')} description={plan?.date ? `${tr('Дата подорожі')}: ${plan.date.split('-').reverse().join('.')}` : tr('Зберіть місця, які хочете відвідати, у зручному порядку.')} theme={theme} />
         </View>
         {dayPlan.length ? <>
           <View style={[styles.summary, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
-            <View style={styles.summaryItem}><Icon name="map-marker-outline" size={26} color={theme.red} /><View style={styles.summaryContent}><Text style={[styles.summaryLabel, { color: theme.text2, fontFamily: theme.fonts.body }]}>Зупинок</Text><Text style={[styles.summaryValue, { color: theme.text, fontFamily: theme.fonts.heading }]}>{dayPlan.length}</Text></View></View>
+            <View style={styles.summaryItem}><Icon name="map-marker-outline" size={26} color={theme.red} /><View style={styles.summaryContent}><Text style={[styles.summaryLabel, { color: theme.text2, fontFamily: theme.fonts.body }]}>{tr('Зупинок')}</Text><Text style={[styles.summaryValue, { color: theme.text, fontFamily: theme.fonts.heading }]}>{dayPlan.length}</Text></View></View>
             <View style={[styles.summaryDivider, { backgroundColor: theme.border }]} />
-            <View style={styles.summaryItem}><Icon name="clock-outline" size={26} color={theme.red} /><View style={styles.summaryContent}><Text style={[styles.summaryLabel, { color: theme.text2, fontFamily: theme.fonts.body }]}>Час на місцях</Text><Text style={[styles.summaryValue, { color: theme.text, fontFamily: theme.fonts.heading }]}>{duration}</Text></View></View>
+            <View style={styles.summaryItem}><Icon name="clock-outline" size={26} color={theme.red} /><View style={styles.summaryContent}><Text style={[styles.summaryLabel, { color: theme.text2, fontFamily: theme.fonts.body }]}>{tr('Час на місцях')}</Text><Text style={[styles.summaryValue, { color: theme.text, fontFamily: theme.fonts.heading }]}>{duration}</Text></View></View>
           </View>
           <View style={styles.route}>
-            <Text style={[styles.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>ВАШ МАРШРУТ</Text>
+            <Text style={[styles.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('ВАШ МАРШРУТ')}</Text>
             <View style={styles.list}>
               {displayStops.map((stop, index) => (
                 <DayPlanStop
@@ -176,12 +182,12 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
               ))}
             </View>
           </View>
-          <PlanButton theme={theme} icon="plus" label="Додати місця" onPress={() => navigation.popTo('Main', { screen: 'Places' })} />
+          <PlanButton theme={theme} icon="plus" label={tr('Додати місця')} onPress={() => navigation.popTo('Main', { screen: 'Places' })} />
         </> : <View style={[styles.empty, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
           <Icon name="calendar-outline" size={36} color={theme.red} />
-          <Text style={[styles.emptyTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{plan ? 'СПЛАНУЙТЕ СВІЙ ДЕНЬ' : 'ЦЕЙ ПЛАН НЕ ЗНАЙДЕНО'}</Text>
-          <Text style={[styles.emptyText, { color: theme.text2, fontFamily: theme.fonts.body }]}>{plan ? 'Додайте місця, які хочете відвідати. Тут можна змінити їхній порядок і час на кожній зупинці.' : 'Поверніться до списку та оберіть інший план.'}</Text>
-          <PlanButton theme={theme} icon="plus" label="Знайти місця" primary onPress={() => navigation.popTo('Main', { screen: 'Places' })} />
+          <Text style={[styles.emptyTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{plan ? tr('СПЛАНУЙТЕ СВІЙ ДЕНЬ') : tr('ЦЕЙ ПЛАН НЕ ЗНАЙДЕНО')}</Text>
+          <Text style={[styles.emptyText, { color: theme.text2, fontFamily: theme.fonts.body }]}>{plan ? tr('Додайте місця, які хочете відвідати. Тут можна змінити їхній порядок і час на кожній зупинці.') : tr('Поверніться до списку та оберіть інший план.')}</Text>
+          <PlanButton theme={theme} icon="plus" label={tr('Знайти місця')} primary onPress={() => navigation.popTo('Main', { screen: 'Places' })} />
         </View>}
       </ScrollView>
     </SafeAreaView>

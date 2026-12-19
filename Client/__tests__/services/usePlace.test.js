@@ -46,3 +46,21 @@ test('ignores an old response after switching to a different place', async () =>
   await act(async () => resolveOldRequest({ id: 1 }));
   expect(result.current.place).toEqual({ id: 2 });
 });
+
+test('keeps the same place mounted while its translation loads and clears it for another city', async () => {
+  let resolveEnglish;
+  getPlace.mockResolvedValueOnce({ id: 1, name: 'Музей' })
+    .mockImplementationOnce(() => new Promise((resolve) => { resolveEnglish = resolve; }))
+    .mockResolvedValueOnce({ id: 1, name: 'Cafe' });
+  const { result, rerender } = renderHook(({ city, lang }) => usePlace(city, 1, lang), {
+    initialProps: { city: 'A', lang: 'uk' },
+  });
+  await waitFor(() => expect(result.current.place?.name).toBe('Музей'));
+  rerender({ city: 'A', lang: 'en' });
+  expect(result.current).toMatchObject({ place: { name: 'Музей' }, isLoading: false });
+  await act(async () => resolveEnglish({ id: 1, name: 'Museum' }));
+  expect(result.current.place.name).toBe('Museum');
+  rerender({ city: 'B', lang: 'en' });
+  expect(result.current).toMatchObject({ place: null, isLoading: true });
+  await waitFor(() => expect(result.current.place?.name).toBe('Cafe'));
+});

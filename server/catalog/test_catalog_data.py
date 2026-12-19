@@ -34,6 +34,36 @@ class CatalogDataTests(TestCase):
         record = next(place for place in places if place["id"] == 1)
         self.assertEqual(record["community"], {"count": 1, "rating": 5, "preview": "Тест"})
 
+    def test_english_guides_keep_place_ids_photos_and_event_times(self):
+        for city, guide in self.catalog["cities"].items():
+            params = {"city": city, "lang": "en-GB"}
+            history = self.client.get("/api/history/", params).json()
+            events = self.client.get("/api/city-content/", params).json()["events"]
+            self.assertEqual(len(history), len(guide["history"]["uk"]))
+            self.assertEqual([event["startsAt"] for event in events],
+                             [event["startsAt"] for event in guide["events"]["uk"]])
+            for item in history + events:
+                self.assertNotRegex(item["title"] + (item.get("text") or item["description"]), r"[А-Яа-яієїІЄЇ]")
+            for section in ("places", "hotels"):
+                path = f"/api/{section}/"
+                original = self.client.get(path, {"city": city}).json()
+                localized = self.client.get(path, params).json()
+                self.assertEqual([row["id"] for row in original], [row["id"] for row in localized])
+                for uk, en in zip(original, localized):
+                    with self.subTest(city=city, place=uk["id"]):
+                        self.assertNotIn("translations", en)
+                        self.assertNotIn("translations", uk)
+                        self.assertEqual(uk["photos"], en["photos"])
+                        self.assertEqual(len(en["photos"]), len(set(en["photos"])))
+                        self.assertEqual(en["coordinates"], uk["coordinates"])
+                        for key in ("name", "summary", "description", "address", "workingHours"):
+                            if uk.get(key):
+                                self.assertTrue(en[key].strip())
+                                self.assertNotRegex(en[key], r"[А-Яа-яієїІЄЇ]")
+                        self.assertNotEqual(uk["description"], en["description"])
+                        detail = self.client.get("/api/place/", {**params, "id": en["id"]}).json()
+                        self.assertEqual(detail, en)
+
     def test_five_complete_city_guides_without_seeded_google_content(self):
         cities = self.client.get("/api/cities/").json()
         self.assertEqual([city["slug"] for city in cities], [
@@ -84,6 +114,12 @@ class CatalogDataTests(TestCase):
                             self.assertEqual(row[field], records[row["id"]][field])
                         self.assertNotEqual(row["summary"].strip(), row["description"].strip())
                         self.assertTrue(row["photos"])
+                        self.assertEqual(len(row["photos"]), len(set(row["photos"])))
+                        sources = row.get("photoSources", {})
+                        self.assertEqual(set(sources), set(row["photos"][1:]))
+                        for source_url in sources.values():
+                            self.assertEqual(urlsplit(source_url).scheme, "https")
+                            self.assertTrue(urlsplit(source_url).hostname)
                         for photo in row["photos"]:
                             url = urlsplit(photo)
                             self.assertEqual(url.scheme, "https")

@@ -16,9 +16,9 @@ def _number(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def _fetch_weather(latitude, longitude, key):
+def _fetch_weather(latitude, longitude, key, language="uk"):
     query = urlencode({
-        "lat": latitude, "lon": longitude, "units": "metric", "lang": "uk", "appid": key,
+        "lat": latitude, "lon": longitude, "units": "metric", "lang": language, "appid": key,
     })
     # Keep the authenticated request on this host and never forward provider errors.
     connection = HTTPSConnection("api.openweathermap.org", timeout=5)
@@ -49,7 +49,7 @@ def _fetch_weather(latitude, longitude, key):
         connection.close()
 
 
-def current_weather(city):
+def current_weather(city, language="uk"):
     key = settings.OPENWEATHER_API_KEY
     if not key or hashlib.sha256(key.lower().encode()).hexdigest() == LEAKED_KEY_SHA256:
         return None
@@ -64,14 +64,14 @@ def current_weather(city):
         return None
 
     # Only catalog cities can spend the quota. Limit retries even during an outage.
-    cache_key = f"weather:{city.pk}:{latitude}:{longitude}"
+    cache_key = f"weather:{language}:{city.pk}:{latitude}:{longitude}"
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
     if not cache.add(f"{cache_key}:request", True, timeout=10):
         return None
 
-    result = _fetch_weather(latitude, longitude, key)
+    result = _fetch_weather(latitude, longitude, key, language)
     if result is not None:
         cache.set(cache_key, result, timeout=600)
     return result

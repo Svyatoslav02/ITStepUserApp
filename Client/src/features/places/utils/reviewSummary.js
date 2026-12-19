@@ -1,4 +1,7 @@
-export default function reviewSummary({ rating, count }) {
+export default function reviewSummary({ rating, count }, language = 'uk') {
+  if (language === 'en') {
+    return `${rating.toLocaleString('en-GB')} / 5 · ${count} ${count === 1 ? 'review' : 'reviews'}`;
+  }
   const last = count % 10;
   const teens = count % 100 >= 11 && count % 100 <= 14;
   let noun = 'відгуків';

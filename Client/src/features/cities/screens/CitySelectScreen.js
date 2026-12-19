@@ -2,7 +2,6 @@ import React, { useContext, useRef, useState } from 'react';
 import {
   FlatList,
   Pressable,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -19,8 +18,6 @@ import {
   LoadingState,
 } from '../../../shared/components/StateViews';
 
-import colors from '../../../shared/theme/theme';
-
 import CityHeader from '../components/CityHeader';
 import PageIntro from '../../../shared/components/PageIntro';
 import CitySelectBackdrop from '../components/CitySelectBackdrop';
@@ -36,8 +33,8 @@ function CityOption({ city, onSelect, disabled, isSelecting, fontSize, theme }) 
       accessibilityState={{ disabled, busy: isSelecting }}
       style={({ pressed }) => {
         const down = pressed || isSelecting;
-        return [styles.cityCard, styles.cityButton, {
-          backgroundColor: theme.card,
+        return [cityStyles.cityButton, {
+          backgroundColor: theme.card, borderColor: theme.border,
           boxShadow: down ? '0px 0px 0px transparent' : `3px 3px 0px ${theme.border}`,
           transform: [{ translateX: down ? 3 : 0 }, { translateY: down ? 3 : 0 }],
         }];
@@ -47,7 +44,7 @@ function CityOption({ city, onSelect, disabled, isSelecting, fontSize, theme }) 
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.75}
-        style={[styles.cityName, { fontFamily: theme.fonts.heading, fontSize }]}
+        style={[cityStyles.cityName, { color: theme.text, fontFamily: theme.fonts.heading, fontSize }]}
       >
         {city.toLocaleUpperCase('uk-UA')}
       </Text>
@@ -58,6 +55,7 @@ function CityOption({ city, onSelect, disabled, isSelecting, fontSize, theme }) 
 
 export default function CitySelectScreen({ navigation }) {
   const { theme, setSelectedCity } = useContext(AppContext);
+  const styles = React.useMemo(() => createStyles(theme), [theme]);
   const { cities, isLoading, error, retry } = useCities();
   const { width, height } = useWindowDimensions();
   const heroHeight = Math.min(260, width * 0.6, height * 0.4);
@@ -104,7 +102,7 @@ export default function CitySelectScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
+
       <CitySelectBackdrop height={heroHeight} theme={theme} />
       <CityHeader navigation={navigation} />
       <FlatList
@@ -164,20 +162,22 @@ export default function CitySelectScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   screen: { flex: 1, minHeight: 0, backgroundColor: colors.bg },
   list: { flex: 1, minHeight: 0 },
   content: { width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 40 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', marginTop: 32, marginBottom: 16 },
   sectionLabel: { backgroundColor: colors.accent, paddingHorizontal: 10, paddingVertical: 2 },
-  sectionTitle: { color: colors.text, fontSize: 25, lineHeight: 32, includeFontPadding: false },
+  sectionTitle: { color: colors.onAccent, fontSize: 25, lineHeight: 32, includeFontPadding: false },
   rule: { flex: 1, height: 2, backgroundColor: colors.border },
   search: { flexDirection: 'row', alignItems: 'center', borderWidth: 2, borderColor: colors.border, paddingHorizontal: 16, minHeight: 56, marginBottom: 16 },
   searchInput: { flex: 1, minWidth: 0, color: colors.text, fontSize: 20, paddingVertical: 14, marginLeft: 12 },
-  cityCard: { borderWidth: 2, borderColor: colors.border, marginBottom: 12 },
-  cityButton: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingHorizontal: 16, paddingVertical: 12 },
-  cityName: { flex: 1, color: colors.text, marginRight: 12, includeFontPadding: false },
   empty: { paddingVertical: 8 },
   emptyText: { fontSize: 20, lineHeight: 24 },
   selectionError: { color: colors.text, fontSize: 15, lineHeight: 22, marginBottom: 20 },
+});
+
+const cityStyles = StyleSheet.create({
+  cityButton: { borderWidth: 2, marginBottom: 12, flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingHorizontal: 16, paddingVertical: 12 },
+  cityName: { flex: 1, marginRight: 12, includeFontPadding: false },
 });

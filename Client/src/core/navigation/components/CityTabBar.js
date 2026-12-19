@@ -20,15 +20,15 @@ export default function CityTabBar({ state, descriptors, navigation }) {
   const showLabels = width >= 360 && fontScale <= 1.25;
 
   return (
-    <View style={[styles.bar, { backgroundColor: theme.bg, paddingBottom: Math.max(insets.bottom, 6) }]}>
+    <View style={[styles.bar, { backgroundColor: theme.bg, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 6) }]}>
       <View style={styles.items}>
         {state.routes.map((route, index) => {
           if (!ICONS[route.name]) return null;
           const selected = state.index === index;
           const isPlan = route.name === 'DayPlan';
           const { options } = descriptors[route.key];
-          const color = isPlan ? '#FFFFFF' : theme.text;
-          const iconColor = isPlan ? '#FFFFFF' : selected ? theme.red : theme.text;
+          const color = isPlan ? (selected ? theme.onRed : theme.card) : theme.text;
+          const iconColor = isPlan ? color : selected ? theme.red : theme.text;
 
           const onPress = () => {
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -64,7 +64,7 @@ export default function CityTabBar({ state, descriptors, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  bar: { paddingTop: 6, paddingHorizontal: 8, borderTopWidth: 2, borderTopColor: '#111111' },
+  bar: { paddingTop: 6, paddingHorizontal: 8, borderTopWidth: 2 },
   items: { flexDirection: 'row', width: '100%', maxWidth: 560, alignSelf: 'center' },
   tab: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
   button: { alignItems: 'center', justifyContent: 'center', paddingVertical: 4 },

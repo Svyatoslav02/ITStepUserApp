@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AppContext from '../../../core/context/AppContext';
@@ -41,8 +41,8 @@ function PlanButton({ theme, icon, label, onPress, disabled, primary, compact, a
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [styles.button, compact && styles.iconButton, raised(theme, pressed, accent ? theme.red : primary || destructive ? theme.text : theme.card, primary || destructive ? theme.red : theme.border), disabled && styles.disabled]}>
-      <Icon name={icon} size={compact ? 19 : 20} color={primary || accent || destructive ? '#FFFFFF' : theme.text} />
-      {!compact ? <Text style={[styles.buttonText, { color: primary || accent ? '#FFFFFF' : theme.text, fontFamily: theme.fonts.heading }]}>{label}</Text> : null}
+      <Icon name={icon} size={compact ? 19 : 20} color={accent ? theme.onRed : primary || destructive ? theme.card : theme.text} />
+      {!compact ? <Text style={[styles.buttonText, { color: accent ? theme.onRed : primary || destructive ? theme.card : theme.text, fontFamily: theme.fonts.heading }]}>{label}</Text> : null}
     </Pressable>
   );
 }
@@ -144,7 +144,7 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
+
       <CityHeader city={selectedCity} navigation={navigation} />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         <PlanButton theme={theme} icon="arrow-left" label="Мої плани" primary onPress={() => navigation.goBack()} />

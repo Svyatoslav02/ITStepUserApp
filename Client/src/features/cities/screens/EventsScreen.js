@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { View, Text, ScrollView, Image, StyleSheet } from 'react-native';
 import { Feather as Icon } from '@expo/vector-icons';
+import { openExternalLink } from '../../../shared/utils/placeActions';
 import PageIntro from '../../../shared/components/PageIntro';
 import RaisedPressable from '../../../shared/components/RaisedPressable';
 import { EmptyState } from '../../../shared/components/StateViews';
@@ -23,6 +24,12 @@ const EventCard = memo(({ event, theme }) => (
         <Icon name="map-pin" size={18} color={theme.red} />
         <Text style={[s.detail, { color: theme.text2, fontFamily: theme.fonts.body }]}>{event.address}</Text>
       </View> : null}
+      {event.source?.startsWith('https://') && (
+        <Text accessibilityRole="link" onPress={() => openExternalLink(event.source)}
+          style={[s.desc, { color: theme.red, fontFamily: theme.fonts.heading, textDecorationLine: 'underline' }]}>
+          Перевірити афішу
+        </Text>
+      )}
     </View>
   </View>
 ));

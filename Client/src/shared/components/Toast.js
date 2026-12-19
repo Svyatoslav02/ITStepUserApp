@@ -30,13 +30,13 @@ export default function Toast({ notice, onDismiss, theme }) {
   return (
     <View style={styles.overlay}>
       <Animated.View accessibilityRole={error ? 'alert' : undefined} accessibilityLiveRegion="polite" style={[styles.toast, {
-        backgroundColor: theme.text, borderColor: theme.border, boxShadow: `3px 3px 0px ${error ? theme.red : theme.accent}`,
+        backgroundColor: theme.dark ? theme.card : theme.text, borderColor: theme.border, boxShadow: `3px 3px 0px ${error ? theme.red : theme.accent}`,
         opacity: progress, transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) }],
       }]}>
         <MaterialCommunityIcons name={error ? 'alert-circle-outline' : 'check-circle-outline'} size={23} color={error ? theme.red : theme.accent} />
-        <Text style={[styles.message, { fontFamily: theme.fonts.body }]}>{notice.message}</Text>
+        <Text style={[styles.message, { color: theme.dark ? theme.text : theme.card, fontFamily: theme.fonts.body }]}>{notice.message}</Text>
         <Pressable onPress={() => close.current()} accessibilityRole="button" accessibilityLabel="Закрити повідомлення" style={styles.close}>
-          <MaterialCommunityIcons name="close" size={20} color="#FFFFFF" />
+          <MaterialCommunityIcons name="close" size={20} color={theme.dark ? theme.text : theme.card} />
         </Pressable>
       </Animated.View>
     </View>
@@ -46,6 +46,6 @@ export default function Toast({ notice, onDismiss, theme }) {
 const styles = StyleSheet.create({
   overlay: { pointerEvents: 'box-none', position: 'absolute', top: 8, left: 0, right: 0, paddingHorizontal: 20, zIndex: 20 },
   toast: { width: '100%', maxWidth: 520, alignSelf: 'center', borderWidth: 2, paddingLeft: 12, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  message: { flex: 1, minWidth: 0, color: '#FFFFFF', fontSize: 14, lineHeight: 20 },
+  message: { flex: 1, minWidth: 0, fontSize: 14, lineHeight: 20 },
   close: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

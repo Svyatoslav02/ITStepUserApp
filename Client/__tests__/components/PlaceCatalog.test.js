@@ -4,9 +4,11 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import AppContext from '../../src/core/context/AppContext';
 import FavoritesScreen from '../../src/features/favorites/screens/FavoritesScreen';
 import PlaceDetailsScreen from '../../src/features/places/screens/PlaceDetailsScreen';
+import { getPlaceReviews } from '../../src/features/cities/services/cityService';
 import usePlace from '../../src/features/places/hooks/usePlace';
 import theme from '../../src/shared/theme/theme';
 
+jest.mock('../../src/features/cities/services/cityService', () => ({ getPlaceReviews: jest.fn() }));
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: () => null }));
 jest.mock('../../src/features/cities/components/CityHeader', () => () => null);
 jest.mock('../../src/features/dayPlans/components/PlanPickerModal', () => () => null);
@@ -47,25 +49,57 @@ function openDetails(fields) {
 }
 
 test('a minimal place does not acquire fictional reviews or empty sections', () => {
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
   openDetails({ reviewCount: 0, contacts: [], workingHours: ' ' });
+  fireEvent.press(screen.getByText('Відгуки в Google Maps'));
+  expect(decodeURIComponent(openURL.mock.calls[0][0])).toContain('query=Музей, Київ');
+  expect(getPlaceReviews).not.toHaveBeenCalled();
   expect(screen.queryByText('ВІДГУКИ')).toBeNull();
   expect(screen.queryByText('КОНТАКТИ')).toBeNull();
   expect(screen.queryByText('ГОДИНИ РОБОТИ')).toBeNull();
 });
 
-test('details show the total count, supplied reviews and usable contacts', () => {
+test('details show Google reviews on demand with their author, source and usable contacts', async () => {
   const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
   openDetails({
     contacts: ['Каса · +380 44 123 45 67', 'museum.example.org'],
     workingHours: 'Вт–нд 10:00–18:00',
-    reviewCount: 7,
-    reviews: [{ author: 'Оксана', text: 'Цікава виставка' }],
+    googleReviewsEnabled: true,
+    reviews: [{ author: 'Гість', text: 'Старий коментар' }],
   });
-  expect(screen.getByText('Відгуків: 7')).toBeOnTheScreen();
-  expect(screen.getByText('«Цікава виставка»')).toBeOnTheScreen();
+  expect(screen.queryByText(/Старий коментар/)).toBeNull();
+  expect(getPlaceReviews).not.toHaveBeenCalled();
+  getPlaceReviews.mockResolvedValueOnce({
+    ratingCount: 7, rating: 4.6, url: 'https://example.org/reviews',
+    reviews: [{
+      authorAttribution: { displayName: 'Оксана', uri: 'https://example.org/profile' },
+      text: { text: 'Цікава виставка' }, rating: 5,
+    }],
+    attributions: [{ provider: 'Партнер', providerUri: 'https://example.org/source' }],
+  });
+  fireEvent.press(screen.getByText('Показати відгуки'));
+  expect(await screen.findByText('Цікава виставка')).toBeOnTheScreen();
+  expect(getPlaceReviews).toHaveBeenCalledWith('Київ', 1);
+  expect(screen.getByText(/Оцінок 7/)).toBeOnTheScreen();
+  fireEvent.press(screen.getByText('Оксана'));
+  expect(openURL).toHaveBeenCalledWith('https://example.org/profile');
+  fireEvent.press(screen.getByText('Партнер'));
+  expect(openURL).toHaveBeenCalledWith('https://example.org/source');
+  fireEvent.press(screen.getByText('Усі відгуки в Google Maps'));
+  expect(openURL).toHaveBeenCalledWith('https://example.org/reviews');
   expect(screen.getByText('Вт–нд 10:00–18:00')).toBeOnTheScreen();
   fireEvent.press(screen.getByText('Каса · +380 44 123 45 67'));
   expect(openURL).toHaveBeenCalledWith('tel:+380441234567');
   fireEvent.press(screen.getByText('museum.example.org'));
   expect(openURL).toHaveBeenCalledWith('https://museum.example.org');
+});
+
+test('review failures leave the place usable and allow retry without fake ratings', async () => {
+  getPlaceReviews.mockRejectedValueOnce(new Error('provider detail')).mockResolvedValueOnce({ reviews: [] });
+  openDetails({ googleReviewsEnabled: true });
+  fireEvent.press(screen.getByText('Показати відгуки'));
+  fireEvent.press(await screen.findByText('Повторити'));
+  expect(await screen.findByText(/ще немає доступних відгуків/)).toBeOnTheScreen();
+  expect(screen.queryByText(/provider detail/)).toBeNull();
+  expect(screen.queryByText(/Оцінок/)).toBeNull();
 });

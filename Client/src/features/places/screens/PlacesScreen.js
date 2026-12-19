@@ -95,8 +95,8 @@ const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, 
             accessibilityState={{ selected: isInDayPlan, disabled: !onToggleDayPlan }}
             style={({ pressed }) => [s.cardButton, { backgroundColor: isInDayPlan ? theme.text : theme.red }, raisedStyle(pressed, theme, isInDayPlan ? theme.red : theme.border), !onToggleDayPlan && s.disabled]}
           >
-            <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color="#FFFFFF" />
-            <Text style={[s.cardButtonText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
+            <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color={isInDayPlan ? theme.card : theme.onRed} />
+            <Text style={[s.cardButtonText, { color: isInDayPlan ? theme.card : theme.onRed, fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
           </Pressable>
         </View>
         <View style={s.cardFooter}>
@@ -166,8 +166,8 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
             accessibilityState={{ selected: activeFilter === filter.id }}
             style={({ pressed }) => [s.filter, { backgroundColor: activeFilter === filter.id ? theme.text : theme.card }, raisedStyle(pressed, theme, activeFilter === filter.id ? theme.red : theme.border)]}
           >
-            <Icon name={filter.icon} size={21} color={activeFilter === filter.id ? '#FFFFFF' : theme.text} />
-            <Text style={[s.filterText, { color: activeFilter === filter.id ? '#FFFFFF' : theme.text, fontFamily: theme.fonts.heading }]}>{filter.name}</Text>
+            <Icon name={filter.icon} size={21} color={activeFilter === filter.id ? theme.card : theme.text} />
+            <Text style={[s.filterText, { color: activeFilter === filter.id ? theme.card : theme.text, fontFamily: theme.fonts.heading }]}>{filter.name}</Text>
           </Pressable>
         ))}
       </ScrollView>

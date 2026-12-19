@@ -6,13 +6,14 @@ import AppContext from '../../../core/context/AppContext';
 export default function CityLabel({ city, expanded }) {
   const { theme } = useContext(AppContext);
   const { width } = useWindowDimensions();
-  const compact = width < 415 && city?.length > 12;
+  const compact = (width < 480 && city?.length > 12) || (width < 395 && city?.length > 6);
+  const showPin = expanded || width >= 370;
 
   return (
     <View style={styles.row}>
-      <View style={[styles.pin, { backgroundColor: theme.accent, borderColor: theme.border }]}>
-        <MaterialCommunityIcons name="map-marker" size={28} color={theme.text} />
-      </View>
+      {showPin && <View style={[styles.pin, { backgroundColor: theme.accent, borderColor: theme.border }]}>
+        <MaterialCommunityIcons name="map-marker" size={28} color={theme.onAccent} />
+      </View>}
       <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.name, compact && styles.compact, { color: theme.text, fontFamily: theme.fonts.heading }]}>
         {city?.toLocaleUpperCase('uk-UA')}
       </Text>

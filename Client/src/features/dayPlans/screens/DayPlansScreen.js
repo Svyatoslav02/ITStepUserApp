@@ -7,7 +7,6 @@ import React, {
 import {
   Modal,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -103,7 +102,7 @@ export default function DayPlansScreen({
   return <SafeAreaView edges={['top']} style={[styles.container, {
     backgroundColor: theme.bg
   }]}>
-    <StatusBar barStyle="dark-content" />
+
 
     <CityHeader city={selectedCity} navigation={navigation} />
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -270,7 +269,7 @@ export default function DayPlansScreen({
                 selected: isSelected
               }}>
                 <Text style={[styles.calendarDayText, {
-                  color: isSelected ? theme.favBtnText : theme.text
+                  color: isSelected ? theme.onAccent : theme.text
                 }]}>
                   {day}
                 </Text>
@@ -357,8 +356,8 @@ const createStyles = (theme) => StyleSheet.create({
     marginVertical: 10,
     borderRadius: 0,
     borderWidth: 2,
-    borderColor: "#111111",
-    boxShadow: "4px 4px 0px #111111"
+    borderColor: theme.border,
+    boxShadow: `4px 4px 0px ${theme.border}`
   },
   sectionTitle: {
     fontSize: 24,
@@ -404,8 +403,8 @@ const createStyles = (theme) => StyleSheet.create({
     padding: 14,
     borderRadius: 0,
     borderWidth: 2,
-    borderColor: "#111111",
-    boxShadow: "4px 4px 0px #111111"
+    borderColor: theme.border,
+    boxShadow: `4px 4px 0px ${theme.border}`
   },
   planMain: {
     flexDirection: 'row',
@@ -462,8 +461,8 @@ const createStyles = (theme) => StyleSheet.create({
     padding: 22,
     borderRadius: 0,
     borderWidth: 2,
-    borderColor: "#111111",
-    boxShadow: "4px 4px 0px #111111"
+    borderColor: theme.border,
+    boxShadow: `4px 4px 0px ${theme.border}`
   },
   dialogTitle: {
     fontSize: 20,
@@ -499,7 +498,7 @@ const createStyles = (theme) => StyleSheet.create({
     fontSize: 18
   },
   deleteConfirmText: {
-    color: '#ffffff',
+    color: theme.onRed,
     fontFamily: theme.fonts.heading,
     fontSize: 18
   },
@@ -540,8 +539,8 @@ const createStyles = (theme) => StyleSheet.create({
     padding: 18,
     borderRadius: 0,
     borderWidth: 2,
-    borderColor: "#111111",
-    boxShadow: "4px 4px 0px #111111"
+    borderColor: theme.border,
+    boxShadow: `4px 4px 0px ${theme.border}`
   },
   calendarHeader: {
     flexDirection: 'row',

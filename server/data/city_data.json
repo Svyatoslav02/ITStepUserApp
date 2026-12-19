@@ -40,7 +40,7 @@
             "id": 1,
             "name": "Ресторан «Десятка»",
             "category": "food",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.9200388,
               "longitude": 24.7118453
@@ -48,7 +48,7 @@
             "contacts": "+380 50 373 82 02",
             "workingHours": "Щодня 11:00–22:00",
             "description": "Ресторан народної кухні на вулиці Шашкевича, неподалік від площі Міцкевича.",
-            "rating": 4.7,
+            "rating": null,
             "photos": [
               "https://beerclub10.if.ua/wp-content/uploads/2024/11/IMG_3078-44.webp"
             ],
@@ -76,7 +76,7 @@
             "id": 3,
             "name": "Ambasada",
             "category": "food",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.9207924,
               "longitude": 24.7115394
@@ -84,7 +84,7 @@
             "contacts": "+380 67 111 66 00",
             "workingHours": "Щодня 11:00–23:00",
             "description": "Стильний ресторан із вишуканою кухнею, коктейлями та вегетаріанськими стравами в центрі міста.",
-            "rating": 4.8,
+            "rating": null,
             "photos": [
               "https://lh3.googleusercontent.com/p/AF1QipNz_cz4PBkrb5pS8JgrCm-1NKqScXNzzrxh9-gz=s1360-w1360-h1020-rw"
             ],
@@ -112,7 +112,7 @@
             "id": 5,
             "name": "Івано-Франківська ратуша",
             "category": "culture",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.9227528,
               "longitude": 24.710378
@@ -120,7 +120,7 @@
             "contacts": "Краєзнавчий музей · +380 342 75 00 26",
             "workingHours": "Оглядовий майданчик · вт–нд 10:00–19:00, останній підйом о 18:30",
             "description": "У ратуші на площі Ринок працює краєзнавчий музей. З оглядового майданчика видно старе місто.",
-            "rating": 4.6,
+            "rating": null,
             "photos": [
               "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/%D0%A4%D0%B0%D1%81%D0%B0%D0%B4_%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%BE%D1%97_%D1%80%D0%B0%D1%82%D1%83%D1%88%D1%96.jpg/960px-%D0%A4%D0%B0%D1%81%D0%B0%D0%B4_%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%BE%D1%97_%D1%80%D0%B0%D1%82%D1%83%D1%88%D1%96.jpg"
             ],
@@ -130,7 +130,7 @@
             "id": 6,
             "name": "Архікатедральний собор Воскресіння Христового",
             "category": "culture",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.92242,
               "longitude": 24.70857
@@ -138,7 +138,7 @@
             "contacts": "katedra-ugcc.if.ua",
             "workingHours": null,
             "description": "Бароковий храм на майдані Шептицького. Усередині зберігся багатоярусний іконостас.",
-            "rating": 4.9,
+            "rating": null,
             "photos": [
               "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Cathedral_in_Ivano-Frankivsk.jpg/960px-Cathedral_in_Ivano-Frankivsk.jpg"
             ],
@@ -148,7 +148,7 @@
             "id": 7,
             "name": "Музей мистецтв Прикарпаття",
             "category": "culture",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.9237568,
               "longitude": 24.7091282
@@ -156,7 +156,7 @@
             "contacts": "artmuseum.org.ua",
             "workingHours": "Вт–нд 10:00–17:00",
             "description": "Музей із колекцією сакрального мистецтва та творів місцевих художників.",
-            "rating": 4.5,
+            "rating": null,
             "photos": [
               "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/%D0%9A%D0%BE%D0%BB%D0%B5%D0%B3%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D0%BA%D0%BE%D1%81%D1%82%D0%B5%D0%BB_%D0%9F%D1%80%D0%B8%D1%81%D0%B2%D1%8F%D1%82%D0%BE%D1%97_%D0%94%D1%96%D0%B2%D0%B8_%D0%9C%D0%B0%D1%80%D1%96%D1%97.jpg/960px-%D0%9A%D0%BE%D0%BB%D0%B5%D0%B3%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D0%BA%D0%BE%D1%81%D1%82%D0%B5%D0%BB_%D0%9F%D1%80%D0%B8%D1%81%D0%B2%D1%8F%D1%82%D0%BE%D1%97_%D0%94%D1%96%D0%B2%D0%B8_%D0%9C%D0%B0%D1%80%D1%96%D1%97.jpg"
             ],
@@ -166,7 +166,7 @@
             "id": 8,
             "name": "Обласна філармонія імені Іри Маланюк",
             "category": "culture",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.92139,
               "longitude": 24.7125
@@ -174,7 +174,7 @@
             "contacts": "+380 96 917 78 08",
             "workingHours": "За розкладом концертів на filarmonia.if.ua",
             "description": "Центр музичної культури з концертами класичної та сучасної музики.",
-            "rating": 4.7,
+            "rating": null,
             "photos": [
               "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Ivano-Frankivsk_Lesya_Kurbasa_3.jpg/960px-Ivano-Frankivsk_Lesya_Kurbasa_3.jpg"
             ],
@@ -184,7 +184,7 @@
             "id": 9,
             "name": "Музей Небесної Сотні",
             "category": "culture",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.9155914,
               "longitude": 24.7101992
@@ -192,7 +192,7 @@
             "contacts": null,
             "workingHours": "Пн–пт 10:00–18:00, сб 11:00–17:00",
             "description": "Музей, присвячений героям Небесної Сотні, з експозиціями про Євромайдан.",
-            "rating": 4.8,
+            "rating": null,
             "photos": [
               "https://files.ratelist.top/uploads/images/bs/56099/photos/aed8a9d88ff3c6117e3259b1744cbdc9-original.webp"
             ],
@@ -202,7 +202,7 @@
             "id": 10,
             "name": "Івано-Франківський драмтеатр",
             "category": "culture",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.91778,
               "longitude": 24.71889
@@ -210,7 +210,7 @@
             "contacts": "Каса · +380 50 535 13 00",
             "workingHours": "Каса · вт–нд 11:00–15:00 та 16:00–18:30",
             "description": "Театр із різноманітними виставами, від класики до сучасних постановок.",
-            "rating": 4.6,
+            "rating": null,
             "photos": [
               "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BE%D0%B1%D0%BB%D0%BC%D1%83%D0%B7%D0%B4%D1%80%D0%B0%D0%BC%D1%82%D0%B5%D0%B0%D1%82%D1%80.jpg/960px-%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BE%D0%B1%D0%BB%D0%BC%D1%83%D0%B7%D0%B4%D1%80%D0%B0%D0%BC%D1%82%D0%B5%D0%B0%D1%82%D1%80.jpg"
             ],
@@ -220,7 +220,7 @@
             "id": 11,
             "name": "Меморіальний сквер",
             "category": "culture",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.916274,
               "longitude": 24.714274
@@ -228,7 +228,7 @@
             "contacts": null,
             "workingHours": null,
             "description": "Сквер на місці колишнього міського цвинтаря. Поміж дерев збереглися давні надгробки та меморіали.",
-            "rating": 4.5,
+            "rating": null,
             "photos": [
               "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BC%D0%B5%D0%BC%D0%BE%D1%80%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D1%81%D0%BA%D0%B2%D0%B5%D1%80_%28%D0%92%D1%83%D0%BB%D0%B8%D1%86%D1%8F_%D0%A1%D1%82%D0%B5%D0%BF%D0%B0%D0%BD%D0%B0_%D0%91%D0%B0%D0%BD%D0%B4%D0%B5%D1%80%D0%B8%29.jpg/960px-%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BC%D0%B5%D0%BC%D0%BE%D1%80%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D1%81%D0%BA%D0%B2%D0%B5%D1%80_%28%D0%92%D1%83%D0%BB%D0%B8%D1%86%D1%8F_%D0%A1%D1%82%D0%B5%D0%BF%D0%B0%D0%BD%D0%B0_%D0%91%D0%B0%D0%BD%D0%B4%D0%B5%D1%80%D0%B8%29.jpg"
             ],
@@ -238,7 +238,7 @@
             "id": 12,
             "name": "Міське озеро",
             "category": "nature",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.9155198,
               "longitude": 24.6909386
@@ -246,7 +246,7 @@
             "contacts": null,
             "workingHours": null,
             "description": "Прогулянковий маршрут уздовж води поруч із парком Шевченка. На острів посеред озера веде пішохідний міст.",
-            "rating": 4.7,
+            "rating": null,
             "photos": [
               "https://versii.if.ua/wp-content/uploads/2025/03/miske_ozero-1024x576.jpg"
             ],
@@ -256,7 +256,7 @@
             "id": 13,
             "name": "Парк імені Тараса Шевченка",
             "category": "nature",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.91039,
               "longitude": 24.69433
@@ -264,7 +264,7 @@
             "contacts": null,
             "workingHours": null,
             "description": "Великий парк із зеленими алеями, фонтанами та зонами для відпочинку.",
-            "rating": 4.6,
+            "rating": null,
             "photos": [
               "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/%D0%A4%D0%BE%D0%BD%D1%82%D0%B0%D0%BD_%D0%B2_%D0%A6%D0%9F%D0%9A%D1%96%D0%92_%D1%96%D0%BC._%D0%A2.%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%B0.jpg/960px-%D0%A4%D0%BE%D0%BD%D1%82%D0%B0%D0%BD_%D0%B2_%D0%A6%D0%9F%D0%9A%D1%96%D0%92_%D1%96%D0%BC._%D0%A2.%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%B0.jpg"
             ],
@@ -274,7 +274,7 @@
             "id": 14,
             "name": "Ботанічний сад університету імені Василя Стефаника",
             "category": "nature",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.9436756,
               "longitude": 24.679052
@@ -282,7 +282,7 @@
             "contacts": "nauka@pnu.edu.ua",
             "workingHours": null,
             "description": "Університетська колекція рослин на околиці міста. Перед поїздкою варто уточнити в університеті, чи можна відвідати сад.",
-            "rating": 4.4,
+            "rating": null,
             "photos": [
               "https://cdn4.suspilne.media/images/resize/680x1.78/71de3ff79f134994.jpg"
             ],
@@ -292,7 +292,7 @@
             "id": 15,
             "name": "ТЦ «Панорама Плаза»",
             "category": "shopping",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.92969,
               "longitude": 24.70745
@@ -300,7 +300,7 @@
             "contacts": null,
             "workingHours": null,
             "description": "Сучасний торговельний центр із магазинами одягу, техніки та ресторанами.",
-            "rating": 4.5,
+            "rating": null,
             "photos": [
               "https://novobudovy.com/images/wm/1f9db9c32e628c6e376528d1f9a10118.jpg"
             ],
@@ -382,7 +382,7 @@
             "id": 20,
             "name": "Fly Kids",
             "category": "entertainment",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.94005,
               "longitude": 24.73786
@@ -390,7 +390,7 @@
             "contacts": null,
             "workingHours": "Щодня 10:00–21:00",
             "description": "Дитячий розважальний центр із батутами, лабіринтами та гірками.",
-            "rating": 4.7,
+            "rating": null,
             "photos": [
               "https://veles.in.ua/wp-content/uploads/2023/08/DSC_3409_resized-1-768x513.jpg"
             ],
@@ -400,7 +400,7 @@
             "id": 21,
             "name": "Парк веселих розваг",
             "category": "entertainment",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.936817,
               "longitude": 24.747867
@@ -408,7 +408,7 @@
             "contacts": "+380 95 699 99 37",
             "workingHours": "Щодня 10:00–21:00",
             "description": "Сімейний розважальний центр із атракціонами, ігровими зонами та організацією дитячих свят.",
-            "rating": 4.3,
+            "rating": null,
             "photos": [
               "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSpJySb3jh_5b7BEZ3LEFb3qdYFgKKabvLlg&s"
             ],
@@ -436,7 +436,7 @@
             "id": 23,
             "name": "Чубі Бум",
             "category": "entertainment",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.9199001,
               "longitude": 24.6979867
@@ -444,7 +444,7 @@
             "contacts": "+380 98 600 99 33",
             "workingHours": "Пн–пт 11:00–21:00, сб–нд 10:00–21:00",
             "description": "Багатоповерховий розважальний центр із мотузковим парком, батутами та віртуальною реальністю.",
-            "rating": 4.8,
+            "rating": null,
             "photos": [
               "https://chubi-boom.com/wp-content/uploads/2026/04/hero-main-poster.jpg.webp"
             ],
@@ -454,7 +454,7 @@
             "id": 24,
             "name": "Парк атракціонів «Лис Микита»",
             "category": "entertainment",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.909866,
               "longitude": 24.6942037
@@ -462,7 +462,7 @@
             "contacts": "+380 93 228 89 35",
             "workingHours": "У сезон щодня 11:00–21:00",
             "description": "Парк із різноманітними атракціонами для дітей і дорослих, ідеальний для сімейного відпочинку.",
-            "rating": 4.5,
+            "rating": null,
             "photos": [
               "https://firtka.if.ua/media/cache/blog_thumb/data/blog/295786/290c25d01368b75848719ddeeb7ae2fa.jpeg"
             ],
@@ -490,7 +490,7 @@
             "id": 26,
             "name": "Кінотеатр «Люм’єр»",
             "category": "entertainment",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.9205942,
               "longitude": 24.7104248
@@ -498,7 +498,7 @@
             "contacts": "+380 66 992 00 00",
             "workingHours": "За розкладом сеансів на kinolumiere.com",
             "description": "Сучасний кінотеатр із комфортними залами, новинками кінопрокату та 3D-показами.",
-            "rating": 4.6,
+            "rating": null,
             "photos": [
               "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Lumiere_cinema_in_Ivano-Frankivsk.jpg/960px-Lumiere_cinema_in_Ivano-Frankivsk.jpg"
             ],
@@ -584,7 +584,7 @@
             "id": 102,
             "name": "Готель «Атріум»",
             "category": "hotel",
-            "reviewCount": 1,
+            "reviewCount": 0,
             "coordinates": {
               "latitude": 48.9235286,
               "longitude": 24.7097171
@@ -592,7 +592,7 @@
             "contacts": "+380 342 78 42 49",
             "workingHours": null,
             "description": "Готель у старому місті, поряд із майданом Шептицького та архікатедральним собором.",
-            "rating": 4.6,
+            "rating": null,
             "photos": [
               "https://atriumhotel.com.ua/wp-content/uploads/2018/08/Slide_1.jpg"
             ],
@@ -773,7 +773,24 @@
         "uk": [
           {
             "title": "Місто на берегах Дніпра",
-            "text": "Київ — одне з найдавніших міст Східної Європи та столиця України. За літописною легендою, місто заснували брати Кий, Щек і Хорив разом із сестрою Либіддю, а назву пов’язують з іменем Кия. У добу Русі Київ став важливим політичним, торговельним і культурним центром. Софійський собор і Золоті ворота нагадують про середньовічну історію міста."
+            "text": "Київ — одне з найдавніших міст Східної Європи та столиця України. За літописною легендою, місто заснували брати Кий, Щек і Хорив разом із сестрою Либіддю, а назву пов’язують з іменем Кия. У добу Русі Київ став важливим політичним, торговельним і культурним центром. Софійський собор і Золоті ворота нагадують про середньовічну історію міста.",
+            "image": "https://minio.kyivcity.gov.ua/portal-guide/places/ly6PwNy2zvabNv7BDhay1NgAZXcUbO5V6ZN9Aa7h.jpeg",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/zoloti-vorota"
+          },
+          {
+            "title": "Лавра на дніпровських пагорбах",
+            "text": "У XI столітті ченці оселилися в печерах над Дніпром. Навколо них виріс монастир, де переписували книги й укладали літописи. Велика лаврська дзвіниця з’явилася значно пізніше, у XVIII столітті.",
+            "image": "https://minio.kyivcity.gov.ua/portal-guide/places/oAY0xdCRHJWYVKtNz082uO1PegzzPXN6OARQVmmn.jpeg",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/natsionalnyy-zapovidnyk-kyyevo-pecherska-lavra"
+          },
+          {
+            "title": "Дорога з Верхнього міста на Поділ",
+            "text": "Узвіз з’єднував укріплений центр Києва з торговим Подолом. У XVIII столітті на горі звели Андріївську церкву за проєктом Бартоломео Растреллі. Сьогодні колишньою дорогою купців ходять до майстерень і галерей.",
+            "image": "https://minio.kyivcity.gov.ua/portal-guide/places/obtZLqlAHJLtOWuObWAVWn6M7i7BDS2rjkXR6vun.jpeg",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/andriyivskyy-uzviz"
           }
         ]
       },
@@ -868,6 +885,449 @@
               "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/2948279_%D0%9A%D0%B8%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%84%D1%83%D0%BD%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%80.jpg/960px-2948279_%D0%9A%D0%B8%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%84%D1%83%D0%BD%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%80.jpg"
             ],
             "address": "Поштова площа, нижня станція, Київ"
+          },
+          {
+            "id": 206,
+            "name": "Андріївський узвіз",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.45995,
+              "longitude": 30.516902
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Брукована вулиця спускається від Андріївської церкви на Поділ. Закладіть час на маленькі галереї, ятки художників і подвір’я.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/obtZLqlAHJLtOWuObWAVWn6M7i7BDS2rjkXR6vun.jpeg"
+            ],
+            "address": "Андріївський узвіз, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/andriyivskyy-uzviz"
+          },
+          {
+            "id": 207,
+            "name": "Монокафе «Котлета по-київськи»",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.449805,
+              "longitude": 30.525304
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Тут можна спробувати котлету по-київськи в різних варіантах. Кафе на Хрещатику зручне для обідньої перерви біля Майдану.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/bxm5bJs9EPVvwRI2L6Nbe0FqMMftGjXhGkPWkSbv.jpeg"
+            ],
+            "address": "вул. Хрещатик, 17, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/monokafe-kotleta-po-kyyivsky"
+          },
+          {
+            "id": 208,
+            "name": "100 років тому вперед",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.457248,
+              "longitude": 30.5176
+            },
+            "contacts": [
+              "+380 68 068 6975",
+              "https://www.100rokiv.com.ua/uk"
+            ],
+            "workingHours": "Щодня 10:00–22:00",
+            "description": "Кухарі збирали регіональні рецепти по всій Україні, щоб переосмислити їх у сучасному меню. Ресторан поруч із Національним музеєм історії України.",
+            "rating": null,
+            "photos": [
+              "https://visitkyiv.com/wp-content/uploads/2025/10/100-rokiv-tomu-vpered-2.jpg"
+            ],
+            "address": "вул. Володимирська, 4, Київ",
+            "imageCredit": "100 років тому вперед · Visit Kyiv",
+            "imageSource": "https://visitkyiv.com/uk/zaklady/100-rokiv-tomu-vpered/"
+          },
+          {
+            "id": 209,
+            "name": "Канапа",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.459857,
+              "longitude": 30.51659
+            },
+            "contacts": "+380 68 044 3050",
+            "workingHours": "Пн–чт 11:00–22:00, пт–нд 11:00–23:00",
+            "description": "Ресторан української кухні в дерев’яному будинку на Андріївському узвозі. На спуску до Подолу зупиніться тут, щоб скуштувати сезонні страви.",
+            "rating": null,
+            "photos": [
+              "https://visitkyiv.com/wp-content/uploads/2025/06/kanapa-facade.jpg"
+            ],
+            "address": "Андріївський узвіз, 19, Київ",
+            "imageCredit": "Канапа · Visit Kyiv",
+            "imageSource": "https://visitkyiv.com/uk/zaklady/kanapa/"
+          },
+          {
+            "id": 210,
+            "name": "Бессарабський ринок",
+            "category": "shopping",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.442375,
+              "longitude": 30.521556
+            },
+            "contacts": "(044) 234-92-07",
+            "workingHours": null,
+            "description": "Під скляним дахом історичного ринку на південному кінці Хрещатика розташовані продуктові прилавки й заклади харчування.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/Eh5aeuSxqEyQ1wLVo8tDtKKGY23WeQ6iryPBHzCC.jpeg"
+            ],
+            "address": "Бессарабська площа, 2, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/bessarabskyy-rynok"
+          },
+          {
+            "id": 211,
+            "name": "ЦУМ Київ",
+            "category": "shopping",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.445553,
+              "longitude": 30.520525
+            },
+            "contacts": "(080) 060-02-02",
+            "workingHours": null,
+            "description": "Універмаг на розі Хрещатика й Богдана Хмельницького. Завітайте за речами українських дизайнерів або підніміться на поверх із ресторанами.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/fUET7kNNt7fVfZ8u1m1GwfxEUaddnyU6hoNz6Pn4.jpeg"
+            ],
+            "address": "вул. Хрещатик, 38, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/univermah-tsum"
+          },
+          {
+            "id": 212,
+            "name": "Житній ринок",
+            "category": "shopping",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.464191,
+              "longitude": 30.511706
+            },
+            "contacts": "(044) 482-55-58",
+            "workingHours": null,
+            "description": "Критий ринок на Подолі впізнаєте за хвилястим дахом. Зверніть увагу на рельєфне панно та ряди сезонних продуктів.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/SFQsryB2l6EVO743DY0HMlIN7ZAxOG81Sb3TG2OM.jpeg"
+            ],
+            "address": "вул. Верхній Вал, 16, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/zhytniy-rynok"
+          },
+          {
+            "id": 213,
+            "name": "Парк «Наталка»",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.493768,
+              "longitude": 30.526741
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Пішохідні й велосипедні доріжки тягнуться понад Дніпром. Біля затоки є оглядові майданчики для перепочинку з краєвидом на лівий берег.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/ZbiO7sW0FtphugAXDBP99KUhLIwmDL7pEwlXzcPk.jpeg"
+            ],
+            "address": "Оболонська набережна, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/park-natalka"
+          },
+          {
+            "id": 214,
+            "name": "Парк «Володимирська гірка»",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.456621,
+              "longitude": 30.526926
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Тераси парку спускаються від Михайлівської площі до Дніпра. Від верхньої алеї можна вийти на пішохідний міст.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/OnPWy6NPqWjLy6cKgWjDK4OGQZDWJxyRilYXpJ78.jpeg"
+            ],
+            "address": "Володимирський узвіз, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/park-volodymyrska-hirka"
+          },
+          {
+            "id": 215,
+            "name": "Національний ботанічний сад ім. М. М. Гришка",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.415121,
+              "longitude": 30.557237
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Навесні сюди приходять за цвітом бузку й магнолій. Зі схилу над Видубичами видно монастир і мости через Дніпро.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/iFw1qThN1v5hLA69tkyb52DmzSAhKAf1vVHV6aAm.jpeg"
+            ],
+            "address": "вул. Садово-Ботанічна, 1, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/botanichnyy-sad"
+          },
+          {
+            "id": 216,
+            "name": "Пейзажна алея",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.456509,
+              "longitude": 30.512571
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Лавки у формі казкових героїв, мозаїчні тварини та оглядові точки над Подолом. Зручно поєднати з Андріївським узвозом.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/GzbYgkHg4priuIluhHeEjf16EVgGiUwK1Tp26zvv.jpeg"
+            ],
+            "address": "Пейзажна алея, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/peyzazhna-aleya"
+          },
+          {
+            "id": 217,
+            "name": "Кінотеатр «Жовтень»",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.46841,
+              "longitude": 30.510207
+            },
+            "contacts": "(044) 428-57-57",
+            "workingHours": "Щодня 10:00–23:00",
+            "description": "Історичний кінотеатр на Подолі з кількома залами. В афіші часто трапляються фестивальні стрічки й сеанси мовою оригіналу.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/EWlYWI3gOAgT7rfcG9wnVVZhXPqgV089UyryG35v.jpeg"
+            ],
+            "address": "вул. Костянтинівська, 26, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/kinoteatr-zhovten"
+          },
+          {
+            "id": 218,
+            "name": "ВДНГ",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.379808,
+              "longitude": 30.477112
+            },
+            "contacts": "+38 (067) 824-16-31",
+            "workingHours": null,
+            "description": "Виставковий комплекс із великим парком і павільйонами. Зберіть свій маршрут із прогулянки лісом, виставки та сезонних розваг.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/R2p3wuKudNPhIozFqkMJV0jJoAhfmS9OpfpsGsxY.webp"
+            ],
+            "address": "проспект Академіка Глушкова, 1, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/vdnh"
+          },
+          {
+            "id": 219,
+            "name": "Києво-Печерська лавра",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.435124,
+              "longitude": 30.556818
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Монастирський ансамбль і музейний заповідник на схилах Дніпра. Перевірте доступ до окремих об’єктів у день візиту.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/oAY0xdCRHJWYVKtNz082uO1PegzzPXN6OARQVmmn.jpeg"
+            ],
+            "address": "вулиця Лаврська, 9, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/natsionalnyy-zapovidnyk-kyyevo-pecherska-lavra"
+          },
+          {
+            "id": 220,
+            "name": "Михайлівський Золотоверхий собор",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.455096,
+              "longitude": 30.522473
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Відновлений собор із блакитними фасадами та золотими банями стоїть навпроти Софії. Поруч починається Володимирська гірка.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/3JfUFUsOPGIbJ8uA21FUVA0Z0iyrnw0HkVcqnRiU.jpeg"
+            ],
+            "address": "вул. Трьохсвятительська, 8, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/mykhaylivskyy-sobor"
+          },
+          {
+            "id": 221,
+            "name": "Музей історії України у Другій світовій війні",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.427074,
+              "longitude": 30.564113
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Меморіальний комплекс біля монумента «Батьківщина-мати». В експозиціях зібрано особисті речі, світлини й документи воєнної доби.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/sCvBOxOGuucI7Zi0SSPoQEe4vjZzA6AhmQA8Fsbn.jpeg"
+            ],
+            "address": "вулиця Лаврська, 27, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/natsionalnyy-muzey-istoriyi-ukrayiny-v-druhiy-svitoviy-viyni"
+          },
+          {
+            "id": 222,
+            "name": "Оболонська набережна",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.500527,
+              "longitude": 30.519397
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Довга прогулянкова набережна з виходами до води. Від парку «Наталка» можна пройти вздовж заток Оболоні.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/t6c0qppBZQNU46QqjRQ4H8qHLXRgF0OTgzC9fZHz.jpeg"
+            ],
+            "address": "вул. Оболонська Набережна, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/obolonska-naberezhna"
+          },
+          {
+            "id": 223,
+            "name": "НСК «Олімпійський»",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.433883,
+              "longitude": 30.521572
+            },
+            "contacts": "(044) 590-67-51",
+            "workingHours": "Щодня 08:00–20:00",
+            "description": "Головна спортивна арена столиці між Черепановою горою та Великою Васильківською. Доступ на трибуни залежить від розкладу заходів.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/UAC6G3pPwljro0AFiOR8CGgRcLByim8BOo2laMpD.jpeg"
+            ],
+            "address": "вул. Велика Васильківська, 55, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/nsk-olimpiyskyy"
+          },
+          {
+            "id": 224,
+            "name": "Київський зоопарк",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.452271,
+              "longitude": 30.462326
+            },
+            "contacts": "044 344 72 01",
+            "workingHours": null,
+            "description": "Зоопарк на Берестейському проспекті з водоймами, відкритими вольєрами й освітніми маршрутами. На огляд варто залишити кілька годин.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/LSJ6jh3IDFWbExr0FnFXiXeAXVRHyv4YfsHGcgbX.jpeg"
+            ],
+            "address": "Берестейський проспект, 32, м. Київ, 04116",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/kyivzoo"
+          },
+          {
+            "id": 225,
+            "name": "Поштова площа",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.459,
+              "longitude": 30.5259
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Історична площа між річковим вокзалом і нижньою станцією фунікулера. Звідси можна вийти до Дніпра або піднятися у Верхнє місто.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/52Y7rYKBqw82q7KT9P4z7ZFiXWiUMmpUWzLoCuDA.jpeg"
+            ],
+            "address": "Набережне шосе, 2, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/poshtova-ploshcha"
+          },
+          {
+            "id": 226,
+            "name": "Київська перепічка",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.444724,
+              "longitude": 30.52002
+            },
+            "contacts": "(044) 234-72-35",
+            "workingHours": "Пн–пт 08:30–20:00, сб 09:00–21:00, нд 10:00–21:00",
+            "description": "Маленьке віконце на Богдана Хмельницького продає один із найвідоміших перекусів Києва — гарячу сосиску в смаженому тісті.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/cgtb7UTmXnnuYopDSsV9jCSj7eIdPaGlBIOwqHiY.jpeg"
+            ],
+            "address": "вул. Богдана Хмельницького, 3, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/fast-fud-kyyivska-perepichka"
+          },
+          {
+            "id": 227,
+            "name": "Білий налив на Хрещатику",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.445507,
+              "longitude": 30.522161
+            },
+            "contacts": "(098) 885-87-44",
+            "workingHours": null,
+            "description": "Невелика сидерія біля станції метро «Хрещатик». До напоїв тут подають хот-доги й закуски.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/KBcmD1IPMUa0XsH4A8Q5Ai3SWu8v7s7Tt7GNtBcT.jpeg"
+            ],
+            "address": "вул. Хрещатик, 23А, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/sydreriya-bilyy-nalyv"
           }
         ]
       },
@@ -908,6 +1368,80 @@
               "https://hotel-kyiv.kyiv.ua/wp-content/uploads/2020/07/kyiv-hotel-homepage-facade.jpg"
             ],
             "address": "Вул. Михайла Грушевського, 26/1, Київ, 01021"
+          },
+          {
+            "id": 503,
+            "name": "11 Mirrors Design Hotel",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.446759,
+              "longitude": 30.510275
+            },
+            "contacts": "(044) 581-11-11",
+            "workingHours": null,
+            "description": "Бутик-готель у кількох хвилинах ходьби від Національної опери. Зручний варіант для вечора в театрі та прогулянок біля Золотих воріт.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/lzV98XHxHi5wF8zD4sPlUr7WLCapI0BSRGXiKtiq.jpeg"
+            ],
+            "address": "вул. Богдана Хмельницького, 34a, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/11-mirrors-design-hotel"
+          },
+          {
+            "id": 504,
+            "name": "Maidan Palace Hotel",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 50.45143,
+              "longitude": 30.525298
+            },
+            "contacts": "+38 (044) 498 80 10",
+            "workingHours": null,
+            "description": "Готель на Хрещатику біля майдану Незалежності. Звідси легко дійти до Європейської площі й початку паркового маршруту вздовж Дніпра.",
+            "rating": null,
+            "photos": [
+              "https://minio.kyivcity.gov.ua/portal-guide/places/svAsuoyItXPdAhEEbCcoCVJu6UIRwOQPVrSPZrw0.jpeg"
+            ],
+            "address": "вул. Хрещатик, 14, Київ",
+            "imageCredit": "Туристичний портал Києва",
+            "imageSource": "https://guide.kyivcity.gov.ua/places/khreschatyk-city-center-hotel"
+          }
+        ]
+      },
+      "events": {
+        "uk": [
+          {
+            "id": "kyiv-2027-01-01-theatre",
+            "type": "theatre",
+            "title": "Балет «Снігова королева»",
+            "description": "Історія Герди й Кая у двох діях на музику Гріга, Массне та інших композиторів.",
+            "date": "1 січня 2027, 18:00",
+            "startsAt": "2027-01-01T18:00:00+02:00",
+            "address": "Національна опера України, вул. Володимирська, 50, Київ",
+            "source": "https://www.opera.com.ua/afisha?month=01-01-2027"
+          },
+          {
+            "id": "kyiv-2027-01-05-theatre",
+            "type": "theatre",
+            "title": "Снігова королева",
+            "description": "Вечірній показ зимового балету за казкою Андерсена. Вистава триватиме дві години.",
+            "date": "5 січня 2027, 18:00",
+            "startsAt": "2027-01-05T18:00:00+02:00",
+            "address": "Національна опера України, вул. Володимирська, 50, Київ",
+            "source": "https://www.opera.com.ua/afisha?month=01-01-2027"
+          },
+          {
+            "id": "kyiv-2027-01-09-concert",
+            "type": "concert",
+            "title": "Новорічно-різдвяний концерт",
+            "description": "Святкова програма Національної опери у двох відділеннях. Завершення о 17:30.",
+            "date": "9 січня 2027, 15:00",
+            "startsAt": "2027-01-09T15:00:00+02:00",
+            "address": "Національна опера України, вул. Володимирська, 50, Київ",
+            "source": "https://www.opera.com.ua/afisha?month=01-01-2027"
           }
         ]
       }
@@ -920,7 +1454,24 @@
         "uk": [
           {
             "title": "Історичний центр Галичини",
-            "text": "Львів — історичне місто на заході України. Найдавша письмова згадка про нього датується 1256 роком. У різні періоди Львів був важливим торговельним і культурним центром Галичини. Історичний ансамбль площі Ринок та навколишні квартали зберігають сліди багатьох епох і входять до об’єкта Світової спадщини ЮНЕСКО."
+            "text": "Львів — історичне місто на заході України. Найдавша письмова згадка про нього датується 1256 роком. У різні періоди Львів був важливим торговельним і культурним центром Галичини. Історичний ансамбль площі Ринок та навколишні квартали зберігають сліди багатьох епох і входять до об’єкта Світової спадщини ЮНЕСКО.",
+            "image": "https://lviv.travel/image/seo/e7/98/e798c48793b82dd13296cf849b547306148fc035_1617108502.jpg?crop=1100%2C578%2C0%2C33&w=1200&h=630",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/attractions/ploshcha-rinok"
+          },
+          {
+            "title": "Місто за мурами",
+            "text": "На східній межі середньовічного Львова проходили оборонні мури. У XVI столітті тут збудували міський арсенал для виготовлення та зберігання зброї. На Підвальній і нині можна побачити, як товсті стіни будівлі продовжують лінію укріплень.",
+            "image": "https://lviv.travel/image/locations/3d/f3/3df35af97f6763023994ba7a5346cd3ecfc7778b_1745927771.jpg?crop=775%2C417%2C7%2C100&w=1200&h=630",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/museums/muzei-arsenal"
+          },
+          {
+            "title": "Львівські палаци",
+            "text": "У XIX столітті заможні родини будували резиденції за межами старих мурів. Для Потоцьких на нинішній вулиці Коперника звели палац за зразком французьких маєтків. Тепер його парадні кімнати відкриті як зали галереї мистецтв.",
+            "image": "https://lviv.travel/image/locations/5d/bb/5dbb6ed1bef1145011afbdc749fee6177b5e548e_1666113665.jpg?crop=1137%2C612%2C0%2C45&w=1200&h=630",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/attractions/palats-pototskikh"
           }
         ]
       },
@@ -1015,6 +1566,346 @@
               "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/%D0%9B%D1%8C%D0%B2%D1%96%D0%B2_%D0%92%D1%96%D1%80%D0%BC%D0%B5%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80.jpg/960px-%D0%9B%D1%8C%D0%B2%D1%96%D0%B2_%D0%92%D1%96%D1%80%D0%BC%D0%B5%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80.jpg"
             ],
             "address": "Вул. Вірменська, 7/13, Львів"
+          },
+          {
+            "id": 306,
+            "name": "Палац Потоцьких",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.837893,
+              "longitude": 24.026852
+            },
+            "contacts": "+38 032 261-37-99",
+            "workingHours": "Ср–нд 10:00–17:00, каса до 16:30",
+            "description": "Парадні зали палацу зберегли ліпнину, каміни й оздоблення XIX століття. Тут можна побачити колекцію європейського мистецтва.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/5d/bb/5dbb6ed1bef1145011afbdc749fee6177b5e548e_1666113665.jpg?crop=1137%2C612%2C0%2C45&w=1200&h=630"
+            ],
+            "address": "вул. Коперника, 15, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/attractions/palats-pototskikh"
+          },
+          {
+            "id": 307,
+            "name": "Музей «Личаківський цвинтар»",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.83246,
+              "longitude": 24.056091
+            },
+            "contacts": "+38 (032) 275 54 15",
+            "workingHours": "Щодня 09:00–18:00",
+            "description": "Історичний некрополь із родинними каплицями та меморіальною скульптурою. Серед відомих поховань знайдіть могили Івана Франка та Соломії Крушельницької.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/seo/b4/08/b40801652c3ed519cb5982040daffecc6ae5568c_1668086579.jpg?crop=4000%2C2000%2C-16%2C3054&w=1200&h=630"
+            ],
+            "address": "вул. Мечникова, 33, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/museums/muzei-lichakivskii-tsvintar"
+          },
+          {
+            "id": 308,
+            "name": "Парк «Високий Замок»",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.848603,
+              "longitude": 24.037342
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Від підніжжя Замкової гори стежки ведуть крізь старі дерева до оглядових терас. Перед підйомом уточніть доступність верхнього майданчика.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/seo/a9/39/a939afae9e9b826eea6aa0df7ab61bbfa6e2a6b3_1666772450.jpeg?crop=660%2C347%2C1%2C83&w=1200&h=630"
+            ],
+            "address": "вул. Замкова, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/parks/park-visokii-zamok-63"
+          },
+          {
+            "id": 309,
+            "name": "Львівська копальня кави",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.841576,
+              "longitude": 24.032815
+            },
+            "contacts": "+38 067 6706106",
+            "workingHours": "Пн–чт 08:00–22:00, пт–нд 08:00–23:00",
+            "description": "Кав’ярня на площі Ринок із власною обсмажкою й тематичним підземеллям. Можна вибрати зерно за походженням та способом приготування.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/7d/96/7d9613dd4de23a67525b1f6c4e0cc9a17084b858_1728990130.jpg?crop=2037%2C1096%2C3%2C83&w=1200&h=630"
+            ],
+            "address": "пл. Ринок, 10, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/public-places/lviv-coffee-mining-manufacture"
+          },
+          {
+            "id": 310,
+            "name": "Львівська майстерня шоколаду",
+            "category": "shopping",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.841146,
+              "longitude": 24.033194
+            },
+            "contacts": "+38 (050) 430 60 33",
+            "workingHours": null,
+            "description": "На Сербській можна спостерігати за роботою шоколатьє та зібрати коробку цукерок ручної роботи.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/62/6b/48/626b48e67187d03d49876c78d315f0199f6bc737_1552654397.jpg?crop=1600%2C773%2C0%2C3&w=1200&h=630"
+            ],
+            "address": "вул. Сербська, 3, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/public-places/lviv-handmade-chocolate"
+          },
+          {
+            "id": 311,
+            "name": "Реберня під Арсеналом",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.841336,
+              "longitude": 24.035548
+            },
+            "contacts": "+38 067 3734151",
+            "workingHours": null,
+            "description": "У підземеллі міського Арсеналу ребра готують на відкритому вогні. Варіант для компанії після огляду міських укріплень.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/8e/42/d8/8e42d85befdf1601cff02b3b41768991b7f54993_1552658567.jpg?crop=1600%2C773%2C0%2C3&w=1200&h=630"
+            ],
+            "address": "вул. Підвальна, 5, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/public-places/rebernya"
+          },
+          {
+            "id": 312,
+            "name": "Музей зброї «Арсенал»",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.841269,
+              "longitude": 24.03531
+            },
+            "contacts": "+38 (032) 235 86 61",
+            "workingHours": "Щодня 10:00–18:00",
+            "description": "У колишньому міському арсеналі виставлені обладунки, давня холодна та вогнепальна зброя з різних країн.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/3d/f3/3df35af97f6763023994ba7a5346cd3ecfc7778b_1745927771.jpg?crop=775%2C417%2C7%2C100&w=1200&h=630"
+            ],
+            "address": "вул. Підвальна, 5, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/museums/muzei-arsenal"
+          },
+          {
+            "id": 313,
+            "name": "Вернісаж",
+            "category": "shopping",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.843483,
+              "longitude": 24.028156
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Ринок просто неба біля театру Заньковецької. Поміж ятками з картинами, керамікою й текстилем можна знайти львівський сувенір.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/8f/70/8f7007574960b875587be994bbcb9c85693e5c6c_1698825398.jpg?crop=792%2C426%2C7%2C0&w=1200&h=630"
+            ],
+            "address": "пл. Вічева, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/attractions/vernisazh-lviv-suvenirnyi-rynok-antykvariat-kartyny-vyshyvanky"
+          },
+          {
+            "id": 314,
+            "name": "Світ кави",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.840444,
+              "longitude": 24.03068
+            },
+            "contacts": null,
+            "workingHours": "08:00–22:30",
+            "description": "Кав’ярня на невеликій площі поряд із Латинською катедрою. Виберіть сорт зерна для еспресо чи фільтра й відпочиньте між прогулянками.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/76/45/7645018044348f997bb778b6c06cb839bb4e05b2_1707902843.jpg?crop=799%2C430%2C-1%2C91&w=1200&h=630"
+            ],
+            "address": "пл. Катедральна, 6, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/public-places/svit-kavy-lviv"
+          },
+          {
+            "id": 315,
+            "name": "Театр імені Леся Курбаса",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.841915,
+              "longitude": 24.025744
+            },
+            "contacts": "+38 (032) 272 49 14",
+            "workingHours": null,
+            "description": "Невелика сцена на однойменній вулиці, де глядачі сидять близько до акторів. У репертуарі є постановки за українською та світовою класикою.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/seo/d8/bb/d8bb066aa5c8499f0c7903723a52a6cd6e0fb893_1666181933.jpg?crop=516%2C271%2C2%2C203&w=1200&h=630"
+            ],
+            "address": "вул. Леся Курбаса, 3, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/attractions/teatr-imeni-lesia-kurbasa"
+          },
+          {
+            "id": 316,
+            "name": "Львівський театр ляльок",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.844482,
+              "longitude": 24.031488
+            },
+            "contacts": "+38 (032) 235 58 32",
+            "workingHours": null,
+            "description": "Камерні вистави на площі Данила Галицького. В афіші є постановки для дітей і дорослих, тож зверніть увагу на вікові рекомендації.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/seo/64/c4/64c4803f47ffef31094b1be49e0e3ef5961fbe28_1673252557.jpg?crop=2410%2C1265%2C0%2C175&w=1200&h=630"
+            ],
+            "address": "пл. Данила Галицького, 1, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/attractions/lvivskii-akademichnii-oblasnii-teatr-lialok"
+          },
+          {
+            "id": 317,
+            "name": "Парк імені Івана Франка",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.838405,
+              "longitude": 24.019728
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Старі алеї навпроти університету ведуть угору до вулиці Листопадового Чину. Затишне місце для короткої паузи в центрі.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/b1/e5/b1e549182682a958700f61cf36199409a061aeeb_1669124471.jpg?crop=6013%2C3235%2C-23%2C225&w=1200&h=630"
+            ],
+            "address": "вул. Університетська, 1, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/parks/park-im-ivana-franka"
+          },
+          {
+            "id": 318,
+            "name": "Парк культури і відпочинку ім. Богдана Хмельницького",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.827347,
+              "longitude": 24.022516
+            },
+            "contacts": "+38 (032) 260 15 78",
+            "workingHours": null,
+            "description": "Великий парк зі схилами, прогулянковими алеями та зоною атракціонів між вулицями Вітовського і Стрийською.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/5f/75/5f753dfdcaba1777e6c1b5d9f6fc3defde5353d7_1683183292.jpg?crop=2565%2C1380%2C10%2C183&w=1200&h=630"
+            ],
+            "address": "вул. Болгарська, 4, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/parks/park-kulturi"
+          },
+          {
+            "id": 319,
+            "name": "Театр імені Марії Заньковецької",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.844103,
+              "longitude": 24.027579
+            },
+            "contacts": "+38 (032) 235 47 51",
+            "workingHours": null,
+            "description": "Драматичний театр у будівлі колишнього театру Скарбека. Зверніть увагу на колонаду головного фасаду перед вечірньою виставою.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/seo/ac/7a/ac7acaf65d2925f6ef9aa0c460654052ffacec41_1659527413.jpg?crop=5988%2C3144%2C58%2C127&w=1200&h=630"
+            ],
+            "address": "вул. Лесі Українки, 1, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/attractions/lvivskii-natsionalnii-akademichnii-teatr-im-mariyi-zankovetskoyi"
+          },
+          {
+            "id": 320,
+            "name": "Корки та крихти",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.843832,
+              "longitude": 24.03157
+            },
+            "contacts": "+38 096 7646463",
+            "workingHours": null,
+            "description": "Заклад на вулиці Лесі Українки зі сніданками та вином. Звідси за кілька хвилин можна дійти до Вірменського кварталу.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/seo/80/2c/802c026bbf3f0098a51ad87eef7af4de4177aa2b_1666254256.jpeg?crop=1820%2C956%2C-8%2C312&w=1200&h=630"
+            ],
+            "address": "вул. Лесі Українки, 27, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/public-places/korki-ta-krikhti"
+          },
+          {
+            "id": 321,
+            "name": "Dragon Park",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.797561,
+              "longitude": 24.015172
+            },
+            "contacts": "+380971020222",
+            "workingHours": "Пн 12:00–21:00, вт–пт 11:00–21:00, сб–нд 10:00–21:00",
+            "description": "Критий сімейний простір на Стрийській з ігровими зонами й активними розвагами. Перевірте вікові обмеження окремих атракціонів.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/0d/89/0d896d9fef4600037da220ac6ddfdcc1a91c924b_1704373676.jpg?crop=1500%2C807%2C6%2C0&w=1200&h=630"
+            ],
+            "address": "вул. Стрийська, 202, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/attractions/dragon-park-lviv"
+          },
+          {
+            "id": 322,
+            "name": "Львівська свічкова мануфактура",
+            "category": "shopping",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.843059,
+              "longitude": 24.033488
+            },
+            "contacts": "+380 50 430 90 29",
+            "workingHours": "Пн–чт 10:00–19:00, пт–нд 10:00–20:00",
+            "description": "Невелика крамниця біля Домініканського собору. Тут вибирають декоративні й ароматичні свічки ручної роботи.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/18/e0/18e0b48581d0480bffc5c9047e59274fab7d505b_1713440386.jpg?crop=6004%2C3230%2C-8%2C699&w=1200&h=630"
+            ],
+            "address": "пл. Музейна, 1, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/public-places/lvivska-svichkova-manufaktura"
           }
         ]
       },
@@ -1055,6 +1946,1293 @@
               "https://atlasdeluxe.com/upload/banner/100/43/87b3985.jpg"
             ],
             "address": "Просп. Тараса Шевченка, 27, Львів, 79005"
+          },
+          {
+            "id": 603,
+            "name": "Grand Hotel Lviv",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.84078,
+              "longitude": 24.027444
+            },
+            "contacts": "+380931706805",
+            "workingHours": null,
+            "description": "Історичний готель на проспекті Свободи поруч із пішохідною алеєю. До Оперного театру можна дістатися пішки.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/e4/9c/e49c7e7bfe7b51d45d9e955c81c62e98bec0a0d5_1752737708.jpg?crop=1898%2C1021%2C17%2C61&w=1200&h=630"
+            ],
+            "address": "пр. Свободи, 13, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/hotels/grand-hotel-casino-spa-lviv"
+          },
+          {
+            "id": 604,
+            "name": "BANKHOTEL",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 49.840911,
+              "longitude": 24.021201
+            },
+            "contacts": "+380 68 297 5010",
+            "workingHours": null,
+            "description": "Готель у колишній банківській будівлі навпроти парку Івана Франка. Поряд розташовані університет і Будинок учених.",
+            "rating": null,
+            "photos": [
+              "https://lviv.travel/image/locations/ec/7e/ec7ec4ec8c333d6fd242f0542789148961702f92_1759906547.jpg?crop=1200%2C646%2C4%2C192&w=1200&h=630"
+            ],
+            "address": "вул. Листопадового Чину, 8, Львів",
+            "imageCredit": "Lviv.Travel",
+            "imageSource": "https://lviv.travel/ua/places/hotels/bank-hotel-lviv"
+          }
+        ]
+      },
+      "events": {
+        "uk": [
+          {
+            "id": "lviv-2027-01-02-concert",
+            "type": "concert",
+            "title": "Штраус-гала",
+            "description": "Святкова програма з музикою родини Штраусів на головній сцені театру.",
+            "date": "2 січня 2027, 17:00",
+            "startsAt": "2027-01-02T17:00:00+02:00",
+            "address": "Львівська опера, просп. Свободи, 28, Львів",
+            "source": "https://opera.lviv.ua/afisha/cpysok/?tribe-bar-date=2027-01-01"
+          },
+          {
+            "id": "lviv-2027-01-08-theatre",
+            "type": "theatre",
+            "title": "Летюча миша",
+            "description": "Оперета Йоганна Штрауса про маскарад і плутанину з перевдяганнями.",
+            "date": "8 січня 2027, 18:00",
+            "startsAt": "2027-01-08T18:00:00+02:00",
+            "address": "Львівська опера, просп. Свободи, 28, Львів",
+            "source": "https://opera.lviv.ua/afisha/cpysok/?tribe-bar-date=2027-01-01"
+          },
+          {
+            "id": "lviv-2027-01-10-theatre",
+            "type": "theatre",
+            "title": "Білосніжка та семеро гномів",
+            "description": "Сімейний балет Богдана Павловського за відомою казкою братів Грімм.",
+            "date": "10 січня 2027, 12:00",
+            "startsAt": "2027-01-10T12:00:00+02:00",
+            "address": "Львівська опера, просп. Свободи, 28, Львів",
+            "source": "https://opera.lviv.ua/afisha/cpysok/?tribe-bar-date=2027-01-01"
+          }
+        ]
+      }
+    },
+    "Одеса": {
+      "history": {
+        "uk": [
+          {
+            "title": "Місто над гаванню",
+            "text": "До розбудови сучасного порту на цьому узбережжі вже існувало поселення Хаджибей. Наприкінці XVIII століття почалося будівництво нової гавані. У XIX столітті на високому березі проклали бульвар, з якого відкривався вид на кораблі.",
+            "image": "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01K81H0BW4GS7MG81Y72KSWBG8.jpg",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/primorskii-bulvar"
+          },
+          {
+            "title": "Сходи між морем і містом",
+            "text": "У 1837–1841 роках схил між портом та бульваром перетворили на парадний вхід до міста. Нижні марші ширші за верхні. Завдяки цьому знизу сходи здаються ще довшими, а згори особливо добре видно майданчики.",
+            "image": "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01K81GAJVXYV3RSFCX7WHAB5GM.jpg",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/potyomkinski-sxodi"
+          },
+          {
+            "title": "Театр на місці пожежі",
+            "text": "Перший міський театр згорів у 1873 році. Нову будівлю за проєктом віденських архітекторів Фердинанда Фельнера й Германа Гельмера відкрили 1887 року. Підковоподібна глядацька зала стала однією з її найвідоміших деталей.",
+            "image": "https://operahouse.od.ua/wp-content/uploads/2020/01/operniy145.jpg",
+            "imageCredit": "Одеська опера",
+            "imageSource": "https://operahouse.od.ua/"
+          }
+        ]
+      },
+      "places": {
+        "uk": [
+          {
+            "id": 401,
+            "name": "Одеський театр опери та балету",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.48556,
+              "longitude": 30.74167
+            },
+            "contacts": [
+              "+38 (048) 780-15-09",
+              "https://operahouse.od.ua/afisha/"
+            ],
+            "workingHours": null,
+            "description": "Роздивіться скульптури над центральним входом і вигнутий фасад із боку скверу Пале-Рояль. В афіші є опери, балети та симфонічні концерти.",
+            "rating": null,
+            "photos": [
+              "https://operahouse.od.ua/wp-content/uploads/2020/01/operniy145.jpg"
+            ],
+            "address": "пров. Театральний, 1, Одеса",
+            "imageCredit": "Одеська опера",
+            "imageSource": "https://operahouse.od.ua/"
+          },
+          {
+            "id": 402,
+            "name": "Потьомкінські сходи",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.488565,
+              "longitude": 30.742014
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Монументальні сходи з’єднують Приморський бульвар із нижньою частиною міста. З верхнього майданчика видно перспективу портової гавані.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01K81GAJVXYV3RSFCX7WHAB5GM.jpg"
+            ],
+            "address": "Приморський бульвар, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/potyomkinski-sxodi"
+          },
+          {
+            "id": 403,
+            "name": "Приморський бульвар",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.488079,
+              "longitude": 30.741072
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Алея вздовж приморського схилу поєднує історичні будинки, пам’ятник герцогу де Рішельє та верхівку Потьомкінських сходів.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01K81H0BW4GS7MG81Y72KSWBG8.jpg"
+            ],
+            "address": "бул. Приморський, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/primorskii-bulvar"
+          },
+          {
+            "id": 404,
+            "name": "Тюлька",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.483344,
+              "longitude": 30.729395
+            },
+            "contacts": "+380482333231",
+            "workingHours": null,
+            "description": "Невеликий заклад одеської кухні. Сюди можна зазирнути за рибними закусками й домашніми стравами.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M90V6PQ2Y5393NAJNP4TR82G.jpg"
+            ],
+            "address": "вулиця Павла Зеленого, 46, Одеса, 65000",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/tiulka"
+          },
+          {
+            "id": 405,
+            "name": "Компот на Леонтовича",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.468339,
+              "longitude": 30.75302
+            },
+            "contacts": "+380672306444",
+            "workingHours": null,
+            "description": "Міське кафе зі сніданками, випічкою й компотами в банках. Зручна зупинка дорогою від вокзалу до моря.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M90V740WYMYMD37F9HFQ9ZVZ.jpg"
+            ],
+            "address": "вулиця Леонтовича, 15, Одеса, 65012",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/kompot-leontovycha"
+          },
+          {
+            "id": 406,
+            "name": "Foundation Coffee Place",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.479438,
+              "longitude": 30.739659
+            },
+            "contacts": [
+              "+380736000991",
+              "https://foundation.ua/"
+            ],
+            "workingHours": null,
+            "description": "Кав’ярня зі спеціаліті зерном у центрі Одеси. Тут можна порівняти різні способи заварювання й вибрати каву додому.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M90V7HF4P8ASRT674M5WFNFX.jpg"
+            ],
+            "address": "вулиця Святослава Караванського, 19, Одеса, 65026",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/foundation-coffee-place"
+          },
+          {
+            "id": 407,
+            "name": "КлараБара",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.485135,
+              "longitude": 30.733441
+            },
+            "contacts": [
+              "+380982050055",
+              "https://klarabara.com.ua/"
+            ],
+            "workingHours": null,
+            "description": "Ресторан у Міському саду з одеськими стравами. Після обіду можна пройтися алеями вздовж Дерибасівської.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M90VD04MK0EE6CRMSX13NKVT.jpg"
+            ],
+            "address": "вулиця Преображенська, 28 (Міський сад), Одеса, 65000",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/klarabara"
+          },
+          {
+            "id": 408,
+            "name": "Дача",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.447611,
+              "longitude": 30.76453
+            },
+            "contacts": [
+              "+380675873548",
+              "https://savva-libkin.com/ua/restaurant/odessa/dacha"
+            ],
+            "workingHours": "Щодня 09:00–22:00",
+            "description": "Ресторан у садибі на Французькому бульварі з верандою та садом. У меню шукайте домашні страви півдня України.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M90VDD5RA5MW4BD593ET7S43.jpg"
+            ],
+            "address": "Французький бульвар, 85, корпус 15, Одеса, 65000",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/dacha-restoran"
+          },
+          {
+            "id": 409,
+            "name": "Одеський пасаж",
+            "category": "shopping",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.48434,
+              "longitude": 30.733052
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Крита торговельна галерея на Дерибасівській. Зайдіть із вулиці у внутрішній двір і погляньте на скляний дах та ліпні фігури.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92RRH9BTBCY87XWN8JVQC3P.jpg"
+            ],
+            "address": "вулиця Дерибасівська, 33, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/pasazh"
+          },
+          {
+            "id": 410,
+            "name": "Шахський палац",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.490784,
+              "longitude": 30.73503
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Палац із зубчастими вежами на краю приморського схилу. Неоготичний фасад добре видно з вулиці Гоголя.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92RV47QE34WNZ5RJQX63TZB.jpg"
+            ],
+            "address": "вулиця Гоголя, 2, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/shakhskyi-palats"
+          },
+          {
+            "id": 411,
+            "name": "Пам’ятник Йосипу де Рібасу",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.483146,
+              "longitude": 30.74485
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Бронзова постать одного із засновників портового міста позначає початок Дерибасівської. У руці де Рібаса можна розгледіти план міста.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92RWCR5C3Z2QM0M8C26PHFW.jpg"
+            ],
+            "address": "вулиця Дерибасівська, 1, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/pamiatnyk-de-ribasu"
+          },
+          {
+            "id": 412,
+            "name": "Одеський музей західного і східного мистецтва",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.482697,
+              "longitude": 30.743221
+            },
+            "contacts": [
+              "https://museum.mincult.gov.ua/museums/odeskyy-muzey-zakhidnoho-i-skhidnoho-mystetstva"
+            ],
+            "workingHours": "Ср–нд 10:00–18:00",
+            "description": "У колишньому палаці Абази розмістилася колекція європейського та східного мистецтва. Перед візитом перевірте, які зали відкриті.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92S42A7H2AB1NNX42EJ2YT1.jpg"
+            ],
+            "address": "вулиця Італійська, 9, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/muzei-zakhidnoho-ta-skhidnoho-mystetstva"
+          },
+          {
+            "id": 413,
+            "name": "Музей кіно Одеської кіностудії",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.458641,
+              "longitude": 30.758291
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Експозиція на території кіностудії знайомить із технікою знімання й історіями одеських фільмів. Уточніть час екскурсії заздалегідь.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92S58ZV1KGE79TECCDNQEXT.jpg"
+            ],
+            "address": "Французький бульвар, 33, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/muzei-kino-odeskoi-kinostudii"
+          },
+          {
+            "id": 414,
+            "name": "Музей цікавої науки",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.480373,
+              "longitude": 30.753295
+            },
+            "contacts": [
+              "+380930868945",
+              "https://www.mn.od.ua/"
+            ],
+            "workingHours": "Вт–нд 11:00–19:00",
+            "description": "Інтерактивні експонати пояснюють фізику світла, звуку та руху. Багато дослідів відвідувачі можуть провести самостійно.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92S7JDZB2HTEQFTV1NQVAZB.jpg"
+            ],
+            "address": "вулиця Маразліївська, 1/20 (стадіон «Чорноморець»), Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/muzei-tsikavoi-nauky"
+          },
+          {
+            "id": 415,
+            "name": "Парк «Юність»",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.420816,
+              "longitude": 30.762303
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Зелена зона на схилах Великого Фонтану. Від Літературної вулиці стежки спускаються в бік моря й Траси здоров’я.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92S9FK39BSGMQ9WCQAAM50H.jpg"
+            ],
+            "address": "вулиця Літературна, 12, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/park-yunist"
+          },
+          {
+            "id": 416,
+            "name": "Сквер Пале-Рояль",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.48552,
+              "longitude": 30.740017
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Маленький сад із фонтаном за Оперним театром. У затінку дерев можна перепочити між прогулянками центром.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92S9WDMTFX0CXH85J9GMY9P.jpg"
+            ],
+            "address": "провулок Театральний, біля Оперного театру, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/skver-pale-roial"
+          },
+          {
+            "id": 417,
+            "name": "Пляж «Ланжерон»",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.474668,
+              "longitude": 30.765189
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Набережна біля парку Шевченка з відкритим краєвидом на Чорне море. Орієнтуйтеся на місцеві повідомлення про доступ до узбережжя.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92SB10ZB20MD39FYTWM1ZTT.jpg"
+            ],
+            "address": "Лідерсовський бульвар (пляж Ланжерон), Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/pliazh-lanzheron"
+          },
+          {
+            "id": 418,
+            "name": "Аркадія",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.428734,
+              "longitude": 30.768242
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Пішохідна алея з кафе спускається до морського узбережжя. Звідси можна вийти на прогулянковий маршрут уздовж схилів.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92SC4TTRH68G1X5S0EN4015.jpg"
+            ],
+            "address": "Аркадійська алея, 1, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/pliazh-arkadiia"
+          },
+          {
+            "id": 419,
+            "name": "Зелений театр",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.478453,
+              "longitude": 30.752015
+            },
+            "contacts": "+380487968635",
+            "workingHours": null,
+            "description": "Сцена просто неба в парку Шевченка. У теплий сезон тут відбуваються концерти, кінопокази та зустрічі з авторами.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92SEWPR7QKE6QK1GYBFB5A8.jpg"
+            ],
+            "address": "вулиця Маразліївська, 1є (парк імені Тараса Шевченка), Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/zelenyi-teatr"
+          },
+          {
+            "id": 420,
+            "name": "ТЦ «Новий Привоз»",
+            "category": "shopping",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.469727,
+              "longitude": 30.732565
+            },
+            "contacts": [
+              "+380487776478",
+              "https://new-privoz.com/"
+            ],
+            "workingHours": null,
+            "description": "Торговельні ряди поруч із ринком Привоз та залізничним вокзалом. Зручна зупинка для закупів дорогою на потяг.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92SF9FSMKYRM3B4WYZ75X3H.jpg"
+            ],
+            "address": "вулиця Пантелеймонівська, 25, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/novyi-pryvoz"
+          },
+          {
+            "id": 421,
+            "name": "ТЦ «Афіна»",
+            "category": "shopping",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.482874,
+              "longitude": 30.735747
+            },
+            "contacts": [
+              "+380487384400",
+              "https://afina.center/"
+            ],
+            "workingHours": null,
+            "description": "Торговельний центр на Грецькій площі з магазинами одягу й побутових товарів за квартал від Дерибасівської.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M92SG0HE8VSM7B0876W5T4Y6.jpg"
+            ],
+            "address": "Грецька площа, 3/4, Одеса",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/tts-afina"
+          }
+        ]
+      },
+      "hotels": {
+        "uk": [
+          {
+            "id": 701,
+            "name": "Готель «Лондонська»",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.486881,
+              "longitude": 30.741962
+            },
+            "contacts": [
+              "+380487058787",
+              "https://www.londonska-hotel.com.ua/"
+            ],
+            "workingHours": null,
+            "description": "Історичний готель на Приморському бульварі. Від входу кілька хвилин пішки до Оперного театру та Потьомкінських сходів.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M8Y2X5E8WKAGK56C36EXJGDX.jpg"
+            ],
+            "address": "Приморський бульвар, 11, Одеса, 65026",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/gotel-londonska"
+          },
+          {
+            "id": 702,
+            "name": "Готель «Моцарт»",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.484838,
+              "longitude": 30.74036
+            },
+            "contacts": [
+              "+380504929002",
+              "https://mozart-hotel.com/ua"
+            ],
+            "workingHours": null,
+            "description": "Готель навпроти Оперного театру з вікнами на Театральну площу. Зручно для прогулянок центральними кварталами.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M8YBYAA3MF1RVDN4Z29MPV8M.jpg"
+            ],
+            "address": "Ланжеронівська вулиця, 13/1, Одеса, 65026",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/gotel-mocart"
+          },
+          {
+            "id": 703,
+            "name": "DAY & NIGHT Hostel",
+            "category": "hostel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.471185,
+              "longitude": 30.747079
+            },
+            "contacts": "+380933684894",
+            "workingHours": null,
+            "description": "Хостел на Канатній неподалік від залізничного вокзалу. Підходить для короткої зупинки перед мандрівкою містом.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M90NNRKYGZKT008J5PQR85BJ.jpg"
+            ],
+            "address": "вулиця Канатна, 65, Одеса, 65012",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/day-night-hostel"
+          },
+          {
+            "id": 704,
+            "name": "Le Rêve City Hostel",
+            "category": "hostel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 46.481754,
+              "longitude": 30.736614
+            },
+            "contacts": "+380969885061",
+            "workingHours": null,
+            "description": "Хостел у провулку біля Грецької площі. Міський сад, Пасаж та Дерибасівська розташовані поруч.",
+            "rating": null,
+            "photos": [
+              "https://odesa365-storage.s3.eu-north-1.amazonaws.com/locations/posts/01M90NSJH8H1MD7C62CXD4ESBR.jpg"
+            ],
+            "address": "Червоний провулок, 11, Одеса, 65026",
+            "imageCredit": "Одеса 365",
+            "imageSource": "https://odesa365.omr.gov.ua/locations/le-reve-city-hostel"
+          }
+        ]
+      },
+      "events": {
+        "uk": [
+          {
+            "id": "odesa-2027-01-02-concert",
+            "type": "concert",
+            "title": "Новорічний концерт",
+            "description": "Дві частини святкової програми з музикою Різдва, класичними творами та балетними номерами.",
+            "date": "2 січня 2027, 16:00",
+            "startsAt": "2027-01-02T16:00:00+02:00",
+            "address": "Одеська опера, пров. Театральний, 1, Одеса",
+            "source": "https://operahouse.od.ua/afisha/"
+          },
+          {
+            "id": "odesa-2027-01-03-theatre",
+            "type": "theatre",
+            "title": "Балет «Білосніжка»",
+            "description": "Казка братів Грімм у танці на музику Богдана Павловського.",
+            "date": "3 січня 2027, 16:00",
+            "startsAt": "2027-01-03T16:00:00+02:00",
+            "address": "Одеська опера, пров. Театральний, 1, Одеса",
+            "source": "https://operahouse.od.ua/afisha/"
+          },
+          {
+            "id": "odesa-2027-01-05-theatre",
+            "type": "theatre",
+            "title": "Смарагдове місто",
+            "description": "Сімейна музична казка українською мовою у двох діях за мотивами пригод у країні Оз.",
+            "date": "5 січня 2027, 17:00",
+            "startsAt": "2027-01-05T17:00:00+02:00",
+            "address": "Одеська опера, пров. Театральний, 1, Одеса",
+            "source": "https://operahouse.od.ua/afisha/"
+          }
+        ]
+      }
+    },
+    "Чернівці": {
+      "history": {
+        "uk": [
+          {
+            "title": "Від митниці до ратуші",
+            "text": "У грамоті молдавського господаря Олександра Доброго 1408 року Чернівці згадані як митний пункт на шляху львівських купців. Пізніше центр тяжіння міста перемістився вище від Пруту. У XIX столітті на головній площі з’явилася ратуша.",
+            "image": "https://travel.chernivtsi.ua/storage/posts/April2021/ijtPCfPmTZbhninf25ZX.jpg",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/268/ratu-a-primaria"
+          },
+          {
+            "title": "Візерунки на дахах резиденції",
+            "text": "У 1864–1882 роках за проєктом Йозефа Главки звели резиденцію православних митрополитів. Кольорова черепиця на дахах нагадує орнаменти буковинських тканин. У 2011 році ансамбль увійшов до списку Світової спадщини ЮНЕСКО.",
+            "image": "https://travel.chernivtsi.ua/storage/posts/April2021/nOnlrHhZklFqqRKUs76c.jpg",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/269/perla-bucovinei-re-edin-a-mitropoli-ilor"
+          },
+          {
+            "title": "Як площа стала Театральною",
+            "text": "На місці колишнього ринку в 1905 році відкрили міський театр. Його проєктували віденські архітектори Фельнер і Гельмер, автори Одеської опери. Згодом навколо площі постали громадські будівлі, серед них Єврейський народний дім.",
+            "image": "https://travel.chernivtsi.ua/storage/posts/March2021/PybPccbtMsGKteo0GpWw.jpg",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/266/teatrul-muzical-dramatic"
+          }
+        ]
+      },
+      "places": {
+        "uk": [
+          {
+            "id": 801,
+            "name": "Резиденція митрополитів Буковини і Далмації",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.297189,
+              "longitude": 25.924249
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Ансамбль із червоної цегли та кольорової черепиці нині належить університету. Внутрішні зали й дендропарк оглядають з екскурсією.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/nOnlrHhZklFqqRKUs76c.jpg"
+            ],
+            "address": "вул. Коцюбинського, 2, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/269/perla-bucovinei-re-edin-a-mitropoli-ilor"
+          },
+          {
+            "id": 802,
+            "name": "Чернівецька ратуша",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.291614,
+              "longitude": 25.934894
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Вежа з годинником височіє над Центральною площею. Погляньте на балкон, з якого сурмач виконує «Марічку».",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/ijtPCfPmTZbhninf25ZX.jpg"
+            ],
+            "address": "Центральна площа, 1, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/268/ratu-a-primaria"
+          },
+          {
+            "id": 803,
+            "name": "Театр імені Ольги Кобилянської",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.292047,
+              "longitude": 25.931071
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Головна сцена міста виходить на Театральну площу. Перед початком вистави роздивіться скульптури на фасаді.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/March2021/PybPccbtMsGKteo0GpWw.jpg"
+            ],
+            "address": "площа Театральна, 1, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/266/teatrul-muzical-dramatic"
+          },
+          {
+            "id": 804,
+            "name": "Чернівецький обласний художній музей",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.29175,
+              "longitude": 25.934272
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Будівлю колишньої ощадної каси прикрашає кольорове майолікове панно. Усередині представлені буковинські ікони, живопис і народне мистецтво.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/August2022/MPBV654Xlhhh1GoFDQZA.JPG"
+            ],
+            "address": "Центральна площа, 10, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/279/muzeul-de-arta"
+          },
+          {
+            "id": 805,
+            "name": "Палац юстиції",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.290648,
+              "longitude": 25.932341
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Монументальну будівлю з червоної й жовтої цегли охороняють кам’яні леви. Орнаментальну кладку найкраще розглядати з протилежного тротуару.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/9KBexVi0enjv7RKYZQT8.jpg"
+            ],
+            "address": "вул. Грушевського, 1, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/267/palatul-justi-iei"
+          },
+          {
+            "id": 806,
+            "name": "Вірменська церква • Зал органної музики",
+            "category": "entertainment",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.2888,
+              "longitude": 25.938968
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Колишній вірменський храм із двома вежами сьогодні приймає концерти органної та камерної музики.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/B7T7e8zgahZ8X8DgLqZL.jpg"
+            ],
+            "address": "вул. Українська, 28, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/272/biserica-armeana"
+          },
+          {
+            "id": 807,
+            "name": "Дерев’яна Миколаївська церква",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.29202,
+              "longitude": 25.944162
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Давня дерев’яна церква на Сагайдачного має низький силует і широкий дах, характерний для буковинських храмів хатнього типу.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/xLLS7jBcVZLQA1BDLarX.jpg"
+            ],
+            "address": "вул. Сагайдачного, 89, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/349/biserica-sf-nicolae"
+          },
+          {
+            "id": 808,
+            "name": "Костел Найсвятішого Серця Ісуса",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.284259,
+              "longitude": 25.935922
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Неоготичний храм із високим шпилем і стрілчастими вікнами. З вулиці добре видно контрастні візерунки цегляного мурування.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/8u1h70syAsEaNZt3Pl3I.jpg"
+            ],
+            "address": "вул. Шевченка, 2-А, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/271/biserica-preasfintei-inimi-a-lui-isus"
+          },
+          {
+            "id": 809,
+            "name": "Будинок-корабель",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.29507,
+              "longitude": 25.936652
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Вузьке перехрестя надало будинку форму носа корабля. Відійдіть трохи вниз вулицею, щоб побачити «палубу» й балкони.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/BRZT4wTRD2x6zziqiBId.jpg"
+            ],
+            "address": "вул. Головна, 25, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/277/casa-nava"
+          },
+          {
+            "id": 810,
+            "name": "Вулиця Ольги Кобилянської",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.291664,
+              "longitude": 25.93598
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Пішохідна вулиця починається біля ратуші. На прогулянці зверніть увагу на ковані балкони, старі брами й кав’ярні в подвір’ях.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/KjUhBkOGg2Ru0heFRMHy.jpg"
+            ],
+            "address": "вул. Кобилянської, 1, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/270/ansamblul-arhitectural-al-strazii-olga-kobylianska"
+          },
+          {
+            "id": 811,
+            "name": "Площа Філармонії",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.294597,
+              "longitude": 25.933323
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Камерна площа перед філармонією з фонтаном та історичними фасадами. Від неї легко пройти до пішохідного центру.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/eeCWb3K2JzSG39jmochz.jpg"
+            ],
+            "address": "площа Філармонії, 1, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/273/pia-a-filarmonica"
+          },
+          {
+            "id": 812,
+            "name": "Площа Пресвятої Марії",
+            "category": "culture",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.294704,
+              "longitude": 25.939862
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "На колишній Турецькій площі збереглися криниця та кам’яний міст. Сходами можна піднятися до старих кварталів.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/Jqg1hQ828rWfXoXDrlnO.jpg"
+            ],
+            "address": "вул. Сагайдачного, 45, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/339/pia-a-preasfintei-marii"
+          },
+          {
+            "id": 813,
+            "name": "Центральний парк ім. Тараса Шевченка",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.27929,
+              "longitude": 25.9391
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Центральний парк із довгими алеями, дитячими майданчиками та атракціонами. Поруч розташований університетський ботанічний сад.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/August2023/9JSHUEAFDFb2WoeM8zo4.jpg"
+            ],
+            "address": "вул. Садова, 1А, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/131/taras-shevchenko-central-park-of-culture-and-recreation"
+          },
+          {
+            "id": 814,
+            "name": "Жовтневий парк",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.258,
+              "longitude": 25.941
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Парк на півдні міста з озерами, схилами й лісовими стежками. Для спокійної прогулянки оберіть маршрут навколо води.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/March2022/WMlCsHJDHNcHMuRov6k3.jpg"
+            ],
+            "address": "вул. Пилипа Орлика, 4, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/130/zhovtnevyi-park"
+          },
+          {
+            "id": 815,
+            "name": "Ботанічний сад ЧНУ",
+            "category": "nature",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.27889,
+              "longitude": 25.93722
+            },
+            "contacts": null,
+            "workingHours": null,
+            "description": "Університетська колекція дерев, квітів та оранжерейних рослин. Уточніть графік екскурсій перед відвідуванням.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/March2022/aCIzvMOGGp42xxOBW0bL.jpg"
+            ],
+            "address": "вул. Юрія Федьковича, 11, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/show/213/botanical-garden-of-chernivtsi-national-university"
+          },
+          {
+            "id": 816,
+            "name": "Буковинські сувеніри",
+            "category": "shopping",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.288099,
+              "longitude": 25.937979
+            },
+            "contacts": "+38(050) 1400666",
+            "workingHours": "09:00–20:00",
+            "description": "Крамниця місцевих подарунків у пішохідній частині міста. Тут можна придивитися до вишитих виробів і сувенірів із мотивами Буковини.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/LyV3BbWPhfZBxyPB5TDI.jpg"
+            ],
+            "address": "вул. Ольги Кобилянської, 35, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/17"
+          },
+          {
+            "id": 817,
+            "name": "Презентвіль",
+            "category": "shopping",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.292984,
+              "longitude": 25.933792
+            },
+            "contacts": [
+              "+38(050) 3089298",
+              "https://presentville.com.ua/"
+            ],
+            "workingHours": "10:00–20:00",
+            "description": "Магазин подарунків біля Центральної площі. Зручна зупинка на шляху від ратуші до університету.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/May2021/WMLoxE6u8rMz6MpQQoJx.jpg"
+            ],
+            "address": "вул. Університетська, 6, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/17"
+          },
+          {
+            "id": 818,
+            "name": "Панська Гуральня",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.290885,
+              "longitude": 25.936188
+            },
+            "contacts": [
+              "+38(050) 4733555",
+              "https://goyra-group.com.ua/panska-huralnia"
+            ],
+            "workingHours": "12:00–23:00",
+            "description": "Ресторан буковинської кухні на початку пішохідної вулиці. У меню можна пошукати місцеві страви й домашні настоянки.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2026/SmsuRzACcpKvg1gEFWBt.jpg"
+            ],
+            "address": "вул. Ольги Кобилянської, 5, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/31"
+          },
+          {
+            "id": 819,
+            "name": "Rita Steinberg",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.294908,
+              "longitude": 25.927175
+            },
+            "contacts": "+38(050) 4140909",
+            "workingHours": "10:00–21:30",
+            "description": "Ресторан єврейської кухні на Університетській. Добре пасує до прогулянки кварталами довкола колишньої резиденції митрополитів.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/bUL4CU6lOA1jeQ6wF1jt.jpg"
+            ],
+            "address": "вул. Університетська, 48, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/31"
+          },
+          {
+            "id": 820,
+            "name": "La Pasta",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.28949,
+              "longitude": 25.93653
+            },
+            "contacts": "+38(050) 5902020",
+            "workingHours": "09:00–23:00",
+            "description": "Італійський заклад на вулиці Кобилянської. Сюди можна зайти на пасту або піцу під час прогулянки пішохідним центром.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/9ty423xIrFSYsLCtvdzS.jpg"
+            ],
+            "address": "вул. Ольги Кобилянської, 20, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/31"
+          },
+          {
+            "id": 821,
+            "name": "Віденська кав’ярня",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.287023,
+              "longitude": 25.938958
+            },
+            "contacts": "+38(066) 7386915",
+            "workingHours": "10:00–22:30",
+            "description": "Кав’ярня біля дальнього кінця вулиці Кобилянської. Місце для перерви за кавою й десертом у віденській традиції.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/July2022/YQFqZAPscekEyqIbBD8E.jpg"
+            ],
+            "address": "вул. Ольги Кобилянської, 49, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/33/cafes-and-coffee-shops"
+          },
+          {
+            "id": 822,
+            "name": "DiBocca",
+            "category": "food",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.294211,
+              "longitude": 25.934057
+            },
+            "contacts": "+38(050) 7771616",
+            "workingHours": "11:00–22:00",
+            "description": "Заклад італійської кухні на Заньковецької неподалік Театральної площі. Зручно запланувати вечерю після вистави.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/yPLQhZpO9Pykrpmvsu5i.jpg"
+            ],
+            "address": "вул. Марії Заньковецької, 10, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/31"
+          }
+        ]
+      },
+      "hotels": {
+        "uk": [
+          {
+            "id": 901,
+            "name": "AllureInn",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.292259,
+              "longitude": 25.936359
+            },
+            "contacts": "+38(099) 5000822",
+            "workingHours": null,
+            "description": "Готель на Центральній площі навпроти ратуші. Поруч починається пішохідна вулиця з кав’ярнями та крамницями.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/upload/images/TRFNof515PauFkdq8Ds7p3Xv3Q1nxJj8G9jNPGZf.jpg"
+            ],
+            "address": "Центральна площа, 6, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/1"
+          },
+          {
+            "id": 902,
+            "name": "Grand Royal",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.272699,
+              "longitude": 25.945504
+            },
+            "contacts": "+38(095) 0000114",
+            "workingHours": null,
+            "description": "Готель на Головній вулиці поряд із парком Шевченка. Звідси можна вирушити пішки до ботанічного саду.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/October2021/YWt3nvnaBZp4YZ7EdDH5.jpg"
+            ],
+            "address": "вул. Головна, 114, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/1"
+          },
+          {
+            "id": 903,
+            "name": "Георг Палац",
+            "category": "hotel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.297745,
+              "longitude": 25.929516
+            },
+            "contacts": "+38(095) 9434888",
+            "workingHours": null,
+            "description": "Готель на вулиці Івана Богуна між залізничним вокзалом і старими кварталами міста.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/dEppVfcyXR7N5ZAWUPCr.jpg"
+            ],
+            "address": "вул. Івана Богуна, 24, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/1"
+          },
+          {
+            "id": 904,
+            "name": "Yard Hostel & Coffee",
+            "category": "hostel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.290777,
+              "longitude": 25.935514
+            },
+            "contacts": "+38(095) 7007776",
+            "workingHours": null,
+            "description": "Хостел із кав’ярнею у дворику пішохідної вулиці. Центральна площа й художній музей за кілька хвилин ходьби.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/storage/posts/April2021/vyPBxgopGcDQQ11mN6au.jpg"
+            ],
+            "address": "вул. Ольги Кобилянської, 10, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/29"
+          },
+          {
+            "id": 905,
+            "name": "Хостел «Пелікан»",
+            "category": "hostel",
+            "reviewCount": 0,
+            "coordinates": {
+              "latitude": 48.288887,
+              "longitude": 25.935838
+            },
+            "contacts": "+38(050) 2275107",
+            "workingHours": null,
+            "description": "Хостел на вулиці Гоголя біля історичного центру. Звідси зручно дістатися пішки до Театральної площі.",
+            "rating": null,
+            "photos": [
+              "https://travel.chernivtsi.ua/upload/images/rFNW5AdBHhqVjtZUqZHwY3JlgnxD8Dt7Hb7D8B99.jpg"
+            ],
+            "address": "вул. Миколи Гоголя, 7 А, Чернівці",
+            "imageCredit": "Туристичний портал Чернівців",
+            "imageSource": "https://travel.chernivtsi.ua/category/29"
+          }
+        ]
+      },
+      "events": {
+        "uk": [
+          {
+            "id": "chernivtsi-2027-01-12-theatre",
+            "type": "theatre",
+            "title": "Калігула",
+            "description": "Вечірня вистава про владу та межі людської свободи на сцені театру Кобилянської.",
+            "date": "12 січня 2027, 18:00",
+            "startsAt": "2027-01-12T18:00:00+02:00",
+            "address": "Театр ім. Ольги Кобилянської, Театральна площа, 1, Чернівці",
+            "source": "https://travel.chernivtsi.ua/category/20?page=2"
+          },
+          {
+            "id": "chernivtsi-2027-01-14-concert",
+            "type": "concert",
+            "title": "Хор «Гомін»",
+            "description": "Різдвяна хорова програма. Денний концерт на Театральній площі.",
+            "date": "14 січня 2027, 16:00",
+            "startsAt": "2027-01-14T16:00:00+02:00",
+            "address": "Театр ім. Ольги Кобилянської, Театральна площа, 1, Чернівці",
+            "source": "https://travel.chernivtsi.ua/category/20?page=2"
+          },
+          {
+            "id": "chernivtsi-2027-01-17-concert",
+            "type": "concert",
+            "title": "Winter Anime & Cosplay Fest 2027",
+            "description": "Зимовий фестиваль для поціновувачів аніме та косплею у філармонії.",
+            "date": "17 січня 2027, 16:00",
+            "startsAt": "2027-01-17T16:00:00+02:00",
+            "address": "Чернівецька обласна філармонія, пл. Філармонії, 10, Чернівці",
+            "source": "https://travel.chernivtsi.ua/category/20?page=2"
           }
         ]
       }
@@ -1072,6 +3250,14 @@
     "Львів": {
       "latitude": 49.8397,
       "longitude": 24.0297
+    },
+    "Одеса": {
+      "latitude": 46.4825,
+      "longitude": 30.7233
+    },
+    "Чернівці": {
+      "latitude": 48.2916,
+      "longitude": 25.9349
     }
   },
   "categories": [

@@ -6,7 +6,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -132,7 +131,7 @@ export default function FeedbackScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
+
       <CityHeader city={selectedCity} navigation={navigation} showBack />
       <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
@@ -153,7 +152,7 @@ export default function FeedbackScreen({ navigation }) {
                 <ScrollView horizontal style={styles.topicsScroll} contentContainerStyle={styles.topics} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" accessibilityRole="radiogroup" accessibilityLabel="Тема звернення">
                   {TOPICS.map((item) => {
                     const selected = topic === item.id;
-                    const color = selected ? '#FFFFFF' : theme.text;
+                    const color = selected ? theme.card : theme.text;
                     return (
                       <Pressable
                         key={item.id}
@@ -307,8 +306,8 @@ export default function FeedbackScreen({ navigation }) {
                   transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
                 }]}
               >
-                {isSubmitting ? <ActivityIndicator size="small" color="#FFFFFF" /> : null}
-                <Text style={[styles.submitText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>{isSubmitting ? 'Надсилаємо…' : status === 'error' ? 'Спробувати ще раз' : 'Надіслати'}</Text>
+                {isSubmitting ? <ActivityIndicator size="small" color={theme.card} /> : null}
+                <Text style={[styles.submitText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{isSubmitting ? 'Надсилаємо…' : status === 'error' ? 'Спробувати ще раз' : 'Надіслати'}</Text>
               </Pressable>
               {!selectedCity ? <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" style={styles.chooseCity}><Text style={[styles.chooseCityText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Обрати місто</Text></Pressable> : null}
             </View>

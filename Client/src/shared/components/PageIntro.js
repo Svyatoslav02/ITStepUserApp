@@ -15,8 +15,8 @@ export default function PageIntro({
   const { width } = useWindowDimensions();
 
   const fontSize = Math.min(
-    42,
-    Math.max(32, (Math.min(width, 520) - 40) * 0.11)
+    40,
+    Math.max(30, (width - 40) * 0.104)
   );
 
   return (
@@ -41,7 +41,7 @@ export default function PageIntro({
           style={[
             styles.description,
             {
-              color: theme.text,
+              color: theme.text2,
               fontFamily: theme.fonts.body,
             },
           ]}
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 16,
-    lineHeight: 24,
-    marginTop: 4,
+    lineHeight: 22,
+    marginTop: 6,
   },
 });

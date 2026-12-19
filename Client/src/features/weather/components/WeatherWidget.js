@@ -59,22 +59,22 @@ const WeatherWidget = ({ theme, t, city }) => {
         <View style={s.details}>
           <View style={s.summary}>
             <Text accessibilityLabel={`${t.temperature}: ${weatherData.temp}`} style={[s.temperature, { fontSize: compact ? 27 : 30, color: theme.text, fontFamily: theme.fonts.heading }]}>{weatherData.temp}</Text>
-            <View style={[s.metrics, { gap: compact ? 8 : 12 }]}>
-              <View style={s.metric} accessibilityLabel={`${t.humidity}: ${weatherData.humidity}`}>
-                <Icon name="droplet" size={compact ? 20 : 24} color={theme.text} />
-                <Text style={[s.value, { fontSize: compact ? 14 : 16, color: theme.text, fontFamily: theme.fonts.heading }]}>{weatherData.humidity}</Text>
-              </View>
-              <View style={s.metric} accessibilityLabel={`${t.wind}: ${weatherData.wind}`}>
-                <Icon name="wind" size={compact ? 20 : 24} color={theme.text} />
-                <Text style={[s.value, { fontSize: compact ? 14 : 16, color: theme.text, fontFamily: theme.fonts.heading }]}>{weatherData.wind}</Text>
-              </View>
+            {weatherData.description ? (
+              <Text style={[s.condition, { color: theme.text2, fontFamily: theme.fonts.body }]}>
+                {weatherData.description.charAt(0).toLocaleUpperCase('uk-UA') + weatherData.description.slice(1)}
+              </Text>
+            ) : null}
+          </View>
+          <View style={[s.metrics, { gap: compact ? 8 : 12 }]}>
+            <View style={s.metric} accessibilityLabel={`${t.humidity}: ${weatherData.humidity}`}>
+              <Icon name="droplet" size={compact ? 17 : 20} color={theme.text2} />
+              <Text style={[s.value, { fontSize: compact ? 14 : 16, color: theme.text, fontFamily: theme.fonts.heading }]}>{weatherData.humidity}</Text>
+            </View>
+            <View style={s.metric} accessibilityLabel={`${t.wind}: ${weatherData.wind}`}>
+              <Icon name="wind" size={compact ? 17 : 20} color={theme.text2} />
+              <Text style={[s.value, { fontSize: compact ? 14 : 16, color: theme.text, fontFamily: theme.fonts.heading }]}>{weatherData.wind}</Text>
             </View>
           </View>
-          {weatherData.description ? (
-            <Text style={[s.condition, { color: theme.text2, fontFamily: theme.fonts.heading }]}>
-              {weatherData.description.charAt(0).toLocaleUpperCase('uk-UA') + weatherData.description.slice(1)}
-            </Text>
-          ) : null}
         </View>
       </View>
     </View>
@@ -82,14 +82,14 @@ const WeatherWidget = ({ theme, t, city }) => {
 };
 
 const s = StyleSheet.create({
-  frame: { borderWidth: 2, marginHorizontal: 20, marginBottom: 24 },
-  banner: { flexDirection: 'row', minHeight: 58 },
+  frame: { borderWidth: 2, marginLeft: 20, marginRight: 24, marginBottom: 8 },
+  banner: { flexDirection: 'row', minHeight: 60 },
   weatherIcon: { alignItems: 'center', justifyContent: 'center', paddingLeft: 8 },
-  details: { flex: 1, minWidth: 0, paddingHorizontal: 10, paddingVertical: 4, justifyContent: 'center' },
-  summary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  temperature: { lineHeight: 30, includeFontPadding: false, flexShrink: 0 },
+  details: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6 },
+  summary: { flexGrow: 1, flexShrink: 1, flexBasis: 74, minWidth: 0 },
+  temperature: { lineHeight: 32, includeFontPadding: false, flexShrink: 0 },
   condition: { fontSize: 14, lineHeight: 18 },
-  metrics: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', maxWidth: '100%' },
   metric: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   value: { lineHeight: 22 },
 });

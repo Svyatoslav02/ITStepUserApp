@@ -1,11 +1,11 @@
 import React from 'react';
-import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import RaisedPressable from '../../../shared/components/RaisedPressable';
 import { Feather as Icon } from '@expo/vector-icons';
 
 function getStatus(location) {
   if (location.permissionStatus === 'unknown') {
-    return { title: 'Перевіряємо доступ до геолокації…', detail: '', icon: 'map-pin' };
+    return { title: 'Перевіряємо доступ до геолокації…', loading: true };
   }
   if (location.permissionStatus === 'denied') {
     return {
@@ -26,13 +26,14 @@ function getStatus(location) {
     };
   }
   if (location.locationStatus === 'loading') {
-    return { title: 'Шукаємо вас на карті…', detail: '', icon: 'map-pin' };
+    return { title: 'Шукаємо вас на карті…', loading: true };
   }
   if (location.locationStatus === 'available' && location.coordinates) {
     return {
       title: 'Локацію знайдено',
       detail: 'У картках видно відстань від вас.',
       icon: 'check-circle',
+      available: true,
     };
   }
   return {
@@ -44,19 +45,43 @@ function getStatus(location) {
 
 export default function LocationPermissionCard({ location, theme }) {
   const status = getStatus(location);
-  const isLoading = location.permissionStatus === 'unknown' || location.locationStatus === 'loading';
+  if (status.loading || status.available) {
+    return (
+      <View style={styles.compact}>
+        {status.loading
+          ? <ActivityIndicator size="small" color={theme.text2} />
+          : <Icon name={status.icon} size={18} color={theme.red} />}
+        <Text
+          accessibilityLiveRegion="polite"
+          accessibilityHint={status.detail}
+          style={[styles.summary, { color: theme.text2, fontFamily: theme.fonts.body }]}
+        >
+          {status.title}
+        </Text>
+        {status.available && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Оновити"
+            onPress={location.requestLocation}
+            style={({ pressed }) => [styles.refresh, pressed && { opacity: 0.65 }]}
+          >
+            <Icon name="refresh-cw" size={16} color={theme.text} />
+            <Text style={[styles.refreshText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Оновити</Text>
+          </Pressable>
+        )}
+      </View>
+    );
+  }
+
   const mustOpenSettings = location.permissionStatus === 'denied' && !location.canAskAgain;
-  const buttonLabel = isLoading ? 'Зачекайте…'
-    : mustOpenSettings ? 'Налаштування'
-    : location.locationStatus === 'available' ? 'Оновити'
+  const buttonLabel = mustOpenSettings ? 'Налаштування'
     : ['denied', 'unavailable'].includes(location.permissionStatus) || location.locationStatus === 'unavailable'
       ? 'Спробувати знову' : 'Увімкнути';
 
   return (
     <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
       <View style={styles.statusRow}>
-        {isLoading ? <ActivityIndicator size="small" color={theme.text} />
-          : <Icon name={status.icon} size={20} color={theme.text} />}
+        <Icon name={status.icon} size={20} color={theme.text} />
         <View style={styles.copy}>
           <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{status.title}</Text>
           {status.detail ? <Text style={[styles.detail, { color: theme.text2, fontFamily: theme.fonts.body }]}>{status.detail}</Text> : null}
@@ -67,8 +92,6 @@ export default function LocationPermissionCard({ location, theme }) {
         shadowColor={theme.red}
         accessibilityRole="button"
         accessibilityLabel={buttonLabel}
-        accessibilityState={{ disabled: isLoading, busy: isLoading }}
-        disabled={isLoading}
         onPress={mustOpenSettings ? location.openLocationSettings : location.requestLocation}
         style={[styles.button, { backgroundColor: theme.text }]}
       >
@@ -79,7 +102,11 @@ export default function LocationPermissionCard({ location, theme }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', borderWidth: 2, marginHorizontal: 20, marginBottom: 24, padding: 10, gap: 12 },
+  compact: { minHeight: 44, marginHorizontal: 20, marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  summary: { flex: 1, fontSize: 14, lineHeight: 20 },
+  refresh: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
+  refreshText: { fontSize: 15, lineHeight: 20 },
+  card: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', borderWidth: 2, marginLeft: 20, marginRight: 24, marginTop: 8, marginBottom: 20, padding: 10, gap: 12 },
   statusRow: { flexGrow: 1, flexBasis: 150, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   copy: { flex: 1, minWidth: 0 },
   title: { fontSize: 17, lineHeight: 20 },

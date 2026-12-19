@@ -1,5 +1,5 @@
 import React, { memo, useContext, useMemo, useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { FlatList, Image, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import {
   getDayPlanStopKey,
@@ -12,14 +12,10 @@ import PageIntro from '../../../shared/components/PageIntro';
 import FavoriteIcon from '../../favorites/components/FavoriteIcon';
 import reviewSummary from '../utils/reviewSummary';
 import StarRating from '../components/StarRating';
+import PlaceLinks from '../components/PlaceLinks';
 import PlaceDistance from '../components/PlaceDistance';
 
 import placeTypography from '../utils/placeTypography';
-
-import {
-  openPlaceInMaps,
-  sharePlace,
-} from '../../../shared/utils/placeActions';
 
 const raisedStyle = (pressed, theme, shadowColor = theme.border) => ({
   borderColor: theme.border,
@@ -116,16 +112,7 @@ const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onTogg
             <Text style={[s.cardButtonText, { color: isInDayPlan ? theme.card : theme.onRed, fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
           </Pressable>
         </View>
-        <View style={s.cardFooter}>
-          <Pressable onPress={() => openPlaceInMaps(place, city)} accessibilityRole="button" accessibilityLabel={'Відкрити в Google Maps: ' + name} style={({ pressed }) => [s.cardButton, { backgroundColor: theme.card }, raisedStyle(pressed, theme)]}>
-            <Icon name="map-marker-outline" size={20} color={theme.text} />
-            <Text style={[s.cardButtonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Google Maps</Text>
-          </Pressable>
-          <Pressable onPress={() => sharePlace(place, city)} accessibilityRole="button" accessibilityLabel={'Поділитися: ' + name} style={({ pressed }) => [s.cardButton, { backgroundColor: theme.card }, raisedStyle(pressed, theme)]}>
-            <Icon name="share-variant-outline" size={20} color={theme.text} />
-            <Text style={[s.cardButtonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Поділитися</Text>
-          </Pressable>
-        </View>
+        <PlaceLinks place={place} city={city} theme={theme} labelSuffix={': ' + name} />
       </View>
     </View>
   );
@@ -136,6 +123,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
   const { reviewSummaries } = useContext(AppContext) || {};
   const silhouetteWidth = Math.min(240, (width - 40) * 0.58) * 0.7;
   const [query, setQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('all');
   const filters = [{ id: 'all', icon: 'view-grid-outline', name: 'Усі' }, ...categories.map((category) => category.id === 'shopping' ? { ...category, name: 'Покупки' } : category)];
   const activeFilter = filters.some((filter) => filter.id === selectedFilter) ? selectedFilter : 'all';
@@ -170,11 +158,13 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
             <PageIntro title={saved ? 'ОБРАНІ МІСЦЯ' : accommodation ? 'ДЕ ЗУПИНИТИСЯ' : 'ВІДКРИВАЙТЕ МІСТО'} description={saved ? 'Усі збережені місця для вашої наступної подорожі.' : accommodation ? 'Оберіть житло й подивіться на карті, що є поруч.' : 'Знайдіть, де поїсти, прогулятися, зайнятися спортом чи відпочити.'} theme={theme} />
           </View>
           {header}
-          <View style={[s.search, { backgroundColor: theme.card, borderColor: theme.border }]}>
-            <Icon name="magnify" size={25} color={theme.text} />
+          <View style={[s.search, { backgroundColor: theme.card, borderColor: searchFocused ? theme.red : theme.border }]}>
+            <Icon name="magnify" size={23} color={searchFocused ? theme.red : theme.text2} />
             <TextInput
               value={query}
               onChangeText={setQuery}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
               placeholder={accommodation ? 'Назва житла' : 'Назва місця'}
               placeholderTextColor={theme.text2}
               accessibilityLabel="Пошук місць за назвою у вибраній категорії"
@@ -202,7 +192,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
           </ChoiceGrid>}
           <View style={s.resultsHeading}>
             <Text style={[s.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{activeFilter === 'all' ? (accommodation ? 'УСЕ ЖИТЛО' : 'УСІ МІСЦЯ') : activeCategory?.name?.toLocaleUpperCase('uk-UA')}</Text>
-            <Text accessibilityLiveRegion="polite" style={[s.count, { color: theme.text2, fontFamily: theme.fonts.body }]}>{search ? 'Знайдено: ' : 'Місць: '}{filtered.length}</Text>
+            <Text accessibilityLiveRegion="polite" style={[s.count, { color: theme.text2, fontFamily: theme.fonts.heading }]}>{search ? 'Знайдено: ' : 'Місць: '}{filtered.length}</Text>
           </View>
         </>
       )}
@@ -237,16 +227,19 @@ const s = StyleSheet.create({
   disabled: { opacity: 0.45 },
   scroll: { flex: 1, minHeight: 0 },
   section: { paddingBottom: 32 },
-  intro: { marginHorizontal: 20, marginBottom: 24 },
-  citySilhouette: { pointerEvents: 'none', position: 'absolute', right: 0, bottom: -20, opacity: 0.38 },
-  search: { flexDirection: 'row', alignItems: 'center', borderWidth: 2, minHeight: 52, marginHorizontal: 20, paddingLeft: 12, paddingRight: 4, marginBottom: 12 },
-  input: { flex: 1, minWidth: 0, fontSize: 16, paddingVertical: 12, marginLeft: 8 },
+  intro: { marginHorizontal: 20, marginBottom: 18 },
+  citySilhouette: { pointerEvents: 'none', position: 'absolute', right: 0, bottom: -14, opacity: 0.17 },
+  search: { flexDirection: 'row', alignItems: 'center', borderWidth: 2, minHeight: 50, marginHorizontal: 20, paddingLeft: 12, paddingRight: 4, marginBottom: 12 },
+  input: {
+    flex: 1, minWidth: 0, fontSize: 16, paddingVertical: 12, marginLeft: 8,
+    ...Platform.select({ web: { outlineStyle: 'none' } }),
+  },
   clearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   filter: { flexDirection: 'row', flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 48, paddingHorizontal: 6, paddingVertical: 8, borderWidth: 2 },
   filterText: { fontSize: 16, lineHeight: 20, textAlign: 'center', flexShrink: 1 },
-  resultsHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginHorizontal: 20, marginTop: 24, marginBottom: 16 },
+  resultsHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginHorizontal: 20, marginTop: 22, marginBottom: 12 },
   sectionTitle: { fontSize: 24, flexShrink: 1 },
-  count: { fontSize: 13, lineHeight: 18, fontWeight: '700' },
+  count: { fontSize: 15, lineHeight: 20 },
   results: { marginHorizontal: 20, paddingBottom: 24, paddingRight: 4 },
   review: { borderTopWidth: 1, gap: 5, paddingTop: 10 },
   quote: { fontSize: 15, lineHeight: 21 },
@@ -255,18 +248,18 @@ const s = StyleSheet.create({
   photo: { width: '100%', aspectRatio: 1.95 },
   placeholder: { alignItems: 'center', justifyContent: 'center', gap: 8 },
   favorite: { position: 'absolute', top: 4, right: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  cardContent: { padding: 12 },
-  descriptionBlock: { gap: 9 },
+  cardContent: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 },
+  descriptionBlock: { gap: 10 },
   cardHeading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
-  category: { fontSize: 15 },
+  category: { fontSize: 15, lineHeight: 20 },
   placeName: { flex: 1, minWidth: 140 },
   smallText: { fontSize: 13, lineHeight: 18 },
-  metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', columnGap: 14, rowGap: 4 },
+  metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', columnGap: 14, rowGap: 6 },
   categoryGroup: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  addressRow: { flexGrow: 1, flexShrink: 1, flexBasis: 200, flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
+  addressRow: { flexGrow: 1, flexShrink: 1, flexBasis: 218, flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   address: { flex: 1 },
-  cardFooter: { marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingBottom: 3, paddingRight: 3 },
-  cardButton: { flex: 1, minWidth: 128, minHeight: 48, paddingHorizontal: 6, paddingVertical: 7, borderWidth: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  cardFooter: { marginTop: 16, marginBottom: 3, flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingBottom: 3, paddingRight: 3 },
+  cardButton: { flex: 1, minWidth: 112, minHeight: 48, paddingHorizontal: 6, paddingVertical: 7, borderWidth: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
   cardButtonText: { flexShrink: 1, fontSize: 16, lineHeight: 20, textAlign: 'center' },
   emptyDescription: { marginHorizontal: 20, fontSize: 15, lineHeight: 22 },
 });

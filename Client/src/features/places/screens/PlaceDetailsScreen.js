@@ -23,13 +23,12 @@ import FavoriteIcon from '../../favorites/components/FavoriteIcon';
 import CommunityReviews from '../components/CommunityReviews';
 import GoogleReviews from '../components/GoogleReviews';
 import StarRating from '../components/StarRating';
+import PlaceLinks from '../components/PlaceLinks';
 import PlaceDistance from '../components/PlaceDistance';
 
 import {
   getContactUrl,
   openExternalLink,
-  openPlaceInMaps,
-  sharePlace,
 } from '../../../shared/utils/placeActions';
 
 const displayLines = (value) => {
@@ -133,12 +132,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                       <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color={isInDayPlan ? theme.card : theme.onRed} />
                       <Text style={[styles.buttonText, { color: isInDayPlan ? theme.card : theme.onRed, fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
                     </Pressable>
-                    <Pressable onPress={() => openPlaceInMaps(place, city)} accessibilityRole="button" style={({ pressed }) => buttonStyle(pressed, theme.card)}>
-                      <Icon name="map-marker-outline" size={20} color={theme.text} /><Text style={[styles.buttonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Google Maps</Text>
-                    </Pressable>
-                    <Pressable onPress={() => sharePlace(place, city)} accessibilityRole="button" style={({ pressed }) => buttonStyle(pressed, theme.card)}>
-                      <Icon name="share-variant-outline" size={20} color={theme.text} /><Text style={[styles.buttonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Поділитися</Text>
-                    </Pressable>
+                    <PlaceLinks place={place} city={city} theme={theme} />
                   </View>
                   {[{ title: 'КОНТАКТИ', value: place.contacts, isContact: true }, { title: 'ГОДИНИ РОБОТИ', value: place.workingHours }].map((section) => {
                     const lines = displayLines(section.value);
@@ -178,22 +172,22 @@ const styles = StyleSheet.create({
   backText: { fontSize: 17 },
   content: { paddingHorizontal: 20, paddingRight: 24, paddingBottom: 40 },
   card: { borderWidth: 2 },
-  cardContent: { padding: 12, gap: 12 },
+  cardContent: { padding: 16, gap: 12 },
   photoArea: { position: 'relative', marginTop: 8, marginHorizontal: 8 },
   photo: { width: '100%', aspectRatio: 1.6 },
   placeholder: { borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 8 },
   favorite: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   heading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
-  title: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 180, fontSize: 24, lineHeight: 28 },
+  title: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 180, fontSize: 26, lineHeight: 30 },
   intro: { fontSize: 17, lineHeight: 24 },
   body: { fontSize: 15, lineHeight: 22 },
   address: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   addressText: { flex: 1, fontSize: 14, lineHeight: 20 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingRight: 3, paddingBottom: 3 },
-  button: { flex: 1, minWidth: 132, minHeight: 48, borderWidth: 2, paddingHorizontal: 6, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  actions: { gap: 6, marginTop: 4 },
+  button: { marginRight: 3, minHeight: 48, borderWidth: 2, paddingHorizontal: 6, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   buttonText: { fontSize: 16, flexShrink: 1, textAlign: 'center' },
   link: { textDecorationLine: 'underline', paddingVertical: 6 },
-  info: { borderTopWidth: 2, paddingTop: 12, gap: 6 },
+  info: { borderTopWidth: 1, paddingTop: 12, gap: 6 },
   infoTitle: { fontSize: 20 },
   extraPhoto: { width: '100%', aspectRatio: 1.6 },
   credit: { fontSize: 13, lineHeight: 18, textDecorationLine: 'underline' },

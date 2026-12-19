@@ -13,7 +13,7 @@ test('loads details and exposes the loading state', async () => {
   expect(result.current.isLoading).toBe(true);
   await waitFor(() => expect(result.current.place).toEqual(place));
   expect(result.current).toMatchObject({ isLoading: false, error: null });
-  expect(getPlace).toHaveBeenCalledWith('City', 1, 'uk');
+  expect(getPlace).toHaveBeenCalledWith('City', 1);
 });
 
 test('shows a request error and loads the place after retrying', async () => {
@@ -47,20 +47,11 @@ test('ignores an old response after switching to a different place', async () =>
   expect(result.current.place).toEqual({ id: 2 });
 });
 
-test('keeps the same place mounted while its translation loads and clears it for another city', async () => {
-  let resolveEnglish;
-  getPlace.mockResolvedValueOnce({ id: 1, name: 'Музей' })
-    .mockImplementationOnce(() => new Promise((resolve) => { resolveEnglish = resolve; }))
-    .mockResolvedValueOnce({ id: 1, name: 'Cafe' });
-  const { result, rerender } = renderHook(({ city, lang }) => usePlace(city, 1, lang), {
-    initialProps: { city: 'A', lang: 'uk' },
-  });
+test('hides the previous place when the next city has the same place ID', async () => {
+  getPlace.mockResolvedValueOnce({ id: 1, name: 'Музей' }).mockResolvedValueOnce({ id: 1, name: 'Кафе' });
+  const { result, rerender } = renderHook(({ city }) => usePlace(city, 1), { initialProps: { city: 'A' } });
   await waitFor(() => expect(result.current.place?.name).toBe('Музей'));
-  rerender({ city: 'A', lang: 'en' });
-  expect(result.current).toMatchObject({ place: { name: 'Музей' }, isLoading: false });
-  await act(async () => resolveEnglish({ id: 1, name: 'Museum' }));
-  expect(result.current.place.name).toBe('Museum');
-  rerender({ city: 'B', lang: 'en' });
+  rerender({ city: 'B' });
   expect(result.current).toMatchObject({ place: null, isLoading: true });
-  await waitFor(() => expect(result.current.place?.name).toBe('Cafe'));
+  await waitFor(() => expect(result.current.place?.name).toBe('Кафе'));
 });

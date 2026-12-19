@@ -1,4 +1,3 @@
-import { useLanguage } from '../../core/i18n/LanguageProvider';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -10,11 +9,10 @@ import {
 import RaisedPressable from './RaisedPressable';
 
 export function LoadingState({ message = 'Завантаження…', theme }) {
-  const { tr } = useLanguage();
   return (
     <View style={styles.state}>
       <ActivityIndicator color={theme.text} />
-      <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.body }]}>{tr(message)}</Text>
+      <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.body }]}>{message}</Text>
     </View>
   );
 }
@@ -25,10 +23,9 @@ export function ErrorState({
   retryLabel = 'Повторити',
   theme,
 }) {
-  const { tr } = useLanguage();
   return (
     <View style={[styles.state, styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
-      <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.body }]}>{tr(message)}</Text>
+      <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.body }]}>{message}</Text>
       {onRetry ? (
         <RaisedPressable
           theme={theme}
@@ -37,7 +34,7 @@ export function ErrorState({
           onPress={onRetry}
           style={[styles.button, { backgroundColor: theme.text }]}
         >
-          <Text style={[styles.buttonText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{tr(retryLabel)}</Text>
+          <Text style={[styles.buttonText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{retryLabel}</Text>
         </RaisedPressable>
       ) : null}
     </View>
@@ -45,10 +42,9 @@ export function ErrorState({
 }
 
 export function EmptyState({ message = 'Тут поки нічого немає.', theme, framed = true }) {
-  const { tr } = useLanguage();
   return (
     <View style={[styles.state, framed && styles.card, framed && { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
-      <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.body }]}>{tr(message)}</Text>
+      <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.body }]}>{message}</Text>
     </View>
   );
 }

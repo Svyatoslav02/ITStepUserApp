@@ -24,11 +24,9 @@ React Native app built with Expo. To run it from a fresh clone:
    npx expo start
    ```
 
-## Languages and place photos
+## Place photos
 
-After updating an existing **local development** database, run `python manage.py seed_city_data` from `server/` with the server's virtual environment active. This syncs the sample catalog with `server/data/city_data.json`, including English descriptions and gallery URLs. It replaces catalog edits and removes places missing from the sample data.
-
-Use **EN** or **UA** in the header to switch languages. The app remembers the choice on this device. The same place IDs are used in both languages, so saved places, plans and reviews stay linked. Reviews and custom plan names retain their original text.
+After updating an existing **local development** database, run `python manage.py seed_city_data` from `server/` with the server's virtual environment active. This syncs the sample catalog with `server/data/city_data.json`, including gallery URLs. It replaces catalog edits and removes places missing from the sample data.
 
 Tap a place photo to view it full screen. Use the arrows or swipe to browse, then pinch, double-tap or use the zoom buttons to enlarge it. Drag a zoomed photo to pan. Photos load from external sources. If only one photo is available, the viewer hides the arrows.
 
@@ -89,7 +87,7 @@ The admin panel is at `http://127.0.0.1:8000/admin/`; the public catalog API is 
 
 ### City guides and appearance
 
-After pulling the updated catalog, run `python manage.py migrate` and `python manage.py seed_city_data` from `server/` and reload the app. It refreshes the managed places, lodging, history and event data. The picker includes Ivano-Frankivsk, Kyiv, Lviv, Odesa and Chernivtsi. City and theme selections are local to each device. The header sun or moon switches the palette. The initial choice follows the system.
+After pulling the updated catalog, run `python manage.py migrate` and `python manage.py seed_city_data` from `server/` and reload the app. It refreshes the managed places, lodging, history and event data. The picker includes Ivano-Frankivsk, Kyiv, Lviv, Odesa and Chernivtsi. The app uses a light interface in Ukrainian and remembers the selected city on this device.
 
 Ivano-Frankivsk listings include material from the [city tourist portal](https://iftravel.com.ua/places/what-to-see/), [Ivano-Frankivsk Atlas](https://ivanofrankivskatlas.com/uk/mistsia/), [city parks service](https://recreation.if.ua/) and [IFCity calendar](https://www.ifcity.if.ua/events/2027-01/). Details link to individual sources. Photos load over the network. Check opening hours with venues before a visit.
 

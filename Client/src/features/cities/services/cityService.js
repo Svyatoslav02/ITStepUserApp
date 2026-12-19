@@ -20,19 +20,19 @@ export async function getCities() {
   return [...new Set(names.filter((name) => typeof name === 'string' && name.trim()))];
 }
 
-export async function getCategories(language = 'uk') {
-  return request('categories/', { lang: language });
+export async function getCategories() {
+  return request('categories/', { lang: 'uk' });
 }
 
-async function getAccommodation(city, language = 'uk') {
-  const hotels = await request('hotels/', { city, lang: language });
+async function getAccommodation(city) {
+  const hotels = await request('hotels/', { city, lang: 'uk' });
   return hotels.map((hotel) => normalizePlace(hotel, 'hotels'));
 }
 
-export async function getPlaces(city, language = 'uk') {
+export async function getPlaces(city) {
   const [places, hotels] = await Promise.all([
-    request('places/', { city, lang: language }),
-    getAccommodation(city, language),
+    request('places/', { city, lang: 'uk' }),
+    getAccommodation(city),
   ]);
   return [
     ...places.map((place) => normalizePlace(place)),
@@ -40,8 +40,8 @@ export async function getPlaces(city, language = 'uk') {
   ];
 }
 
-export async function getPlace(city, placeId, language = 'uk') {
-  const place = await request('place/', { city, id: placeId, lang: language });
+export async function getPlace(city, placeId) {
+  const place = await request('place/', { city, id: placeId, lang: 'uk' });
   return place ? normalizePlace(place) : null;
 }
 
@@ -50,10 +50,10 @@ export async function getPlaceReviews(city, id) {
   return result.place;
 }
 
-export async function getCityHistory(city, language = 'uk') {
-  return request('history/', { city, lang: language });
+export async function getCityHistory(city) {
+  return request('history/', { city, lang: 'uk' });
 }
 
-export async function getCityContent(city, language = 'uk') {
-  return request('city-content/', { city, lang: language });
+export async function getCityContent(city) {
+  return request('city-content/', { city, lang: 'uk' });
 }

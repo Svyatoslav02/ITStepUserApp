@@ -1,6 +1,5 @@
-import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, { useContext } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AppContext from '../../../core/context/AppContext';
@@ -25,12 +24,13 @@ import FavoriteIcon from '../../favorites/components/FavoriteIcon';
 import CommunityReviews from '../components/CommunityReviews';
 import GoogleReviews from '../components/GoogleReviews';
 import StarRating from '../components/StarRating';
-import PlaceLinks from '../components/PlaceLinks';
 import PlaceDistance from '../components/PlaceDistance';
 
 import {
   getContactUrl,
   openExternalLink,
+  openPlaceInMaps,
+  sharePlace,
 } from '../../../shared/utils/placeActions';
 
 const displayLines = (value) => {
@@ -43,12 +43,11 @@ const displayLines = (value) => {
 };
 
 export default function PlaceDetailsScreen({ navigation, route }) {
-  const { tr, language } = useLanguage();
   const { theme, reviewSummaries, selectedCity, savedPlacesByCity, setLikedPlaces, favoriteStorage, userLocation } = useContext(AppContext);
   const canLike = !favoriteStorage?.blocked;
   const { placeId } = route.params;
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
-  const { place, isLoading, error, retry } = usePlace(city, placeId, language);
+  const { place, isLoading, error, retry } = usePlace(city, placeId);
   const { dayPlanKeys, openPlanPicker, planPicker } = usePlacePlans(navigation, city);
   const isInDayPlan = dayPlanKeys.has(getDayPlanStopKey(city, placeId));
   const liked = place ? (savedPlacesByCity?.[city] || []).includes(place.id) : false;
@@ -67,19 +66,19 @@ export default function PlaceDetailsScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-
+      <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
       <CityHeader city={city} navigation={navigation} />
-      <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel={tr('Повернутися назад')} style={({ pressed }) => [styles.back, {
+      <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Повернутися назад" style={({ pressed }) => [styles.back, {
         backgroundColor: theme.text, borderColor: theme.border,
         boxShadow: pressed ? '0px 0px 0px transparent' : `3px 3px 0px ${theme.red}`,
         transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
       }]}>
         <Icon name="arrow-left" size={21} color={theme.card} />
-        <Text style={[styles.backText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{tr('Назад')}</Text>
+        <Text style={[styles.backText, { color: theme.card, fontFamily: theme.fonts.heading }]}>Назад</Text>
       </Pressable>
-      {isLoading ? <LoadingState message={tr('Завантаження місця…')} theme={theme} /> :
-        error ? <ErrorState message={tr('Не вдалося завантажити місце. Перевірте інтернет-з’єднання.')} onRetry={retry} theme={theme} /> :
-          !place ? <EmptyState message={tr('Це місце більше недоступне.')} theme={theme} /> :
+      {isLoading ? <LoadingState message="Завантаження місця…" theme={theme} /> :
+        error ? <ErrorState message="Не вдалося завантажити місце. Перевірте інтернет-з’єднання." onRetry={retry} theme={theme} /> :
+          !place ? <EmptyState message="Це місце більше недоступне." theme={theme} /> :
             <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
                 <PlaceGallery key={`${city}:${place.id}`} place={place} theme={theme}>
@@ -87,7 +86,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                     disabled={!canLike}
                     onPress={toggleLike}
                     accessibilityRole="button"
-                    accessibilityLabel={liked ? tr('Прибрати з обраного') : tr('Зберегти в обране')}
+                    accessibilityLabel={liked ? 'Прибрати з обраного' : 'Зберегти в обране'}
                     accessibilityState={{ selected: liked, disabled: !canLike }}
                     style={[styles.favorite, !canLike && styles.disabled]}
                   >
@@ -96,8 +95,8 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                 </PlaceGallery>
                 <View style={styles.cardContent}>
                   <View style={styles.heading}>
-                    <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{place.name || tr('Місце без назви')}</Text>
                     <StarRating rating={(reviewSummaries?.[city]?.[place.id] ?? place.community)?.rating ?? place.rating} theme={theme} />
+                    <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{place.name || 'Місце без назви'}</Text>
                   </View>
                   {place.summary && place.summary !== place.description ? (
                     <Text style={[styles.intro, { color: theme.text, fontFamily: theme.fonts.body }]}>{place.summary}</Text>
@@ -119,12 +118,17 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                         !openPlanPicker && styles.disabled,
                       ]}
                     >
-                      <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color={isInDayPlan ? theme.card : theme.onRed} />
-                      <Text style={[styles.buttonText, { color: isInDayPlan ? theme.card : theme.onRed, fontFamily: theme.fonts.heading }]}>{isInDayPlan ? tr('У плані') : tr('До плану')}</Text>
+                      <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color="#FFFFFF" />
+                      <Text style={[styles.buttonText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
                     </Pressable>
-                    <PlaceLinks place={place} city={city} theme={theme} />
+                    <Pressable onPress={() => openPlaceInMaps(place, city)} accessibilityRole="button" accessibilityLabel="Відкрити в Google Maps" style={({ pressed }) => buttonStyle(pressed, theme.card)}>
+                      <Icon name="map-marker-outline" size={20} color={theme.text} /><Text style={[styles.buttonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Google Maps</Text>
+                    </Pressable>
+                    <Pressable onPress={() => sharePlace(place, city)} accessibilityRole="button" accessibilityLabel="Поділитися" style={({ pressed }) => buttonStyle(pressed, theme.card)}>
+                      <Icon name="share-variant-outline" size={20} color={theme.text} /><Text style={[styles.buttonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Поділитися</Text>
+                    </Pressable>
                   </View>
-                  {[{ title: tr('КОНТАКТИ'), value: place.contacts, isContact: true }, { title: tr('ГОДИНИ РОБОТИ'), value: place.workingHours }].map((section) => {
+                  {[{ title: 'КОНТАКТИ', value: place.contacts, isContact: true }, { title: 'ГОДИНИ РОБОТИ', value: place.workingHours }].map((section) => {
                     const lines = displayLines(section.value);
                     return lines.length ? <View key={section.title} style={[styles.info, { borderColor: theme.border }]}>
                       <Text style={[styles.infoTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{section.title}</Text>
@@ -135,7 +139,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                             key={index}
                             style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }, url && styles.link]}
                             accessibilityRole={url ? 'link' : undefined}
-                            onPress={url ? () => openExternalLink(url, tr) : undefined}
+                            onPress={url ? () => openExternalLink(url) : undefined}
                           >
                             {line}
                           </Text>
@@ -161,16 +165,16 @@ const styles = StyleSheet.create({
   backText: { fontSize: 17 },
   content: { paddingHorizontal: 20, paddingRight: 24, paddingBottom: 40 },
   card: { borderWidth: 2 },
-  cardContent: { padding: 16, gap: 12 },
+  cardContent: { padding: 12, gap: 12 },
   favorite: { position: 'absolute', top: 4, right: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  heading: { gap: 4 },
-  title: { fontSize: 26, lineHeight: 30 },
+  heading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
+  title: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 180, fontSize: 24, lineHeight: 28 },
   intro: { fontSize: 17, lineHeight: 24 },
   body: { fontSize: 15, lineHeight: 22 },
   address: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   addressText: { flex: 1, fontSize: 14, lineHeight: 20 },
-  actions: { gap: 6, marginTop: 4 },
-  button: { marginRight: 3, minHeight: 48, borderWidth: 2, paddingHorizontal: 6, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingRight: 3, paddingBottom: 3 },
+  button: { flex: 1, minWidth: 140, minHeight: 48, borderWidth: 2, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   buttonText: { fontSize: 16, flexShrink: 1, textAlign: 'center' },
   link: { textDecorationLine: 'underline', paddingVertical: 6 },
   info: { borderTopWidth: 1, paddingTop: 12, gap: 6 },

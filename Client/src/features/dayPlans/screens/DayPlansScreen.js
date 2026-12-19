@@ -1,5 +1,3 @@
-import { displayPlanTitle } from '../utils/dayPlanUtils';
-import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, {
   useContext,
   useMemo,
@@ -9,6 +7,7 @@ import React, {
 import {
   Modal,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -39,7 +38,6 @@ import {
 export default function DayPlansScreen({
   navigation
 }) {
-  const { tr } = useLanguage();
   const {
     dayPlans = [],
     createDayPlan,
@@ -60,7 +58,7 @@ export default function DayPlansScreen({
   const [planToDelete, setPlanToDelete] = useState(null);
   const handleCreatePlan = () => {
     if (!title.trim() && !date.trim()) {
-      setCreateError(tr('Вкажіть назву плану або дату подорожі.'));
+      setCreateError('Вкажіть назву плану або дату подорожі.');
       return;
     }
     const newPlan = createDayPlan({
@@ -68,7 +66,7 @@ export default function DayPlansScreen({
       date
     });
     if (!newPlan) {
-      setCreateError(tr('Не вдалося створити план.'));
+      setCreateError('Не вдалося створити план.');
       return;
     }
     setCreateError('');
@@ -105,13 +103,13 @@ export default function DayPlansScreen({
   return <SafeAreaView edges={['top']} style={[styles.container, {
     backgroundColor: theme.bg
   }]}>
-
+    <StatusBar barStyle="dark-content" />
 
     <CityHeader city={selectedCity} navigation={navigation} />
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.intro}><PageIntro
-        title={tr('МОЇ ПЛАНИ')}
-        description={tr('Створіть подорож і зберіть місця для кожного дня.')}
+        title="МОЇ ПЛАНИ"
+        description="Створіть подорож і зберіть місця для кожного дня."
         theme={theme}
       /></View>
       <View style={[styles.card, {
@@ -120,14 +118,14 @@ export default function DayPlansScreen({
         <Text style={[styles.sectionTitle, {
           color: theme.text
         }]}>
-          {tr('Створити новий план')}
+          Створити новий план
         </Text>
 
         <TextInput style={[styles.input, {
           backgroundColor: theme.card,
           color: theme.text,
           borderColor: theme.border
-        }]} placeholder={tr('Назва подорожі...')} placeholderTextColor={theme.text2} value={title} onChangeText={value => {
+        }]} placeholder="Назва подорожі..." placeholderTextColor={theme.text2} value={title} onChangeText={value => {
           setTitle(value);
           setCreateError('');
         }} maxLength={60} />
@@ -136,19 +134,19 @@ export default function DayPlansScreen({
           backgroundColor: theme.card,
           borderColor: theme.border
         }]}>
-          <Pressable style={styles.datePickerButton} onPress={openDatePicker} accessibilityRole="button" accessibilityLabel={tr('Вибрати дату подорожі')}>
+          <Pressable style={styles.datePickerButton} onPress={openDatePicker} accessibilityRole="button" accessibilityLabel="Вибрати дату подорожі">
             <Icon name="calendar" size={19} color={theme.red} />
 
             <Text style={[styles.datePickerText, {
               color: date ? theme.text : theme.text2
             }]}>
-              {date ? formatDateDisplay(date) : tr('Дата (необов’язково)')}
+              {date ? formatDateDisplay(date) : 'Оберіть дату подорожі (необов’язково)'}
             </Text>
 
             <Icon name="chevron-down" size={19} color={theme.text2} />
           </Pressable>
 
-          {date ? <Pressable onPress={() => setDate('')} style={styles.clearDateButton} accessibilityRole="button" accessibilityLabel={tr('Очистити дату')}>
+          {date ? <Pressable onPress={() => setDate('')} style={styles.clearDateButton} accessibilityRole="button" accessibilityLabel="Очистити дату">
             <Icon name="x-circle" size={19} color={theme.text2} />
           </Pressable> : null}
         </View>
@@ -161,7 +159,7 @@ export default function DayPlansScreen({
           <Text style={[styles.createButtonText, {
             color: theme.card
           }]}>
-            {tr('Створити план')}
+            Створити план
           </Text>
         </RaisedPressable>
         {createError ? (
@@ -169,18 +167,18 @@ export default function DayPlansScreen({
         ) : null}
       </View>
 
-      {dayPlans.length > 0 && (
-        <Text style={[styles.sectionTitle, styles.listTitle, { color: theme.text }]}>
-          {tr('Ваші подорожі (')}{dayPlans.length})
-        </Text>
-      )}
+      <Text style={[styles.sectionTitle, styles.listTitle, {
+        color: theme.text
+      }]}>
+        Ваші подорожі ({dayPlans.length})
+      </Text>
 
-      {dayPlans.length === 0 ? <EmptyState message={tr('У вас поки немає планів. Створіть свій перший план подорожі!')} theme={theme} framed={false} /> : dayPlans.map(plan => <View key={plan.id} style={[styles.planCard, {
+      {dayPlans.length === 0 ? <EmptyState message="У вас поки немає планів. Створіть свій перший план подорожі!" theme={theme} framed={false} /> : dayPlans.map(plan => <View key={plan.id} style={[styles.planCard, {
         backgroundColor: theme.card
       }]}>
         <Pressable style={styles.planMain} onPress={() => navigation.navigate('PlanDetails', {
           planId: plan.id
-        })} accessibilityRole="button" accessibilityLabel={`${tr('Відкрити план')} ${displayPlanTitle(plan, tr)}`}>
+        })} accessibilityRole="button" accessibilityLabel={`Відкрити план ${plan.title}`}>
           <View style={[styles.planIcon, {
             backgroundColor: theme.card
           }]}>
@@ -190,21 +188,21 @@ export default function DayPlansScreen({
           <View style={styles.planInfo}>
             <Text style={[styles.planTitle, {
               color: theme.text
-            }]}>
-              {displayPlanTitle(plan, tr)}
+            }]} numberOfLines={2}>
+              {plan.title}
             </Text>
 
             <Text style={[styles.planSubtitle, {
               color: theme.text2
             }]}>
-              {tr(formatDateDisplay(plan.date))}
+              {formatDateDisplay(plan.date)}
             </Text>
 
             <Text style={[styles.planSubtitle, {
               color: theme.text2
             }]}>
               {plan.stops.length}{' '}
-              {plan.stops.length === 1 ? tr('місце') : tr('місць')}
+              {plan.stops.length === 1 ? 'місце' : 'місць'}
             </Text>
           </View>
 
@@ -214,9 +212,9 @@ export default function DayPlansScreen({
         <View style={[styles.planActions, {
           borderTopColor: theme.text2
         }]}>
-          <Pressable onPress={() => handleDeletePlan(plan)} style={styles.deleteButton} accessibilityRole="button" accessibilityLabel={`${tr('Видалити план')} ${displayPlanTitle(plan, tr)}`}>
+          <Pressable onPress={() => handleDeletePlan(plan)} style={styles.deleteButton} accessibilityRole="button" accessibilityLabel={`Видалити план ${plan.title}`}>
             <Icon name="trash-2" size={17} color={theme.red} />
-            <Text style={styles.deleteText}>{tr('Видалити план')}</Text>
+            <Text style={styles.deleteText}>Видалити план</Text>
           </Pressable>
         </View>
       </View>)}
@@ -229,21 +227,21 @@ export default function DayPlansScreen({
           <Text style={[styles.dialogTitle, {
             color: theme.text
           }]}>
-            {tr('Оберіть дату подорожі')}
+            Оберіть дату подорожі
           </Text>
 
           <View style={styles.calendarHeader}>
-            <Pressable accessibilityRole="button" accessibilityLabel={tr('Попередній місяць')} onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} style={styles.monthButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Попередній місяць" onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} style={styles.monthButton}>
               <Icon name="chevron-left" size={24} color={theme.text} />
             </Pressable>
 
             <Text style={[styles.monthTitle, {
               color: theme.text
             }]}>
-              {tr(MONTHS[calendarMonth.getMonth()])} {calendarMonth.getFullYear()}
+              {MONTHS[calendarMonth.getMonth()]} {calendarMonth.getFullYear()}
             </Text>
 
-            <Pressable accessibilityRole="button" accessibilityLabel={tr('Наступний місяць')} onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} style={styles.monthButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Наступний місяць" onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() + 1, 1))} style={styles.monthButton}>
               <Icon name="chevron-right" size={24} color={theme.text} />
             </Pressable>
           </View>
@@ -253,7 +251,7 @@ export default function DayPlansScreen({
               <Text style={[styles.weekdayText, {
                 color: theme.text2
               }]}>
-                {tr(day)}
+                {day}
               </Text>
             </View>)}
           </View>
@@ -268,11 +266,11 @@ export default function DayPlansScreen({
               return <Pressable key={selectedDate} style={[styles.calendarDayCell, isSelected && {
                 backgroundColor: theme.accent,
                 borderRadius: 0
-              }]} onPress={() => selectCalendarDate(day)} accessibilityRole="button" accessibilityLabel={`${tr('Обрати')} ${day} ${tr(MONTHS[calendarMonth.getMonth()])} ${calendarMonth.getFullYear()}`} accessibilityState={{
+              }]} onPress={() => selectCalendarDate(day)} accessibilityRole="button" accessibilityLabel={`Обрати ${day} ${MONTHS[calendarMonth.getMonth()]} ${calendarMonth.getFullYear()}`} accessibilityState={{
                 selected: isSelected
               }}>
                 <Text style={[styles.calendarDayText, {
-                  color: isSelected ? theme.onAccent : theme.text
+                  color: isSelected ? theme.favBtnText : theme.text
                 }]}>
                   {day}
                 </Text>
@@ -285,7 +283,7 @@ export default function DayPlansScreen({
               <Text style={[styles.footerText, {
                 color: theme.text2
               }]}>
-                {tr('Скасувати')}
+                Скасувати
               </Text>
             </Pressable>
 
@@ -296,7 +294,7 @@ export default function DayPlansScreen({
               <Text style={[styles.footerText, {
                 color: theme.text2
               }]}>
-                {tr('Очистити дату')}
+                Очистити дату
               </Text>
             </Pressable>
           </View>
@@ -312,17 +310,17 @@ export default function DayPlansScreen({
           <Text style={[styles.dialogTitle, {
             color: theme.text
           }]}>
-            {tr('Видалити план?')}
+            Видалити план?
           </Text>
 
           <Text style={[styles.dialogMessage, {
             color: theme.text2
           }]}>
-            {tr('Ви впевнені, що хочете видалити')}
+            Ви впевнені, що хочете видалити
             {' '}
-            "{displayPlanTitle(planToDelete, tr)}"?
+            "{planToDelete?.title}"?
             {'\n'}
-            {tr('Усі місця цього плану також будуть видалені з нього.')}
+            Усі місця цього плану також будуть видалені з нього.
           </Text>
 
           <View style={styles.dialogActions}>
@@ -330,13 +328,13 @@ export default function DayPlansScreen({
               <Text style={[styles.cancelButtonText, {
                 color: theme.text
               }]}>
-                {tr('Скасувати')}
+                Скасувати
               </Text>
             </RaisedPressable>
 
             <RaisedPressable theme={theme} style={[styles.modalButton, styles.deleteConfirmButton]} onPress={confirmDeletePlan} accessibilityRole="button">
               <Text style={styles.deleteConfirmText}>
-                {tr('Видалити')}
+                Видалити
               </Text>
             </RaisedPressable>
           </View>
@@ -354,13 +352,13 @@ const createStyles = (theme) => StyleSheet.create({
     paddingBottom: 35
   },
   card: {
-    padding: 14,
-    marginLeft: 20,
-    marginRight: 24,
+    padding: 17,
+    marginHorizontal: 20,
+    marginVertical: 10,
     borderRadius: 0,
     borderWidth: 2,
-    borderColor: theme.border,
-    boxShadow: `4px 4px 0px ${theme.border}`
+    borderColor: "#111111",
+    boxShadow: "4px 4px 0px #111111"
   },
   sectionTitle: {
     fontSize: 24,
@@ -370,9 +368,8 @@ const createStyles = (theme) => StyleSheet.create({
   input: {
     borderWidth: 2,
     borderRadius: 0,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    minHeight: 48,
+    paddingHorizontal: 13,
+    paddingVertical: 12,
     marginBottom: 12,
     fontSize: 15,
     fontFamily: theme.fonts.body
@@ -383,8 +380,6 @@ const createStyles = (theme) => StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 13,
     minHeight: 48,
-    marginRight: 3,
-    marginBottom: 3,
     marginTop: 4
   },
   createButtonText: {
@@ -401,18 +396,16 @@ const createStyles = (theme) => StyleSheet.create({
   },
   listTitle: {
     marginHorizontal: 20,
-    marginTop: 26,
-    marginBottom: 12
+    marginTop: 20
   },
   planCard: {
-    marginLeft: 20,
-    marginRight: 24,
-    marginBottom: 20,
+    marginHorizontal: 20,
+    marginVertical: 7,
     padding: 14,
     borderRadius: 0,
     borderWidth: 2,
-    borderColor: theme.border,
-    boxShadow: `4px 4px 0px ${theme.border}`
+    borderColor: "#111111",
+    boxShadow: "4px 4px 0px #111111"
   },
   planMain: {
     flexDirection: 'row',
@@ -469,8 +462,8 @@ const createStyles = (theme) => StyleSheet.create({
     padding: 22,
     borderRadius: 0,
     borderWidth: 2,
-    borderColor: theme.border,
-    boxShadow: `4px 4px 0px ${theme.border}`
+    borderColor: "#111111",
+    boxShadow: "4px 4px 0px #111111"
   },
   dialogTitle: {
     fontSize: 20,
@@ -506,7 +499,7 @@ const createStyles = (theme) => StyleSheet.create({
     fontSize: 18
   },
   deleteConfirmText: {
-    color: theme.onRed,
+    color: '#ffffff',
     fontFamily: theme.fonts.heading,
     fontSize: 18
   },
@@ -523,9 +516,8 @@ const createStyles = (theme) => StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    minHeight: 44,
-    gap: 8
+    paddingVertical: 13,
+    gap: 10
   },
   datePickerText: {
     flex: 1,
@@ -545,11 +537,11 @@ const createStyles = (theme) => StyleSheet.create({
   calendarDialog: {
     width: '100%',
     maxWidth: 380,
-    padding: 14,
+    padding: 18,
     borderRadius: 0,
     borderWidth: 2,
-    borderColor: theme.border,
-    boxShadow: `4px 4px 0px ${theme.border}`
+    borderColor: "#111111",
+    boxShadow: "4px 4px 0px #111111"
   },
   calendarHeader: {
     flexDirection: 'row',
@@ -599,14 +591,13 @@ const createStyles = (theme) => StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 15,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: theme.border,
-    flexWrap: 'wrap',
+    borderTopColor: 'rgba(128,128,128,0.3)',
     paddingTop: 12
   },
   calendarFooterButton: {
     minHeight: 44,
     justifyContent: 'center',
-    padding: 6
+    padding: 8
   },
   footerText: {
     fontSize: 17,
@@ -614,6 +605,6 @@ const createStyles = (theme) => StyleSheet.create({
   },
   intro: {
     marginHorizontal: 20,
-    marginBottom: 18
+    marginBottom: 24
   }
 });

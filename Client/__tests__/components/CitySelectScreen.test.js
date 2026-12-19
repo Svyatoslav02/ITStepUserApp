@@ -6,7 +6,7 @@ import CitySelectScreen from '../../src/features/cities/screens/CitySelectScreen
 
 import useCities from '../../src/features/cities/hooks/useCities';
 
-import theme, { darkTheme } from '../../src/shared/theme/theme';
+import theme from '../../src/shared/theme/theme';
 
 jest.mock('@expo/vector-icons', () => ({ Feather: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('../../src/features/cities/hooks/useCities');
@@ -31,21 +31,10 @@ function renderSelection(setSelectedCity = jest.fn().mockResolvedValue(undefined
   return { navigation, setSelectedCity };
 }
 
-test('the initial city picker has a working theme control and recolors without losing search', () => {
-  const toggleTheme = jest.fn();
-  const picker = (palette) => (
-    <AppContext.Provider value={{ theme: palette, toggleTheme }}>
-      <CitySelectScreen navigation={{}} />
-    </AppContext.Provider>
-  );
-  const { rerender } = render(picker(theme));
-  fireEvent.changeText(screen.getByLabelText('Пошук міста'), 'Франк');
-  fireEvent.press(screen.getByLabelText('Увімкнути темну тему'));
-  expect(toggleTheme).toHaveBeenCalledTimes(1);
-  rerender(picker(darkTheme));
-  expect(screen.getByLabelText('Увімкнути світлу тему')).toBeOnTheScreen();
-  expect(screen.getByDisplayValue('Франк')).toHaveStyle({ color: darkTheme.text });
-  expect(screen.getByLabelText('Івано-Франківськ')).toHaveStyle({ backgroundColor: darkTheme.card });
+test('shows the Ukrainian picker without language or theme switches', () => {
+  renderSelection();
+  expect(screen.getByText('КУДИ ЇДЕМО?')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /Switch to English|Перейти на українську|Увімкнути (світлу|темну) тему/ })).toBeNull();
 });
 
 test('shows only cities supplied by the service and filters them', () => {

@@ -1,4 +1,3 @@
-import { useLanguage } from '../../core/i18n/LanguageProvider';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import RaisedPressable from './RaisedPressable';
@@ -11,16 +10,15 @@ const messages = {
 };
 
 export default function StorageNotice({ storage, label, theme }) {
-  const { tr } = useLanguage();
   if (!storage?.error) return null;
   const { error, retry, retrying } = storage;
-  const action = error === 'corrupt' ? tr('Відновити') : tr('Повторити');
+  const action = error === 'corrupt' ? 'Відновити' : 'Повторити';
 
   return (
     <View style={[styles.notice, { backgroundColor: theme.card, borderColor: theme.red }]}>
       <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.message, { color: theme.text, fontFamily: theme.fonts.body }]}>
         <Text style={{ fontFamily: theme.fonts.heading }}>{label}. </Text>
-        {tr(messages[error])}
+        {messages[error]}
       </Text>
       <RaisedPressable
         theme={theme}
@@ -32,7 +30,7 @@ export default function StorageNotice({ storage, label, theme }) {
         style={[styles.action, { backgroundColor: theme.text }]}
       >
         <Text style={{ color: theme.card, fontFamily: theme.fonts.heading }}>
-          {retrying ? tr('Зачекайте…') : action}
+          {retrying ? 'Зачекайте…' : action}
         </Text>
       </RaisedPressable>
     </View>

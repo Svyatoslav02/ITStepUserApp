@@ -1,4 +1,3 @@
-import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, Linking, Platform } from 'react-native';
 import * as Location from 'expo-location';
@@ -11,7 +10,6 @@ function getPermissionState(permission) {
 }
 
 export default function useUserLocation() {
-  const { tr } = useLanguage();
   const [permissionStatus, setPermissionStatus] = useState('unknown');
   const [locationStatus, setLocationStatus] = useState('idle');
   const [coordinates, setCoordinates] = useState(null);
@@ -143,14 +141,14 @@ export default function useUserLocation() {
     }
 
     Alert.alert(
-      tr('Навіщо потрібна геолокація?'),
-      tr('Місцезнаходження допоможе визначати відстань до місць поруч. Координати залишаються на пристрої й не надсилаються команді.'),
+      'Навіщо потрібна геолокація?',
+      'Місцезнаходження допоможе визначати відстань до місць поруч. Координати залишаються на пристрої й не надсилаються команді.',
       [
-        { text: tr('Не зараз'), style: 'cancel' },
-        { text: tr('Продовжити'), onPress: () => { requestPermission(); } },
+        { text: 'Не зараз', style: 'cancel' },
+        { text: 'Продовжити', onPress: () => { requestPermission(); } },
       ]
     );
-  }, [applyPermission, requestPermission, tr]);
+  }, [applyPermission, requestPermission]);
 
   const openLocationSettings = useCallback(async () => {
     try {

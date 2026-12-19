@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider';
 import React, {
   useCallback,
   useEffect,
@@ -37,6 +38,7 @@ async function getLegacyCity() {
 const restoreFavorites = (recover) => loadSavedPlacesByCity(recover, getLegacyCity);
 
 export default function AppProvider({ children }) {
+  const { tr } = useLanguage();
   const [fontsLoaded, fontError] = useFonts({
     RobotoCondensedBlack: require('@expo-google-fonts/roboto-condensed/900Black/RobotoCondensed_900Black.ttf'),
     RobotoRegular: require('@expo-google-fonts/roboto/400Regular/Roboto_400Regular.ttf'),
@@ -235,7 +237,7 @@ export default function AppProvider({ children }) {
       {!isAppReady ? (
         <View style={[styles.container, { backgroundColor: theme.bg }]}>
           <LoadingState
-            message="Підготовка застосунку…"
+            message={tr('Підготовка застосунку…')}
             theme={theme}
           />
         </View>

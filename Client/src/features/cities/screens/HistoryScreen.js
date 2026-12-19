@@ -1,9 +1,11 @@
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, { memo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { openExternalLink } from '../../../shared/utils/placeActions';
 import CityIntro from '../components/CityIntro';
 
 const HistoryCard = memo(({ item, theme }) => {
+  const { tr } = useLanguage();
   const [imageFailed, setImageFailed] = useState(false);
   const paragraphs = typeof item.text === 'string' ? item.text.split(/\n\s*\n/).map((text) => text.trim()).filter(Boolean) : [];
   return (
@@ -19,7 +21,7 @@ const HistoryCard = memo(({ item, theme }) => {
           <Text key={paragraphIndex} style={[styles.paragraph, { color: theme.text2, fontFamily: theme.fonts.body }]}>{paragraph}</Text>
         ))}
         {item.image && !imageFailed && item.imageCredit && item.imageSource ? (
-          <Pressable onPress={() => openExternalLink(item.imageSource)} accessibilityRole="link" accessibilityLabel={item.imageCredit}>
+          <Pressable onPress={() => openExternalLink(item.imageSource, tr)} accessibilityRole="link" accessibilityLabel={item.imageCredit}>
             <Text style={[styles.credit, { color: theme.text2, fontFamily: theme.fonts.body }]}>{item.imageCredit}</Text>
           </Pressable>
         ) : null}
@@ -28,13 +30,16 @@ const HistoryCard = memo(({ item, theme }) => {
   );
 });
 
-const HistoryScreen = memo(({ items, theme, city }) => (
-  <ScrollView style={[styles.scroll, { backgroundColor: theme.bg }]} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-    <CityIntro city={city} title="ІСТОРІЯ МІСТА" description="Дізнайтеся, як виникало та змінювалося місто." theme={theme} />
-    {items?.length ? items.map((item, index) => <HistoryCard key={item.id || `${item.title}-${index}`} item={item} theme={theme} />) :
-      <Text style={[styles.paragraph, { color: theme.text2, fontFamily: theme.fonts.body }]}>Історія цього міста поки недоступна.</Text>}
-  </ScrollView>
-));
+const HistoryScreen = memo(({ items, theme, city }) => {
+  const { tr } = useLanguage();
+  return (
+    <ScrollView style={[styles.scroll, { backgroundColor: theme.bg }]} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <CityIntro city={city} title={tr('ІСТОРІЯ МІСТА')} description={tr('Дізнайтеся, як виникало та змінювалося місто.')} theme={theme} />
+      {items?.length ? items.map((item, index) => <HistoryCard key={item.id || `${item.title}-${index}`} item={item} theme={theme} />) :
+        <Text style={[styles.paragraph, { color: theme.text2, fontFamily: theme.fonts.body }]}>{tr('Історія цього міста поки недоступна.')}</Text>}
+    </ScrollView>
+  );
+});
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, minHeight: 0 },

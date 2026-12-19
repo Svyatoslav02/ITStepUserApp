@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -19,6 +20,7 @@ import useCities from '../hooks/useCities';
 import CityLabel from './CityLabel';
 
 export default function CityMenu({ anchor, city, navigation, onClose }) {
+  const { tr, locale } = useLanguage();
   const { theme, setSelectedCity } = useContext(AppContext);
   const { cities, isLoading, error, retry } = useCities();
   const { width, height } = useWindowDimensions();
@@ -29,8 +31,8 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
   const progress = useRef(new Animated.Value(0)).current;
   const menuWidth = Math.min(Math.max(anchor.width, 280), width - 40);
   const menuLeft = Math.max(20, Math.min(anchor.x, width - menuWidth - 20));
-  const search = query.trim().toLocaleLowerCase('uk-UA');
-  const options = cities.filter((name) => name !== city && name.toLocaleLowerCase('uk-UA').includes(search));
+  const search = query.trim().toLocaleLowerCase(locale);
+  const options = cities.filter((name) => name !== city && tr(name).toLocaleLowerCase(locale).includes(search));
   const listHeight = isLoading || error || options.length === 0 ? 88 : Math.min(options.length, 4) * 56 - 8;
   const bodyHeight = Math.min(136 + listHeight + (saveError ? 40 : 0), Math.max(0, height - anchor.y - anchor.height - 16));
 
@@ -81,7 +83,7 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
 
   return (
     <Modal transparent animationType="none" statusBarTranslucent onRequestClose={() => close()}>
-      <Pressable style={StyleSheet.absoluteFill} onPress={() => close()} accessibilityRole="button" accessibilityLabel="Закрити вибір міста" />
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => close()} accessibilityRole="button" accessibilityLabel={tr('Закрити вибір міста')} />
       <Animated.View
         accessibilityViewIsModal
         style={[
@@ -97,15 +99,15 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
           },
         ]}
       >
-        <Pressable style={styles.trigger} onPress={() => close()} accessibilityRole="button" accessibilityLabel={`${city}. Закрити вибір міста`} accessibilityState={{ expanded: true }}>
-          <CityLabel city={city} expanded />
+        <Pressable style={styles.trigger} onPress={() => close()} accessibilityRole="button" accessibilityLabel={`${tr(city)}. ${tr('Закрити вибір міста')}`} accessibilityState={{ expanded: true }}>
+          <CityLabel city={tr(city)} expanded />
         </Pressable>
         <View style={[styles.content, { width: menuWidth - 4, height: bodyHeight, borderColor: theme.border }]}>
           <View style={[styles.search, { borderColor: theme.border, backgroundColor: theme.card }]}>
             <MaterialCommunityIcons name="magnify" size={24} color={theme.text} />
             <TextInput
-              accessibilityLabel="Пошук міста"
-              placeholder="Пошук міста"
+              accessibilityLabel={tr('Пошук міста')}
+              placeholder={tr('Пошук міста')}
               placeholderTextColor={theme.text2}
               value={query}
               onChangeText={setQuery}
@@ -119,15 +121,15 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
           <ScrollView style={styles.options} contentContainerStyle={styles.optionList} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             {isLoading ? <ActivityIndicator color={theme.text} style={styles.loading} /> : error ? (
               <View style={styles.empty}>
-                <Text style={[styles.message, { color: theme.text, fontFamily: theme.fonts.body }]}>Не вдалося завантажити міста.</Text>
+                <Text style={[styles.message, { color: theme.text, fontFamily: theme.fonts.body }]}>{tr('Не вдалося завантажити міста.')}</Text>
                 <Pressable onPress={retry} accessibilityRole="button" style={styles.retry}>
-                  <Text style={[styles.retryText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Повторити</Text>
+                  <Text style={[styles.retryText, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('Повторити')}</Text>
                 </Pressable>
               </View>
             ) : options.length === 0 ? (
               <View style={styles.empty}>
                 <Text style={[styles.emptyText, { color: theme.text, fontFamily: theme.fonts.heading }]}>
-                  {search ? 'Міст не знайдено. Спробуйте іншу назву.' : 'Міста поки недоступні.'}
+                  {search ? tr('Міст не знайдено. Спробуйте іншу назву.') : tr('Міста поки недоступні.')}
                 </Text>
               </View>
             ) : options.map((name) => {
@@ -137,17 +139,17 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
                   onPress={() => chooseCity(name)}
                   disabled={saving}
                   accessibilityRole="button"
-                  accessibilityLabel={name}
+                  accessibilityLabel={tr(name)}
                   accessibilityState={{ disabled: saving }}
                   style={({ pressed }) => [styles.option, { borderColor: theme.border, backgroundColor: pressed ? theme.pressed : theme.card }]}
                 >
-                  <Text style={[styles.optionName, { color: theme.text, fontFamily: theme.fonts.heading }]}>{name}</Text>
+                  <Text style={[styles.optionName, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr(name)}</Text>
                   <MaterialCommunityIcons name="map-marker-outline" size={28} color={theme.text} />
                 </Pressable>
               );
             })}
           </ScrollView>
-          {saveError ? <Text accessibilityRole="alert" style={[styles.message, { color: theme.text }]}>Не вдалося зберегти вибір. Спробуйте ще раз.</Text> : null}
+          {saveError ? <Text accessibilityRole="alert" style={[styles.message, { color: theme.text }]}>{tr('Не вдалося зберегти вибір. Спробуйте ще раз.')}</Text> : null}
           <Pressable
             onPress={() => close(() => navigation.navigate('CitySelect'))}
             disabled={saving}
@@ -159,7 +161,7 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
               transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
             }]}
           >
-            <Text style={[styles.browseText, { color: theme.onRed, fontFamily: theme.fonts.heading }]}>Усі міста</Text>
+            <Text style={[styles.browseText, { color: theme.onRed, fontFamily: theme.fonts.heading }]}>{tr('Усі міста')}</Text>
             <MaterialCommunityIcons name="format-list-bulleted" size={24} color={theme.onRed} />
           </Pressable>
         </View>

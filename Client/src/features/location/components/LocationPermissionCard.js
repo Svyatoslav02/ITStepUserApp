@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import RaisedPressable from '../../../shared/components/RaisedPressable';
@@ -44,6 +45,7 @@ function getStatus(location) {
 }
 
 export default function LocationPermissionCard({ location, theme }) {
+  const { tr } = useLanguage();
   const status = getStatus(location);
   if (status.loading || status.available) {
     return (
@@ -53,20 +55,20 @@ export default function LocationPermissionCard({ location, theme }) {
           : <Icon name={status.icon} size={18} color={theme.red} />}
         <Text
           accessibilityLiveRegion="polite"
-          accessibilityHint={status.detail}
+          accessibilityHint={tr(status.detail)}
           style={[styles.summary, { color: theme.text2, fontFamily: theme.fonts.body }]}
         >
-          {status.title}
+          {tr(status.title)}
         </Text>
         {status.available && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Оновити"
+            accessibilityLabel={tr('Оновити')}
             onPress={location.requestLocation}
             style={({ pressed }) => [styles.refresh, pressed && { opacity: 0.65 }]}
           >
             <Icon name="refresh-cw" size={16} color={theme.text} />
-            <Text style={[styles.refreshText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Оновити</Text>
+            <Text style={[styles.refreshText, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('Оновити')}</Text>
           </Pressable>
         )}
       </View>
@@ -74,17 +76,17 @@ export default function LocationPermissionCard({ location, theme }) {
   }
 
   const mustOpenSettings = location.permissionStatus === 'denied' && !location.canAskAgain;
-  const buttonLabel = mustOpenSettings ? 'Налаштування'
+  const buttonLabel = mustOpenSettings ? tr('Налаштування')
     : ['denied', 'unavailable'].includes(location.permissionStatus) || location.locationStatus === 'unavailable'
-      ? 'Спробувати знову' : 'Увімкнути';
+      ? tr('Спробувати знову') : tr('Увімкнути');
 
   return (
     <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
       <View style={styles.statusRow}>
         <Icon name={status.icon} size={20} color={theme.text} />
         <View style={styles.copy}>
-          <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{status.title}</Text>
-          {status.detail ? <Text style={[styles.detail, { color: theme.text2, fontFamily: theme.fonts.body }]}>{status.detail}</Text> : null}
+          <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr(status.title)}</Text>
+          {status.detail ? <Text style={[styles.detail, { color: theme.text2, fontFamily: theme.fonts.body }]}>{tr(status.detail)}</Text> : null}
         </View>
       </View>
       <RaisedPressable

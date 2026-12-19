@@ -1,3 +1,5 @@
+import { displayPlanTitle } from '../utils/dayPlanUtils';
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather as Icon } from '@expo/vector-icons';
@@ -10,6 +12,7 @@ const formatPlanDate = value => {
 };
 
 export default function PlanPickerModal({ visible, plans = [], city, place, theme, onClose, onSelect, onCreatePlan }) {
+  const { tr } = useLanguage();
   const placeId = place?.id ?? place?.placeId;
   const heading = { color: theme.text, fontFamily: theme.fonts.heading };
   const body = { color: theme.text2, fontFamily: theme.fonts.body };
@@ -26,19 +29,19 @@ export default function PlanPickerModal({ visible, plans = [], city, place, them
           <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
             <View style={styles.header}>
               <View style={styles.headerInfo}>
-                <Text accessibilityRole="header" style={[styles.title, heading]}>Додати до плану</Text>
-                <Text style={[styles.subtitle, body]}>{place?.name || place?.title || 'Вибране місце'}</Text>
+                <Text accessibilityRole="header" style={[styles.title, heading]}>{tr('Додати до плану')}</Text>
+                <Text style={[styles.subtitle, body]}>{place?.name || place?.title || tr('Вибране місце')}</Text>
               </View>
-              <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Закрити">
+              <Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button" accessibilityLabel={tr('Закрити')}>
                 <Icon name="x" size={23} color={theme.text} />
               </Pressable>
             </View>
             {plans.length === 0 ? <View style={styles.empty}>
               <Icon name="calendar" size={32} color={theme.text} />
-              <Text style={[styles.emptyTitle, heading]}>У вас ще немає планів</Text>
-              <Text style={[styles.emptyText, body]}>Спочатку створіть план подорожі, щоб додати до нього це місце.</Text>
+              <Text style={[styles.emptyTitle, heading]}>{tr('У вас ще немає планів')}</Text>
+              <Text style={[styles.emptyText, body]}>{tr('Спочатку створіть план подорожі, щоб додати до нього це місце.')}</Text>
               {onCreatePlan ? <RaisedPressable theme={theme} shadowColor={theme.red} onPress={onCreatePlan} accessibilityRole="button" style={[styles.createButton, { backgroundColor: theme.text }]}>
-                <Text style={[styles.buttonText, { color: theme.card, fontFamily: theme.fonts.heading }]}>Створити план</Text>
+                <Text style={[styles.buttonText, { color: theme.card, fontFamily: theme.fonts.heading }]}>{tr('Створити план')}</Text>
               </RaisedPressable> : null}
             </View> : <View style={styles.options}>
               {plans.map(plan => {
@@ -47,14 +50,14 @@ export default function PlanPickerModal({ visible, plans = [], city, place, them
                   key={plan.id} theme={theme}
                   onPress={() => handleSelect(plan)} disabled={alreadyAdded}
                   accessibilityRole="button" accessibilityState={{ disabled: alreadyAdded }}
-                  accessibilityLabel={`${plan.title}${alreadyAdded ? '. Уже додано до цього плану' : ''}`}
+                  accessibilityLabel={`${displayPlanTitle(plan, tr)}${alreadyAdded ? tr('. Уже додано до цього плану') : ''}`}
                   style={styles.planItem}
                 >
                   <Icon name={alreadyAdded ? 'check-circle' : 'map'} size={23} color={theme.text} />
                   <View style={styles.planInfo}>
-                    <Text style={[styles.planTitle, heading]}>{plan.title}</Text>
-                    <Text style={[styles.planMeta, body]}>{formatPlanDate(plan.date)} · {plan.stops.length} {plan.stops.length === 1 ? 'місце' : 'місць'}</Text>
-                    {alreadyAdded ? <Text style={[styles.addedText, heading]}>Уже додано до цього плану</Text> : null}
+                    <Text style={[styles.planTitle, heading]}>{displayPlanTitle(plan, tr)}</Text>
+                    <Text style={[styles.planMeta, body]}>{tr(formatPlanDate(plan.date))} · {plan.stops.length} {plan.stops.length === 1 ? tr('місце') : tr('місць')}</Text>
+                    {alreadyAdded ? <Text style={[styles.addedText, heading]}>{tr('Уже додано до цього плану')}</Text> : null}
                   </View>
                   {!alreadyAdded ? <Icon name="plus" size={22} color={theme.text} /> : null}
                 </RaisedPressable>;
@@ -62,7 +65,7 @@ export default function PlanPickerModal({ visible, plans = [], city, place, them
             </View>}
           </ScrollView>
           <Pressable onPress={onClose} style={styles.cancelButton} accessibilityRole="button">
-            <Text style={[styles.buttonText, heading]}>Скасувати</Text>
+            <Text style={[styles.buttonText, heading]}>{tr('Скасувати')}</Text>
           </Pressable>
         </View>
       </View>

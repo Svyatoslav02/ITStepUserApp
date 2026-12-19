@@ -24,6 +24,14 @@ React Native app built with Expo. To run it from a fresh clone:
    npx expo start
    ```
 
+## Languages and place photos
+
+After updating an existing **local development** database, run `python manage.py seed_city_data` from `server/` with the server's virtual environment active. This syncs the sample catalog with `server/data/city_data.json`, including English descriptions and gallery URLs. It replaces catalog edits and removes places missing from the sample data.
+
+Use **EN** or **UA** in the header to switch languages. The app remembers the choice on this device. The same place IDs are used in both languages, so saved places, plans and reviews stay linked. Reviews and custom plan names retain their original text.
+
+Tap a place photo to view it full screen. Use the arrows or swipe to browse, then pinch, double-tap or use the zoom buttons to enlarge it. Drag a zoomed photo to pan. Photos load from external sources. If only one photo is available, the viewer hides the arrows.
+
 ## OpenWeather key rotation and setup
 
 The OpenWeather account owner must revoke the key exposed in Git history. The server rejects its SHA-256 fingerprint locally. That check cannot invalidate the key at OpenWeather.

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
@@ -19,52 +20,54 @@ function Action({ theme, children, primary, ...props }) {
 }
 
 function ReviewEditor({ theme, mine, busy, onSave, onCancel }) {
+  const { tr } = useLanguage();
   const [rating, setRating] = useState(mine?.rating || 0);
   const [author, setAuthor] = useState(mine?.author || '');
   const [text, setText] = useState(mine?.text || '');
   const [attempted, setAttempted] = useState(false);
-  const error = !rating ? 'Оберіть оцінку від 1 до 5.' : !text.trim() ? 'Напишіть кілька слів про місце.' : '';
+  const error = !rating ? tr('Оберіть оцінку від 1 до 5.') : !text.trim() ? tr('Напишіть кілька слів про місце.') : '';
   const field = [s.field, s.body, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border, fontFamily: theme.fonts.body }];
   const label = [s.author, { fontFamily: theme.fonts.heading, color: theme.text }];
   const note = [s.note, { fontFamily: theme.fonts.body, color: theme.text2 }];
   return (
     <View style={s.group}>
-      <Text style={label}>Ваша оцінка{rating ? ' · ' + rating + ' з 5' : ''}</Text>
-      <View style={s.stars} accessibilityRole="radiogroup" accessibilityLabel="Ваша оцінка">
+      <Text style={label}>{tr('Ваша оцінка')}{rating ? ' · ' + rating + ' ' + tr('з 5') : ''}</Text>
+      <View style={s.stars} accessibilityRole="radiogroup" accessibilityLabel={tr('Ваша оцінка')}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <Pressable key={n} accessibilityRole="radio" accessibilityLabel={n + ' з 5'}
+          <Pressable key={n} accessibilityRole="radio" accessibilityLabel={n + ' ' + tr('з 5')}
             accessibilityState={{ checked: rating === n }} disabled={busy} onPress={() => setRating(n)} style={s.star}>
             <Icon name={n <= rating ? 'star' : 'star-outline'} size={32} color={n <= rating ? theme.ratingFilled ?? theme.accent : theme.text2} />
           </Pressable>
         ))}
       </View>
-      <Text style={label}>Ім’я (необов’язково)</Text>
+      <Text style={label}>{tr('Ім’я (необов’язково)')}</Text>
       <TextInput style={field} value={author} onChangeText={setAuthor} editable={!busy} maxLength={40}
-        accessibilityLabel="Ім’я автора" placeholder="Гість" placeholderTextColor={theme.text2} />
-      <Text style={label}>Ваш відгук</Text>
+        accessibilityLabel={tr('Ім’я автора')} placeholder={tr('Гість')} placeholderTextColor={theme.text2} />
+      <Text style={label}>{tr('Ваш відгук')}</Text>
       <TextInput style={[field, s.message]} multiline value={text} onChangeText={setText} editable={!busy}
-        accessibilityLabel="Ваш відгук" maxLength={1000} placeholder="Що варто знати перед візитом?" placeholderTextColor={theme.text2} />
+        accessibilityLabel={tr('Ваш відгук')} maxLength={1000} placeholder={tr('Що варто знати перед візитом?')} placeholderTextColor={theme.text2} />
       <Text style={[note, s.counter]}>{text.length} / 1000</Text>
-      <Text style={note}>Відгук бачитимуть усі. Змінити або видалити його можна на цьому пристрої, доки збережено дані застосунку.</Text>
+      <Text style={note}>{tr('Відгук бачитимуть усі. Змінити або видалити його можна на цьому пристрої, доки збережено дані застосунку.')}</Text>
       {attempted && !!error && <Text accessibilityRole="alert" style={[note, { color: theme.red }]}>{error}</Text>}
       <View style={s.actions}>
         <Action theme={theme} disabled={busy} primary onPress={() => {
           setAttempted(true);
           if (!error) onSave({ rating, author: author.trim(), text: text.trim() });
-        }}>{busy ? 'Зберігаємо…' : mine ? 'Зберегти зміни' : 'Опублікувати'}</Action>
-        <Action theme={theme} disabled={busy} onPress={onCancel}>Скасувати</Action>
+        }}>{busy ? tr('Зберігаємо…') : mine ? tr('Зберегти зміни') : tr('Опублікувати')}</Action>
+        <Action theme={theme} disabled={busy} onPress={onCancel}>{tr('Скасувати')}</Action>
       </View>
     </View>
   );
 }
 
 function Review({ review, theme, own }) {
-  const date = new Date(review.updatedAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+  const { tr, locale } = useLanguage();
+  const date = new Date(review.updatedAt).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <View style={[s.review, { borderColor: theme.border }]}>
       <View style={s.row}>
         <Text style={[s.author, { fontFamily: theme.fonts.heading, color: theme.text }]}>
-          {review.author || 'Гість'}{own ? ' (ви)' : ''}
+          {review.author || tr('Гість')}{own ? ' ' + tr('(ви)') : ''}
         </Text>
         <StarRating rating={review.rating} theme={theme} />
       </View>
@@ -75,6 +78,7 @@ function Review({ review, theme, own }) {
 }
 
 export default function CommunityReviews({ city, id, theme }) {
+  const { tr, language } = useLanguage();
   const { updateReviewSummary } = useContext(AppContext) || {};
   const [page, setPage] = useState(null);
   const [mode, setMode] = useState('read');
@@ -102,14 +106,14 @@ export default function CommunityReviews({ city, id, theme }) {
       });
       setMode('read');
     } catch (err) {
-      if (mounted.current) setError(err.status === 429 ? 'Забагато спроб. Зачекайте хвилину.' : editKey
-        ? 'Не вдалося зберегти зміни. Перевірте з’єднання і спробуйте ще раз.'
-        : 'Не вдалося завантажити відгуки. Спробуйте ще раз.');
+      if (mounted.current) setError(err.status === 429 ? tr('Забагато спроб. Зачекайте хвилину.') : editKey
+        ? tr('Не вдалося зберегти зміни. Перевірте з’єднання і спробуйте ще раз.')
+        : tr('Не вдалося завантажити відгуки. Спробуйте ще раз.'));
     } finally {
       pending.current = false;
       if (mounted.current) setBusy(false);
     }
-  }, [city, id, updateReviewSummary]);
+  }, [city, id, updateReviewSummary, tr]);
 
   useEffect(() => {
     mounted.current = true;
@@ -123,46 +127,46 @@ export default function CommunityReviews({ city, id, theme }) {
   return (
     <View style={s.section}>
       <View style={s.row}>
-        <Text accessibilityRole="header" style={[s.heading, title]}>ВІДГУКИ</Text>
+        <Text accessibilityRole="header" style={[s.heading, title]}>{tr('ВІДГУКИ')}</Text>
         {!!page?.summary.count && <Text style={[s.author, title]}>
-          {reviewSummary(page.summary)}
+          {reviewSummary(page.summary, language)}
         </Text>}
       </View>
-      {!page && !error && <ActivityIndicator color={theme.text} accessibilityLabel="Завантажуємо відгуки" />}
+      {!page && !error && <ActivityIndicator color={theme.text} accessibilityLabel={tr('Завантажуємо відгуки')} />}
       {page && (
         <>
-          {!page.summary.count && mode === 'read' && <Text style={note}>Тут ще немає відгуків. Були в цьому місці? Поділіться враженнями.</Text>}
+          {!page.summary.count && mode === 'read' && <Text style={note}>{tr('Тут ще немає відгуків. Були в цьому місці? Поділіться враженнями.')}</Text>}
           {mode === 'edit' ? (
             <ReviewEditor theme={theme} mine={page.mine} busy={busy} onSave={(fields) => sync({ editKey: page.editKey, fields })} onCancel={cancel} />
           ) : page.mine ? (
             <>
               <Review review={page.mine} theme={theme} own />
-              {mode === 'remove' && <Text style={[s.author, title]}>Видалити свій відгук?</Text>}
+              {mode === 'remove' && <Text style={[s.author, title]}>{tr('Видалити свій відгук?')}</Text>}
               <View style={s.actions}>
                 {mode === 'remove' ? (
                   <>
-                    <Action theme={theme} disabled={busy} primary onPress={() => sync({ editKey: page.editKey, fields: null })}>Так, видалити</Action>
-                    <Action theme={theme} disabled={busy} onPress={cancel}>Скасувати</Action>
+                    <Action theme={theme} disabled={busy} primary onPress={() => sync({ editKey: page.editKey, fields: null })}>{tr('Так, видалити')}</Action>
+                    <Action theme={theme} disabled={busy} onPress={cancel}>{tr('Скасувати')}</Action>
                   </>
                 ) : (
                   <>
-                    <Action theme={theme} disabled={busy} onPress={() => setMode('edit')}>Редагувати</Action>
-                    <Action theme={theme} disabled={busy} onPress={() => setMode('remove')}>Видалити</Action>
+                    <Action theme={theme} disabled={busy} onPress={() => setMode('edit')}>{tr('Редагувати')}</Action>
+                    <Action theme={theme} disabled={busy} onPress={() => setMode('remove')}>{tr('Видалити')}</Action>
                   </>
                 )}
               </View>
             </>
           ) : page.editKey ? (
-            <Action theme={theme} disabled={busy} primary onPress={() => setMode('edit')}>Написати відгук</Action>
-          ) : <Text style={note}>Щоб написати відгук, дозвольте зберігати дані на пристрої.</Text>}
+            <Action theme={theme} disabled={busy} primary onPress={() => setMode('edit')}>{tr('Написати відгук')}</Action>
+          ) : <Text style={note}>{tr('Щоб написати відгук, дозвольте зберігати дані на пристрої.')}</Text>}
         </>
       )}
       {!!error && <Text accessibilityRole="alert" style={[note, { color: theme.red }]}>{error}</Text>}
-      {((!page && error) || (page && !page.editKey)) ? <Action theme={theme} disabled={busy} onPress={() => sync()}>Повторити</Action> : null}
+      {((!page && error) || (page && !page.editKey)) ? <Action theme={theme} disabled={busy} onPress={() => sync()}>{tr('Повторити')}</Action> : null}
       {page?.reviews.map((review) => <Review key={review.id} theme={theme} review={review} />)}
       {page?.nextOffset != null && mode === 'read' && (
         <Action theme={theme} disabled={busy} onPress={() => sync({ offset: page.nextOffset })}>
-          {busy ? 'Завантажуємо…' : 'Ще відгуки'}
+          {busy ? tr('Завантажуємо…') : tr('Ще відгуки')}
         </Action>
       )}
     </View>

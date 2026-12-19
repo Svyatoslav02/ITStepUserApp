@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider';
 import React, {
   createContext,
   useCallback,
@@ -40,21 +41,21 @@ import {
 const Tab = createBottomTabNavigator();
 const CityTabsContext = createContext(null);
 
-const labels = {
-  weather: 'Погода',
-  temperature: 'Температура',
-  humidity: 'Вологість',
-  wind: 'Вітер',
-  unavailable: 'недоступна',
-  allEvents: 'Усі події',
-  concert: 'Концерти',
-  theatre: 'Вистави',
-  exhibition: 'Виставки',
-  noEvents: 'Найближчих подій поки немає.',
-};
+const labels = (tr) => ({
+  weather: tr('Погода'),
+  temperature: tr('Температура'),
+  humidity: tr('Вологість'),
+  wind: tr('Вітер'),
+  unavailable: tr('недоступна'),
+  allEvents: tr('Усі події'),
+  concert: tr('Концерти'),
+  theatre: tr('Вистави'),
+  exhibition: tr('Виставки'),
+  noEvents: tr('Найближчих подій поки немає.'),
+});
 
-async function loadCatalog(city) {
-  const [categories, places] = await Promise.all([getCategories(), getPlaces(city)]);
+async function loadCatalog(city, language) {
+  const [categories, places] = await Promise.all([getCategories(language), getPlaces(city, language)]);
   return {
     categories: categories.filter((category) => category.id !== 'hotels'),
     places: places.filter((place) => place.category !== 'hotels'),
@@ -64,19 +65,21 @@ async function loadCatalog(city) {
 }
 
 function CitySection({ request, children }) {
+  const { tr } = useLanguage();
   const { selectedCity, theme, navigation } = useContext(CityTabsContext);
   const { isLoading, error, retry } = request;
   return (
     <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: theme.bg }]}>
       <CityHeader city={selectedCity} navigation={navigation} />
-      {isLoading ? <LoadingState message="Завантаження даних міста…" theme={theme} /> : error ? (
-        <ErrorState message="Не вдалося завантажити дані. Перевірте з’єднання та спробуйте ще раз." onRetry={retry} theme={theme} />
+      {isLoading ? <LoadingState message={tr('Завантаження даних міста…')} theme={theme} /> : error ? (
+        <ErrorState message={tr('Не вдалося завантажити дані. Перевірте з’єднання та спробуйте ще раз.')} onRetry={retry} theme={theme} />
       ) : children}
     </SafeAreaView>
   );
 }
 
 function PlacesTabScreen() {
+  const { tr } = useLanguage();
   const { catalog, selectedCity, theme, userLocation, placeProps } = useContext(CityTabsContext);
   return (
     <CitySection request={catalog}>
@@ -86,7 +89,7 @@ function PlacesTabScreen() {
         categories={catalog.data?.categories}
         header={(
           <View>
-            <WeatherWidget city={selectedCity} theme={theme} t={labels} />
+            <WeatherWidget city={selectedCity} theme={theme} t={labels(tr)} />
             <LocationPermissionCard location={userLocation} theme={theme} />
           </View>
         )}
@@ -126,6 +129,7 @@ function HistoryTabScreen() {
 }
 
 function EventsTabScreen() {
+  const { tr } = useLanguage();
   const { theme, selectedCity } = useContext(CityTabsContext);
   const content = useCityData(selectedCity, getCityContent);
   const [filter, setFilter] = useState(null);
@@ -134,7 +138,7 @@ function EventsTabScreen() {
       <EventsScreen
         events={content.data?.events}
         theme={theme}
-        t={labels}
+        t={labels(tr)}
         selectedFilter={filter}
         onFilterChange={setFilter}
       />
@@ -143,6 +147,7 @@ function EventsTabScreen() {
 }
 
 export default function MainTabsNavigator({ navigation, route }) {
+  const { tr } = useLanguage();
   const { likedPlaces, setLikedPlaces, favoriteStorage, selectedCity: storedCity, theme, userLocation } = useContext(AppContext);
   const selectedCity = storedCity || route.params?.city;
   const catalog = useCityData(selectedCity, loadCatalog);
@@ -187,12 +192,12 @@ export default function MainTabsNavigator({ navigation, route }) {
           tabBar={(props) => <CityTabBar {...props} />}
           screenOptions={{ headerShown: false, animation: 'none', sceneStyle: { backgroundColor: theme.bg } }}
         >
-          <Tab.Screen name="Places" component={PlacesTabScreen} options={{ title: 'Місця' }} />
-          <Tab.Screen name="Accommodation" component={AccommodationTabScreen} options={{ title: 'Ночівля' }} />
-          <Tab.Screen name="DayPlan" component={DayPlansScreen} options={{ title: 'План' }} />
-          <Tab.Screen name="History" component={HistoryTabScreen} options={{ title: 'Історія' }} />
-          <Tab.Screen name="Events" component={EventsTabScreen} options={{ title: 'Події' }} />
-          <Tab.Screen name="Saved" component={SavedTabScreen} options={{ title: 'Обране' }} />
+          <Tab.Screen name="Places" component={PlacesTabScreen} options={{ title: tr('Місця') }} />
+          <Tab.Screen name="Accommodation" component={AccommodationTabScreen} options={{ title: tr('Ночівля') }} />
+          <Tab.Screen name="DayPlan" component={DayPlansScreen} options={{ title: tr('План') }} />
+          <Tab.Screen name="History" component={HistoryTabScreen} options={{ title: tr('Історія') }} />
+          <Tab.Screen name="Events" component={EventsTabScreen} options={{ title: tr('Події') }} />
+          <Tab.Screen name="Saved" component={SavedTabScreen} options={{ title: tr('Обране') }} />
         </Tab.Navigator>
       </CityTabsContext.Provider>
       {planPicker}

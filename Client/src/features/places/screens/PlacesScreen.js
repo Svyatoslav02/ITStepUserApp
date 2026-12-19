@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, { memo, useContext, useMemo, useState } from 'react';
 import { FlatList, Image, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
@@ -28,22 +29,23 @@ export const getPlaceCategory = (place) => (
 );
 
 const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onToggleDayPlan, onPlacePress, onToggleLike, theme, city, userCoordinates }) => {
-  const name = place.name || place.title || 'Місце без назви';
+  const { tr, language } = useLanguage();
+  const name = place.name || place.title || tr('Місце без назви');
   const rating = community?.rating ?? place.rating;
   const preview = place.summary || place.description;
-  const photo = place.photos?.find(Boolean) || place.image;
-  const [failedPhoto, setFailedPhoto] = useState(null);
+  const [failedPhotos, setFailedPhotos] = useState([]);
+  const photo = [...(place.photos || []), place.image].find((uri) => uri && !failedPhotos.includes(uri));
 
   return (
     <View style={[s.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: '4px 4px 0px ' + theme.border }]}>
       <View style={s.photoArea}>
-        <Pressable onPress={() => onPlacePress(place)} accessibilityRole="button" accessibilityLabel={'Детальніше: ' + name}>
-          {photo && failedPhoto !== photo ? (
-            <Image source={{ uri: photo }} style={s.photo} onError={() => setFailedPhoto(photo)} />
+        <Pressable onPress={() => onPlacePress(place)} accessibilityRole="button" accessibilityLabel={tr('Детальніше:') + ' ' + name}>
+          {photo ? (
+            <Image source={{ uri: photo }} style={s.photo} onError={() => setFailedPhotos((list) => [...list, photo])} />
           ) : (
             <View style={[s.photo, s.placeholder, { backgroundColor: theme.bg }]}>
               <Icon name="image-outline" size={40} color={theme.text2} />
-              <Text style={[s.smallText, { color: theme.text2, fontFamily: theme.fonts.body }]}>Фото поки немає</Text>
+              <Text style={[s.smallText, { color: theme.text2, fontFamily: theme.fonts.body }]}>{tr('Фото поки немає')}</Text>
             </View>
           )}
         </Pressable>
@@ -51,7 +53,7 @@ const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onTogg
           disabled={!onToggleLike}
           onPress={() => onToggleLike?.(place.id)}
           accessibilityRole="button"
-          accessibilityLabel={(liked ? 'Прибрати з обраного: ' : 'Зберегти: ') + name}
+          accessibilityLabel={(liked ? tr('Прибрати з обраного:') + ' ' : tr('Зберегти:') + ' ') + name}
           accessibilityState={{ selected: liked, disabled: !onToggleLike }}
           style={[s.favorite, !onToggleLike && s.disabled]}
         >
@@ -59,7 +61,7 @@ const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onTogg
         </Pressable>
       </View>
       <View style={s.cardContent}>
-        <Pressable onPress={() => onPlacePress(place)} accessibilityRole="button" accessibilityLabel={'Детальніше: ' + name} accessibilityHint={preview} style={s.descriptionBlock}>
+        <Pressable onPress={() => onPlacePress(place)} accessibilityRole="button" accessibilityLabel={tr('Детальніше:') + ' ' + name} accessibilityHint={preview} style={s.descriptionBlock}>
           <Text style={[placeTypography.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{name}</Text>
           {preview ? (
             <Text style={[placeTypography.description, { color: theme.text2, fontFamily: theme.fonts.body }]}>
@@ -71,7 +73,7 @@ const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onTogg
               {category ? (
                 <View style={s.categoryGroup}>
                   <Icon name={category.icon} size={18} color={theme.red} />
-                  <Text style={[s.category, { color: theme.red, fontFamily: theme.fonts.heading }]}>{category.name}</Text>
+                  <Text style={[s.category, { color: theme.red, fontFamily: theme.fonts.heading }]}>{tr(category.name)}</Text>
                 </View>
               ) : null}
               <StarRating rating={rating} theme={theme} />
@@ -87,7 +89,7 @@ const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onTogg
           {!!community?.count && (
             <View style={[s.review, { borderColor: theme.border }]}>
               <Text style={[s.category, { color: theme.text, fontFamily: theme.fonts.heading }]}>
-                {reviewSummary(community)}
+                {reviewSummary(community, language)}
               </Text>
               <Text style={[s.quote, { color: theme.text2, fontFamily: theme.fonts.body }]}>
                 «{community.preview}»
@@ -96,19 +98,19 @@ const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onTogg
           )}
         </Pressable>
         <View style={s.cardFooter}>
-          <Pressable onPress={() => onPlacePress(place)} accessibilityRole="button" accessibilityLabel={'Детальніше: ' + name} style={({ pressed }) => [s.cardButton, { backgroundColor: theme.card }, raisedStyle(pressed, theme)]}>
-            <Text style={[s.cardButtonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Детальніше</Text>
+          <Pressable onPress={() => onPlacePress(place)} accessibilityRole="button" accessibilityLabel={tr('Детальніше:') + ' ' + name} style={({ pressed }) => [s.cardButton, { backgroundColor: theme.card }, raisedStyle(pressed, theme)]}>
+            <Text style={[s.cardButtonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('Детальніше')}</Text>
           </Pressable>
           <Pressable
             disabled={!onToggleDayPlan}
             onPress={() => onToggleDayPlan?.(place)}
             accessibilityRole="button"
-            accessibilityLabel={(isInDayPlan ? 'Вибрати інший план: ' : 'Додати до плану: ') + name}
+            accessibilityLabel={(isInDayPlan ? tr('Вибрати інший план:') + ' ' : tr('Додати до плану:') + ' ') + name}
             accessibilityState={{ selected: isInDayPlan, disabled: !onToggleDayPlan }}
             style={({ pressed }) => [s.cardButton, { backgroundColor: isInDayPlan ? theme.text : theme.red }, raisedStyle(pressed, theme, isInDayPlan ? theme.red : theme.border), !onToggleDayPlan && s.disabled]}
           >
             <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color={isInDayPlan ? theme.card : theme.onRed} />
-            <Text style={[s.cardButtonText, { color: isInDayPlan ? theme.card : theme.onRed, fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
+            <Text style={[s.cardButtonText, { color: isInDayPlan ? theme.card : theme.onRed, fontFamily: theme.fonts.heading }]}>{isInDayPlan ? tr('У плані') : tr('До плану')}</Text>
           </Pressable>
         </View>
         <PlaceLinks place={place} city={city} theme={theme} labelSuffix={': ' + name} />
@@ -118,27 +120,28 @@ const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onTogg
 });
 
 const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPlanKeys, onToggleDayPlan, onToggleLike, onPlacePress, header, accommodation = false, saved = false, userCoordinates }) => {
+  const { tr, locale } = useLanguage();
   const { reviewSummaries } = useContext(AppContext) || {};
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('all');
-  const filters = [{ id: 'all', icon: 'view-grid-outline', name: 'Усі' }, ...categories].map((category) => {
-    const name = category.id === 'shopping' ? 'Покупки' : category.name;
-    return { ...category, name, label: 'Фільтр: ' + name };
+  const filters = [{ id: 'all', icon: 'view-grid-outline', name: tr('Усі') }, ...categories].map((category) => {
+    const name = category.id === 'shopping' ? tr('Покупки') : category.id === 'entertainment' ? tr('Розваги') : tr(category.name);
+    return { ...category, name, label: tr('Фільтр:') + ' ' + name };
   });
   const activeFilter = filters.some((filter) => filter.id === selectedFilter) ? selectedFilter : 'all';
-  const search = query.trim().toLocaleLowerCase('uk-UA');
+  const search = query.trim().toLocaleLowerCase(locale);
   const filtered = useMemo(() => (places || []).filter((place) => {
     const matchesCategory =
       activeFilter === 'all' ||
       getPlaceCategory(place) === activeFilter;
 
     const matchesSearch = (place.name || place.title || '')
-      .toLocaleLowerCase('uk-UA')
+      .toLocaleLowerCase(locale)
       .includes(search);
 
     return matchesCategory && matchesSearch;
-  }), [places, activeFilter, search]);
+  }), [places, activeFilter, search, locale]);
   const emptyFavorites = saved && !places.length;
   const activeCategory = filters.find((filter) => filter.id === activeFilter);
   return (
@@ -155,7 +158,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
       ListHeaderComponent={(
         <>
           <View style={s.intro}>
-            <CityIntro city={city} title={saved ? 'ОБРАНІ МІСЦЯ' : accommodation ? 'ДЕ ЗУПИНИТИСЯ' : 'ВІДКРИВАЙТЕ МІСТО'} description={saved ? 'Усі збережені місця для вашої наступної подорожі.' : accommodation ? 'Оберіть житло й подивіться на карті, що є поруч.' : 'Знайдіть, де поїсти, прогулятися, зайнятися спортом чи відпочити.'} theme={theme} />
+            <CityIntro city={city} title={saved ? tr('ОБРАНІ МІСЦЯ') : accommodation ? tr('ДЕ ЗУПИНИТИСЯ') : tr('ВІДКРИВАЙТЕ МІСТО')} description={saved ? tr('Усі збережені місця для вашої наступної подорожі.') : accommodation ? tr('Оберіть житло й подивіться на карті, що є поруч.') : tr('Знайдіть, де поїсти, прогулятися, зайнятися спортом чи відпочити.')} theme={theme} />
           </View>
           {header}
           {!emptyFavorites && (
@@ -167,22 +170,22 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
                   onChangeText={setQuery}
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setSearchFocused(false)}
-                  placeholder={accommodation ? 'Назва житла' : 'Назва місця'}
+                  placeholder={accommodation ? tr('Назва житла') : tr('Назва місця')}
                   placeholderTextColor={theme.text2}
-                  accessibilityLabel="Пошук місць за назвою у вибраній категорії"
+                  accessibilityLabel={tr('Пошук місць за назвою у вибраній категорії')}
                   autoCorrect={false}
                   returnKeyType="search"
                   underlineColorAndroid="transparent"
                   style={[s.input, { color: theme.text, fontFamily: theme.fonts.body }]}
                 />
-                {query ? <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Очистити пошук" style={s.clearButton}><Icon name="close" size={22} color={theme.text} /></Pressable> : null}
+                {query ? <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel={tr('Очистити пошук')} style={s.clearButton}><Icon name="close" size={22} color={theme.text} /></Pressable> : null}
               </View>
               {filters.length > 1 && (
                 <FilterGrid items={filters} selected={activeFilter} onSelect={setSelectedFilter} theme={theme} iconSet={Icon} />
               )}
               <View style={s.resultsHeading}>
-                <Text style={[s.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{activeFilter === 'all' ? (accommodation ? 'УСЕ ЖИТЛО' : saved ? 'ЗБЕРЕЖЕНО' : 'УСІ МІСЦЯ') : activeCategory?.name?.toLocaleUpperCase('uk-UA')}</Text>
-                <Text accessibilityLiveRegion="polite" style={[s.count, { color: theme.text2, fontFamily: theme.fonts.heading }]}>{search ? 'Знайдено: ' : 'Місць: '}{filtered.length}</Text>
+                <Text style={[s.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{activeFilter === 'all' ? (accommodation ? tr('УСЕ ЖИТЛО') : saved ? tr('ЗБЕРЕЖЕНО') : tr('УСІ МІСЦЯ')) : activeCategory?.name?.toLocaleUpperCase(locale)}</Text>
+                <Text accessibilityLiveRegion="polite" style={[s.count, { color: theme.text2, fontFamily: theme.fonts.heading }]}>{search ? tr('Знайдено:') + ' ' : tr('Місць:') + ' '}{filtered.length}</Text>
               </View>
             </>
           )}
@@ -211,14 +214,14 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
       ListEmptyComponent={emptyFavorites ? (
         <View style={s.emptyFavorites}>
           <Icon name="heart-outline" size={36} color={theme.red} />
-          <Text style={[s.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>Тут ще немає місць</Text>
+          <Text style={[s.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{tr('Тут ще немає місць')}</Text>
           <Text style={[s.emptyHint, { color: theme.text2, fontFamily: theme.fonts.body }]}>
-            Натисніть сердечко на фото місця, щоб зберегти його тут.
+            {tr('Натисніть сердечко на фото місця, щоб зберегти його тут.')}
           </Text>
         </View>
       ) : (
         <Text style={[s.emptyDescription, { color: theme.text2, fontFamily: theme.fonts.body }]}>
-          {search ? 'Нічого не знайдено. Спробуйте іншу назву.' : 'У цій категорії поки немає місць.'}
+          {search ? tr('Нічого не знайдено. Спробуйте іншу назву.') : tr('У цій категорії поки немає місць.')}
         </Text>
       )}
     />

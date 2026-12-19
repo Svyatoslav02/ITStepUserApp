@@ -109,43 +109,28 @@ export default function useDayPlans() {
     );
 
     const moveStopInPlan = useCallback(
-        (planId, city, placeId, direction) => {
-            if (direction !== -1 && direction !== 1) return;
+        (planId, city, placeId, offset) => {
+            if (!Number.isInteger(offset) || offset === 0) return;
 
             const key = getDayPlanStopKey(city, placeId);
 
-            commitPlans((current) =>
-                current.map((plan) => {
-                    if (plan.id !== planId) return plan;
+            commitPlans((current) => {
+                const plan = current.find((item) => item.id === planId);
+                if (!plan) return current;
 
-                    const index = plan.stops.findIndex(
-                        (stop) =>
-                            getDayPlanStopKey(stop.city, stop.placeId) === key
-                    );
+                const index = plan.stops.findIndex(
+                    (stop) => getDayPlanStopKey(stop.city, stop.placeId) === key
+                );
+                const nextIndex = index + offset;
+                if (index < 0 || nextIndex < 0 || nextIndex >= plan.stops.length) {
+                    return current;
+                }
 
-                    const nextIndex = index + direction;
-
-                    if (
-                        index < 0 ||
-                        nextIndex < 0 ||
-                        nextIndex >= plan.stops.length
-                    ) {
-                        return plan;
-                    }
-
-                    const nextStops = [...plan.stops];
-
-                    [nextStops[index], nextStops[nextIndex]] = [
-                        nextStops[nextIndex],
-                        nextStops[index],
-                    ];
-
-                    return {
-                        ...plan,
-                        stops: nextStops,
-                    };
-                })
-            );
+                const stops = [...plan.stops];
+                const [moved] = stops.splice(index, 1);
+                stops.splice(nextIndex, 0, moved);
+                return current.map((item) => item === plan ? { ...plan, stops } : item);
+            });
         },
         [commitPlans]
     );

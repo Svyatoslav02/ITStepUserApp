@@ -1,5 +1,5 @@
-import React, { memo, useContext, useMemo, useState } from 'react';
-import { FlatList, Image, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import React, { memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import {
   getDayPlanStopKey,
@@ -128,6 +128,31 @@ const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onTogg
   );
 });
 
+function FilterRow({ children }) {
+  const row = useRef(null);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const node = row.current?.getScrollableNode();
+    if (!node) return;
+    // A mouse wheel scrolls the row until its edge, then the page as usual.
+    const scrollRow = (event) => {
+      if (event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY) return;
+      const before = node.scrollLeft;
+      node.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+      if (before !== node.scrollLeft) event.preventDefault();
+    };
+    node.addEventListener('wheel', scrollRow, { passive: false });
+    return () => node.removeEventListener('wheel', scrollRow);
+  }, []);
+
+  return (
+    <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false}
+      style={s.filtersScroll} contentContainerStyle={s.filters} keyboardShouldPersistTaps="handled">
+      {children}
+    </ScrollView>
+  );
+}
+
 const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPlanKeys, onToggleDayPlan, onToggleLike, onPlacePress, header, accommodation = false, saved = false, userCoordinates }) => {
   const { width } = useWindowDimensions();
   const silhouetteWidth = Math.min(240, (width - 40) * 0.58) * 0.7;
@@ -189,7 +214,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
                 {query ? <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Очистити пошук" style={s.clearButton}><Icon name="close" size={22} color={theme.text} /></Pressable> : null}
               </View>
               {filters.length > 1 && (
-                <View style={s.filters}>
+                <FilterRow>
                   {filters.map((filter) => (
                     <Pressable
                       key={filter.id}
@@ -203,7 +228,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
                       <Text style={[s.filterText, { color: activeFilter === filter.id ? '#FFFFFF' : theme.text, fontFamily: theme.fonts.heading }]}>{filter.name}</Text>
                     </Pressable>
                   ))}
-                </View>
+                </FilterRow>
               )}
               <View style={s.resultsHeading}>
                 <Text style={[s.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{activeFilter === 'all' ? (accommodation ? 'УСЕ ЖИТЛО' : saved ? 'ЗБЕРЕЖЕНО' : 'УСІ МІСЦЯ') : activeCategory?.name?.toLocaleUpperCase('uk-UA')}</Text>
@@ -262,8 +287,9 @@ const s = StyleSheet.create({
     ...Platform.select({ web: { outlineStyle: 'none' } }),
   },
   clearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 20, paddingBottom: 4, gap: 12 },
-  filter: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, minHeight: 44, paddingHorizontal: 12 },
+  filtersScroll: { flexGrow: 0, flexShrink: 0 },
+  filters: { paddingHorizontal: 20, paddingBottom: 4, gap: 12 },
+  filter: { flexDirection: 'row', flexShrink: 0, alignItems: 'center', gap: 8, borderWidth: 2, minHeight: 44, paddingHorizontal: 12 },
   filterText: { fontSize: 17 },
   resultsHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginHorizontal: 20, marginTop: 24, marginBottom: 16 },
   sectionTitle: { fontSize: 24, flexShrink: 1 },

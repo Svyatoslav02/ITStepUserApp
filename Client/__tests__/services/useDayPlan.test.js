@@ -58,6 +58,35 @@ test('reorders only the opened plan and removes only the chosen plan', async () 
   expect(result.current.plans.map((plan) => plan.id)).toEqual([second.id]);
 });
 
+test('persists one multi-stop move, retaining time, city and the order of the other stops', async () => {
+  const hook = await restore();
+  let trip;
+  await act(async () => {
+    trip = hook.result.current.createPlan({ title: 'Подорож' });
+    hook.result.current.addStopToPlan(trip.id, 'Львів', { id: 1, name: 'Парк' });
+    hook.result.current.addStopToPlan(trip.id, 'Львів', { id: 2, name: 'Кафе' });
+    hook.result.current.addStopToPlan(trip.id, 'Київ', { id: 1, name: 'Музей' });
+    hook.result.current.updateVisitMinutesInPlan(trip.id, 'Київ', 1, 95);
+  });
+  await waitFor(async () => expect(JSON.parse(await AsyncStorage.getItem(KEY))[0].stops[2].visitMinutes).toBe(95));
+  AsyncStorage.setItem.mockClear();
+  await act(async () => hook.result.current.moveStopInPlan(trip.id, 'Київ', 1, -2));
+  await waitFor(() => expect(AsyncStorage.setItem).toHaveBeenCalledTimes(1));
+  hook.unmount();
+  const { result } = await restore();
+  const stops = () => result.current.plans[0].stops;
+  expect(stops().map((stop) => stop.name)).toEqual(['Музей', 'Парк', 'Кафе']);
+  expect(stops()[0]).toMatchObject({ city: 'Київ', visitMinutes: 95 });
+  await act(async () => {
+    result.current.moveStopInPlan(trip.id, 'Київ', 1, -1);
+    result.current.moveStopInPlan(trip.id, 'Київ', 1, 1.5);
+    result.current.moveStopInPlan(trip.id, 'Київ', 1, 3);
+  });
+  expect(stops().map((stop) => stop.name)).toEqual(['Музей', 'Парк', 'Кафе']);
+  await act(async () => result.current.moveStopInPlan(trip.id, 'Київ', 1, 2));
+  expect(stops().map((stop) => stop.name)).toEqual(['Парк', 'Кафе', 'Музей']);
+});
+
 test('restores saved plans after remount', async () => {
   const hook = await restore();
   await act(async () => hook.result.current.createPlan({ title: 'Saved trip' }));

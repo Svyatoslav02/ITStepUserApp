@@ -6,6 +6,7 @@ const animation = { useNativeDriver: Platform.OS !== 'web', isInteraction: false
 export function StopHandle({ order, index, name, style, children }) {
   const active = order.selected === index;
   const latest = useRef();
+  const dragged = useRef(false);
   latest.current = { order, active, index };
 
   // The drag surface excludes the time field, map, remove and arrow buttons.
@@ -13,6 +14,7 @@ export function StopHandle({ order, index, name, style, children }) {
     let startY;
     return PanResponder.create({
       onStartShouldSetPanResponderCapture: ({ nativeEvent }) => {
+        dragged.current = false;
         startY = nativeEvent.pageY;
         return false;
       },
@@ -23,6 +25,7 @@ export function StopHandle({ order, index, name, style, children }) {
       },
       onPanResponderGrant: ({ nativeEvent }) => {
         const { order, index } = latest.current;
+        dragged.current = true;
         order.beginDrag(index, startY, nativeEvent.pageY);
       },
       onPanResponderMove: ({ nativeEvent }) => latest.current.order.move(nativeEvent.pageY),
@@ -41,7 +44,10 @@ export function StopHandle({ order, index, name, style, children }) {
         accessibilityState={{ selected: active }}
         accessibilityHint={active ? 'Перетягніть картку або натисніть ще раз, щоб скасувати вибір.'
           : order.selected >= 0 ? 'Перемістити вибрану зупинку на цю позицію.' : 'Виберіть зупинку, а потім натисніть на потрібну позицію.'}
-        onPress={() => order.select(index)}
+        onPress={(event) => {
+          // A browser may click the same moving card after mouseup. Keyboard clicks have detail 0.
+          if (!dragged.current || event?.nativeEvent?.detail === 0) order.select(index);
+        }}
         onPressIn={() => { if (active) order.setHeld(true); }}
         onLongPress={() => order.hold(index)}
         delayLongPress={280}

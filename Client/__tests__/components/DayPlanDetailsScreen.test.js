@@ -114,7 +114,11 @@ test('a mouse drag moves a stop on release, without requiring a prior tap', asyn
   expect(moveDayPlanStopInPlan).not.toHaveBeenCalled();
   act(() => pan.onPanResponderRelease());
   expect(moveDayPlanStopInPlan).toHaveBeenCalledWith('trip', 'Київ', '1', 1);
+  fireEvent.press(handle('Парк'), { nativeEvent: { type: 'click', detail: 1 } });
   expect(handle('Парк')).not.toBeSelected();
+  pan.onStartShouldSetPanResponderCapture(mouse('mousedown', 330));
+  fireEvent.press(handle('Парк'), { nativeEvent: { type: 'click', detail: 1 } });
+  expect(handle('Парк')).toBeSelected();
 });
 
 test('stops use catalog previews and fall back to the original description', async () => {

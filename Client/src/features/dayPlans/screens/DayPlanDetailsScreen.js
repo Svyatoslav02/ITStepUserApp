@@ -74,7 +74,7 @@ function DayPlanStop({ stop, index, totalStops, nextStop, theme, moveStop, remov
             <StarRating rating={stop.rating} theme={theme} />
             <Text style={[styles.placeName, placeTypography.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{stop.name}</Text>
           </View>
-          {stop.description ? <Text numberOfLines={2} style={[placeTypography.description, { color: theme.text2, fontFamily: theme.fonts.body }]}>{stop.description}</Text> : null}
+          {stop.description ? <Text style={[placeTypography.description, { color: theme.text2, fontFamily: theme.fonts.body }]}>{stop.description}</Text> : null}
           {stop.address ? <View style={styles.addressRow}><Icon name="map-marker-outline" size={18} color={theme.text2} /><Text style={[styles.address, placeTypography.address, { color: theme.text2, fontFamily: theme.fonts.body }]}>{stop.address}</Text></View> : null}
           <View style={styles.timeRow}>
             <View style={styles.timeLabel}><Icon name="clock-outline" size={20} color={theme.red} />
@@ -135,7 +135,7 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
       ...stop,
       coordinates: stop.coordinates ?? getCoordinates(details),
       photo: stop.photo || details?.photos?.find(Boolean),
-      description: details?.description,
+      description: details?.summary || details?.description,
       rating: details?.rating,
     };
   });

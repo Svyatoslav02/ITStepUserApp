@@ -109,6 +109,9 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                     <StarRating rating={place.rating} theme={theme} />
                     <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{place.name || 'Місце без назви'}</Text>
                   </View>
+                  {place.summary && place.summary !== place.description ? (
+                    <Text style={[styles.intro, { color: theme.text, fontFamily: theme.fonts.body }]}>{place.summary}</Text>
+                  ) : null}
                   {place.description ? <Text style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.description}</Text> : null}
                   {place.address ? <View style={styles.address}>
                     <Icon name="map-marker-outline" size={19} color={theme.red} />
@@ -180,6 +183,7 @@ const styles = StyleSheet.create({
   favorite: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   heading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
   title: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 180, fontSize: 24, lineHeight: 28 },
+  intro: { fontSize: 17, lineHeight: 24 },
   body: { fontSize: 15, lineHeight: 22 },
   address: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   addressText: { flex: 1, fontSize: 14, lineHeight: 20 },

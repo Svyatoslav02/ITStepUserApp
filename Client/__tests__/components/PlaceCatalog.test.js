@@ -48,6 +48,35 @@ function openDetails(fields) {
   );
 }
 
+test('saved cards show the preview and place details add the full text', () => {
+  const place = { id: 1, name: 'Ратуша', summary: 'Вежа з годинником.', description: 'Опівдні грає сурмач.' };
+  const legacy = { id: 2, name: 'Театр', description: 'Камерна сцена.' };
+  const list = render(
+    <FavoritesScreen
+      places={[place, legacy]}
+      categories={[]}
+      city="Чернівці"
+      theme={theme}
+      dayPlanKeys={new Set()}
+      likedPlaces={new Set([1, 2])}
+      onPlacePress={jest.fn()}
+    />
+  );
+  expect(screen.getByText(place.summary)).toBeTruthy();
+  expect(screen.queryByText(place.description)).toBeNull();
+  expect(screen.getByText(legacy.description)).toBeTruthy();
+  list.unmount();
+
+  openDetails(place);
+  expect(screen.getByText(place.summary)).toBeTruthy();
+  expect(screen.getByText(place.description)).toBeTruthy();
+});
+
+test('details do not repeat a description supplied as the preview', () => {
+  openDetails({ summary: 'Камерна сцена.', description: 'Камерна сцена.' });
+  expect(screen.getAllByText('Камерна сцена.')).toHaveLength(1);
+});
+
 test('a minimal place does not acquire fictional reviews or empty sections', () => {
   const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
   openDetails({ reviewCount: 0, contacts: [], workingHours: ' ' });

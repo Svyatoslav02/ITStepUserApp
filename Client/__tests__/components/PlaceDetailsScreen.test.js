@@ -43,7 +43,7 @@ test('retries a failed request and saves to the city from the route', async () =
   fireEvent.press(retry);
   expect(await screen.findByText('Парк')).toBeTruthy();
   expect(getPlace).toHaveBeenCalledTimes(2);
-  expect(getPlace).toHaveBeenLastCalledWith('Київ', 7, 'uk');
+  expect(getPlace).toHaveBeenLastCalledWith('Київ', 7);
   expect(screen.queryByText(/по прямій/)).toBeNull();
   fireEvent.press(screen.getByLabelText('Зберегти в обране'));
   const [toggle, city] = setLikedPlaces.mock.calls[0];

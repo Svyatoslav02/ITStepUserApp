@@ -2,7 +2,6 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Modal, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import { openExternalLink } from '../../../shared/utils/placeActions';
 
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
@@ -25,7 +24,6 @@ function Control({ label, icon, onPress, disabled }) {
 }
 
 function Photo({ uri, label, onError, change, open, color, full = false }) {
-  const { tr } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [transform, setTransform] = useState(initial);
   const current = useRef(initial);
@@ -87,18 +85,18 @@ function Photo({ uri, label, onError, change, open, color, full = false }) {
           <ActivityIndicator pointerEvents="none" style={StyleSheet.absoluteFill} color={full ? 'white' : color} />
         )}
         {full ? image : (
-          <Pressable accessibilityRole="button" accessibilityLabel={tr('Відкрити галерею')} onPress={open} style={StyleSheet.absoluteFill}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Відкрити галерею" onPress={open} style={StyleSheet.absoluteFill}>
             {image}
           </Pressable>
         )}
       </View>
       {full && (
         <View style={s.zoom}>
-          <Control icon="minus" label={tr('Зменшити')} onPress={() => zoom(scale - 0.5)} disabled={scale <= 1} />
-          <Pressable accessibilityRole="button" accessibilityLabel={tr('Повернути початковий розмір')} onPress={() => zoom(1)} style={s.control}>
+          <Control icon="minus" label="Зменшити" onPress={() => zoom(scale - 0.5)} disabled={scale <= 1} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Повернути початковий розмір" onPress={() => zoom(1)} style={s.control}>
             <Text style={s.white}>{Math.round(scale * 100)}%</Text>
           </Pressable>
-          <Control icon="plus" label={tr('Збільшити')} onPress={() => zoom(scale + 0.5)} disabled={scale >= 4} />
+          <Control icon="plus" label="Збільшити" onPress={() => zoom(scale + 0.5)} disabled={scale >= 4} />
         </View>
       )}
     </>
@@ -106,7 +104,6 @@ function Photo({ uri, label, onError, change, open, color, full = false }) {
 }
 
 export default function PlaceGallery({ place, theme, children }) {
-  const { tr } = useLanguage();
   const [current, setCurrent] = useState(0);
   const [failed, setFailed] = useState([]);
   const [open, setOpen] = useState(false);
@@ -127,9 +124,9 @@ export default function PlaceGallery({ place, theme, children }) {
   const props = { uri, change, onError, color: theme.red, label: `${place.name} · ${count}` };
   const controls = photos.length > 1 && (
     <>
-      <Control icon="chevron-left" label={tr('Попереднє фото')} onPress={() => change(-1)} />
+      <Control icon="chevron-left" label="Попереднє фото" onPress={() => change(-1)} />
       <Text accessibilityLiveRegion="polite" style={s.white}>{count}</Text>
-      <Control icon="chevron-right" label={tr('Наступне фото')} onPress={() => change(1)} />
+      <Control icon="chevron-right" label="Наступне фото" onPress={() => change(1)} />
     </>
   );
   return (
@@ -139,12 +136,12 @@ export default function PlaceGallery({ place, theme, children }) {
           <Photo key={uri} {...props} open={() => setOpen(true)} />
           <View style={s.bar}>
             {controls}
-            <Control icon="arrow-expand" label={tr('Відкрити фото на весь екран')} onPress={() => setOpen(true)} />
+            <Control icon="arrow-expand" label="Відкрити фото на весь екран" onPress={() => setOpen(true)} />
           </View>
           {source?.startsWith('https://') && author && (
-            <Text accessibilityRole="link" onPress={() => openExternalLink(source, tr)}
+            <Text accessibilityRole="link" onPress={() => openExternalLink(source)}
               style={[s.credit, { color: theme.text2, fontFamily: theme.fonts.body }]}>
-              {tr('Фото ·')} {author}
+              Фото · {author}
             </Text>
           )}
           {open && (
@@ -153,7 +150,7 @@ export default function PlaceGallery({ place, theme, children }) {
                 <View style={s.toolbar}>
                   {controls}
                   <View style={s.spacer} />
-                  <Control icon="close" label={tr('Закрити')} onPress={() => setOpen(false)} />
+                  <Control icon="close" label="Закрити" onPress={() => setOpen(false)} />
                 </View>
                 <Photo key={uri} {...props} full />
               </SafeAreaView>
@@ -163,7 +160,7 @@ export default function PlaceGallery({ place, theme, children }) {
       ) : (
         <View style={[s.photo, s.placeholder, { borderColor: theme.border }]}>
           <Icon name="image-outline" size={40} color={theme.text2} />
-          <Text style={{ color: theme.text2, fontFamily: theme.fonts.body }}>{tr('Фото поки немає')}</Text>
+          <Text style={{ color: theme.text2, fontFamily: theme.fonts.body }}>Фото поки немає</Text>
         </View>
       )}
       {children}

@@ -31,8 +31,8 @@ export function calculateDistanceMeters(from, to) {
   return 2 * EARTH_RADIUS_METERS * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
 }
 
-export function formatDistance(meters, language = 'uk') {
+export function formatDistance(meters) {
   if (!Number.isFinite(meters) || meters < 0) return null;
-  if (meters < 1000) return `${Math.round(meters)} ${language === 'en' ? 'm' : 'м'}`;
-  return `${(meters / 1000).toFixed(1)} ${language === 'en' ? 'km' : 'км'}`;
+  if (meters < 1000) return `${Math.round(meters)} м`;
+  return `${(meters / 1000).toFixed(1)} км`;
 }

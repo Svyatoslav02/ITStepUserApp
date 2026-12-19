@@ -1,9 +1,3 @@
-// Keep automatically named plans readable in either language, without changing stored titles.
-export function displayPlanTitle(plan, tr) {
-  if (plan?.date && plan.title === `План на ${plan.date}`) return `${tr('План на')} ${plan.date}`;
-  return plan?.title === 'Мій план' ? tr('Мій план') : plan?.title;
-}
-
 export const DEFAULT_VISIT_MINUTES = 60;
 export const MIN_VISIT_MINUTES = 5;
 export const MAX_VISIT_MINUTES = 480;

@@ -37,30 +37,28 @@ function notify(message) {
   else Alert.alert(message);
 }
 
-const original = (text) => text;
-
-export async function openExternalLink(url, tr = original) {
+export async function openExternalLink(url) {
   try {
     await Linking.openURL(url);
   } catch {
-    notify(tr('Не вдалося відкрити посилання. Перевірте доступні застосунки.'));
+    notify('Не вдалося відкрити посилання. Перевірте доступні застосунки.');
   }
 }
 
-export const openPlaceInMaps = (place, city, tr) => openExternalLink(getMapUrl(place, city), tr);
+export const openPlaceInMaps = (place, city) => openExternalLink(getMapUrl(place, city));
 
-export async function sharePlace(place, city, tr = original) {
-  const name = place?.name || place?.title || tr('Місце');
+export async function sharePlace(place, city) {
+  const name = place?.name || place?.title || 'Місце';
   const address = place?.address || city;
   const link = getMapUrl(place, city);
   const message = [name, address, link].filter(Boolean).join('\n');
   try {
     if (Platform.OS === 'web' && !globalThis.navigator?.share) {
-      globalThis.prompt(tr('Скопіюйте посилання на місце'), link);
+      globalThis.prompt('Скопіюйте посилання на місце', link);
       return;
     }
     await Share.share({ title: name, message });
   } catch (error) {
-    if (error?.name !== 'AbortError') notify(tr('Не вдалося поділитися місцем. Спробуйте ще раз.'));
+    if (error?.name !== 'AbortError') notify('Не вдалося поділитися місцем. Спробуйте ще раз.');
   }
 }

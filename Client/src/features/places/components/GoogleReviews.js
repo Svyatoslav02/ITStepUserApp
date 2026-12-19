@@ -1,4 +1,3 @@
-import { useLanguage } from '../../../core/i18n/LanguageProvider';
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -10,16 +9,14 @@ import StarRating from './StarRating';
 const isSecure = (url) => typeof url === 'string' && url.startsWith('https://');
 
 function Attribution({ url, style, children }) {
-  const { tr } = useLanguage();
   return isSecure(url) ? (
-    <Text accessibilityRole="link" onPress={() => openExternalLink(url, tr)} style={[style, styles.link]}>
+    <Text accessibilityRole="link" onPress={() => openExternalLink(url)} style={[style, styles.link]}>
       {children}
     </Text>
   ) : <Text style={style}>{children}</Text>;
 }
 
 function Review({ review, theme }) {
-  const { tr } = useLanguage();
   const [photoFailed, setPhotoFailed] = useState(false);
   const author = review.authorAttribution;
   const { text, originalText, relativePublishTimeDescription: when } = review;
@@ -45,16 +42,15 @@ function Review({ review, theme }) {
         <Text style={[styles.body, { color: theme.text, fontFamily: theme.fonts.body }]}>{text?.text || originalText.text}</Text>
       ) : null}
       <View style={styles.row}>
-        {translated ? <Text style={note}>{tr('Переклад Google')}</Text> : null}
-        {isSecure(review.googleMapsUri) && <Attribution url={review.googleMapsUri} style={note}>{tr('Відкрити відгук')}</Attribution>}
-        {isSecure(review.flagContentUri) && <Attribution url={review.flagContentUri} style={note}>{tr('Поскаржитися')}</Attribution>}
+        {translated ? <Text style={note}>Переклад Google</Text> : null}
+        {isSecure(review.googleMapsUri) && <Attribution url={review.googleMapsUri} style={note}>Відкрити відгук</Attribution>}
+        {isSecure(review.flagContentUri) && <Attribution url={review.flagContentUri} style={note}>Поскаржитися</Attribution>}
       </View>
     </View>
   );
 }
 
 export default function GoogleReviews({ city, place, theme }) {
-  const { tr, locale } = useLanguage();
   const [status, setStatus] = useState('idle');
   const [details, setDetails] = useState(null);
   const fallback = getMapUrl({ name: place.name, address: place.address }, city);
@@ -74,8 +70,8 @@ export default function GoogleReviews({ city, place, theme }) {
   };
 
   const mapLink = (
-    <RaisedPressable theme={theme} accessibilityRole="link" onPress={() => openExternalLink(url, tr)} style={styles.row}>
-      <Text style={[styles.action, heading]}>{details ? tr('Усі відгуки в Google Maps') : tr('Відгуки в Google Maps')}</Text>
+    <RaisedPressable theme={theme} accessibilityRole="link" onPress={() => openExternalLink(url)} style={styles.row}>
+      <Text style={[styles.action, heading]}>{details ? 'Усі відгуки в Google Maps' : 'Відгуки в Google Maps'}</Text>
       <MaterialCommunityIcons name="open-in-new" size={18} color={theme.text} />
     </RaisedPressable>
   );
@@ -84,8 +80,8 @@ export default function GoogleReviews({ city, place, theme }) {
   return (
     <View style={[styles.section, { backgroundColor: theme.card, borderColor: theme.border }]}>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={[styles.title, heading]}>{tr('ВІДГУКИ')}</Text>
-        <Text style={[styles.brand, { color: theme.dark ? '#FFFFFF' : '#1F1F1F' }]}>Google Maps</Text>
+        <Text accessibilityRole="header" style={[styles.title, heading]}>ВІДГУКИ</Text>
+        <Text style={[styles.brand, { color: '#1F1F1F' }]}>Google Maps</Text>
       </View>
       {details && (
         <>
@@ -94,14 +90,14 @@ export default function GoogleReviews({ city, place, theme }) {
             {Number.isFinite(details.rating) && (
               <>
                 <StarRating rating={details.rating} theme={theme} />
-                <Text style={note}>{details.rating.toLocaleString(locale)} {tr('/ 5 · Оцінок')} {details.ratingCount}</Text>
+                <Text style={note}>{details.rating.toLocaleString('uk-UA')} / 5 · Оцінок {details.ratingCount}</Text>
               </>
             )}
           </View>
           <Text style={note}>
             {details.reviews.length
-              ? tr('До 5 відгуків за релевантністю в Google Maps.')
-              : tr('Для цього місця ще немає доступних відгуків.')}
+              ? 'До 5 відгуків за релевантністю в Google Maps.'
+              : 'Для цього місця ще немає доступних відгуків.'}
           </Text>
           {details.reviews.map((review, index) => (
             <Review key={review.name || index} review={review} theme={theme} />
@@ -111,13 +107,13 @@ export default function GoogleReviews({ city, place, theme }) {
           ))}
         </>
       )}
-      {status === 'unmatched' && <Text style={note}>{tr('Не вдалося точно визначити місце. Перевірте його на карті.')}</Text>}
-      {status === 'error' && <Text accessibilityRole="alert" style={note}>{tr('Відгуки тимчасово недоступні. Спробуйте пізніше.')}</Text>}
-      {status === 'loading' && <ActivityIndicator accessibilityLabel={tr('Завантаження відгуків')} color={theme.text} />}
+      {status === 'unmatched' && <Text style={note}>Не вдалося точно визначити місце. Перевірте його на карті.</Text>}
+      {status === 'error' && <Text accessibilityRole="alert" style={note}>Відгуки тимчасово недоступні. Спробуйте пізніше.</Text>}
+      {status === 'loading' && <ActivityIndicator accessibilityLabel="Завантаження відгуків" color={theme.text} />}
       {(status === 'idle' || status === 'error') && (
         <RaisedPressable accessibilityRole="button" onPress={load} theme={theme} style={{ backgroundColor: theme.text }}>
           <Text style={[styles.action, { fontFamily: theme.fonts.heading, color: theme.card }]}>
-            {status === 'error' ? tr('Повторити') : tr('Показати відгуки')}
+            {status === 'error' ? 'Повторити' : 'Показати відгуки'}
           </Text>
         </RaisedPressable>
       )}

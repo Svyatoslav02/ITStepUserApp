@@ -15,6 +15,25 @@ class CatalogDataTests(TestCase):
         call_command("seed_city_data")
         call_command("seed_city_data")
 
+    def test_refreshing_frankivsk_preserves_user_reviews_and_loads_summaries_in_bulk(self):
+        city = "Івано-Франківськ"
+        params = {"city": city, "id": 1}
+        url = "/api/community-reviews/"
+        key = self.client.get(url, params).json()["newKey"]
+        saved = self.client.post(
+            url, {"rating": 5, "text": "Тест"}, content_type="application/json",
+            headers={"Authorization": "Bearer " + key}, query_params=params,
+        )
+        self.assertEqual(saved.status_code, 200)
+        call_command("seed_city_data")
+        with self.assertNumQueries(2):
+            places = self.client.get("/api/places/", {"city": city}).json()
+        hotels = self.client.get("/api/hotels/", {"city": city}).json()
+        self.assertGreaterEqual(len(places) + len(hotels), 100)
+        self.assertEqual(len({item["name"] for item in places + hotels}), len(places) + len(hotels))
+        record = next(place for place in places if place["id"] == 1)
+        self.assertEqual(record["community"], {"count": 1, "rating": 5, "preview": "Тест"})
+
     def test_five_complete_city_guides_without_seeded_google_content(self):
         cities = self.client.get("/api/cities/").json()
         self.assertEqual([city["slug"] for city in cities], [

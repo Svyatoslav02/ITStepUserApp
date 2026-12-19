@@ -12,6 +12,7 @@ export default function FavoritesScreen({ places, categories, ...props }) {
   const filters = [...categories, ...ACCOMMODATION_CATEGORIES].filter(({ id }) => types.has(id));
   return (
     <PlacesScreen
+      key={favorites.length ? 'saved' : 'empty'}
       {...props}
       saved
       places={favorites}
@@ -37,6 +38,6 @@ export default function FavoritesScreen({ places, categories, ...props }) {
 }
 
 const styles = StyleSheet.create({
-  mapButton: { minHeight: 48, marginHorizontal: 20, marginBottom: 20, paddingHorizontal: 12, borderWidth: 2, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  mapButton: { minHeight: 48, marginLeft: 20, marginRight: 23, marginBottom: 16, paddingHorizontal: 12, borderWidth: 2, flexDirection: 'row', alignItems: 'center', gap: 10 },
   mapText: { flex: 1, fontSize: 18 },
 });

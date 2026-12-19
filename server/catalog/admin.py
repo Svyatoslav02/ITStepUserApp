@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, City, HistoryEntry, Hotel, Place
+from .models import Category, City, CommunityReview, HistoryEntry, Hotel, Place
 
 
 @admin.register(City)
@@ -31,6 +31,20 @@ class PlaceAdmin(CatalogEntryAdmin):
 @admin.register(Hotel)
 class HotelAdmin(CatalogEntryAdmin):
     pass
+
+
+@admin.register(CommunityReview)
+class CommunityReviewAdmin(admin.ModelAdmin):
+    list_display = ("author", "place", "hotel", "rating", "updated_at")
+    list_filter = ("rating",)
+    search_fields = ("author", "text", "place__name", "hotel__name")
+    list_select_related = ("place__city", "hotel__city")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(HistoryEntry)

@@ -168,7 +168,17 @@ export default function AppProvider({ children }) {
     [fontsLoaded, palette]
   );
 
+  const [reviewSummaries, setReviewSummaries] = useState({});
+  const updateReviewSummary = useCallback((city, id, summary) => {
+    setReviewSummaries((previous) => ({
+      ...previous,
+      [city]: { ...previous[city], [id]: summary },
+    }));
+  }, []);
+
   const contextValue = useMemo(() => ({
+    reviewSummaries,
+    updateReviewSummary,
     likedPlaces,
     savedPlacesByCity,
     setLikedPlaces,
@@ -192,6 +202,8 @@ export default function AppProvider({ children }) {
     theme,
     toggleTheme,
   }), [
+    reviewSummaries,
+    updateReviewSummary,
     likedPlaces,
     savedPlacesByCity,
     setLikedPlaces,

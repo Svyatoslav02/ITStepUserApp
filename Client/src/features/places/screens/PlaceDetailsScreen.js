@@ -20,15 +20,15 @@ import {
 } from '../../../shared/components/StateViews';
 
 import FavoriteIcon from '../../favorites/components/FavoriteIcon';
+import CommunityReviews from '../components/CommunityReviews';
 import GoogleReviews from '../components/GoogleReviews';
 import StarRating from '../components/StarRating';
+import PlaceLinks from '../components/PlaceLinks';
 import PlaceDistance from '../components/PlaceDistance';
 
 import {
   getContactUrl,
   openExternalLink,
-  openPlaceInMaps,
-  sharePlace,
 } from '../../../shared/utils/placeActions';
 
 const displayLines = (value) => {
@@ -41,7 +41,7 @@ const displayLines = (value) => {
 };
 
 export default function PlaceDetailsScreen({ navigation, route }) {
-  const { theme, selectedCity, savedPlacesByCity, setLikedPlaces, favoriteStorage, userLocation } = useContext(AppContext);
+  const { theme, reviewSummaries, selectedCity, savedPlacesByCity, setLikedPlaces, favoriteStorage, userLocation } = useContext(AppContext);
   const canLike = !favoriteStorage?.blocked;
   const { placeId } = route.params;
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
@@ -79,7 +79,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
       {isLoading ? <LoadingState message="Завантаження місця…" theme={theme} /> :
         error ? <ErrorState message="Не вдалося завантажити місце. Перевірте інтернет-з’єднання." onRetry={retry} theme={theme} /> :
           !place ? <EmptyState message="Це місце більше недоступне." theme={theme} /> :
-            <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
                 <View style={styles.photoArea}>
                   {photo && failedPhoto !== photo ? <Image source={{ uri: photo }} style={styles.photo} onError={() => setFailedPhoto(photo)} /> :
@@ -106,15 +106,15 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                     </Text>
                   ) : null}
                   <View style={styles.heading}>
-                    <StarRating rating={place.rating} theme={theme} />
                     <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{place.name || 'Місце без назви'}</Text>
+                    <StarRating rating={(reviewSummaries?.[city]?.[place.id] ?? place.community)?.rating ?? place.rating} theme={theme} />
                   </View>
                   {place.summary && place.summary !== place.description ? (
                     <Text style={[styles.intro, { color: theme.text, fontFamily: theme.fonts.body }]}>{place.summary}</Text>
                   ) : null}
                   {place.description ? <Text style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.description}</Text> : null}
                   {place.address ? <View style={styles.address}>
-                    <Icon name="map-marker-outline" size={19} color={theme.red} />
+                    <Icon name="map-marker-outline" size={18} color={theme.red} />
                     <Text style={[styles.addressText, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.address}</Text>
                   </View> : null}
                   <PlaceDistance place={place} userCoordinates={userLocation?.coordinates} theme={theme} />
@@ -132,12 +132,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                       <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color={isInDayPlan ? theme.card : theme.onRed} />
                       <Text style={[styles.buttonText, { color: isInDayPlan ? theme.card : theme.onRed, fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
                     </Pressable>
-                    <Pressable onPress={() => openPlaceInMaps(place, city)} accessibilityRole="button" style={({ pressed }) => buttonStyle(pressed, theme.card)}>
-                      <Icon name="map-marker-outline" size={20} color={theme.text} /><Text style={[styles.buttonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Google Maps</Text>
-                    </Pressable>
-                    <Pressable onPress={() => sharePlace(place, city)} accessibilityRole="button" style={({ pressed }) => buttonStyle(pressed, theme.card)}>
-                      <Icon name="share-variant-outline" size={20} color={theme.text} /><Text style={[styles.buttonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Поділитися</Text>
-                    </Pressable>
+                    <PlaceLinks place={place} city={city} theme={theme} />
                   </View>
                   {[{ title: 'КОНТАКТИ', value: place.contacts, isContact: true }, { title: 'ГОДИНИ РОБОТИ', value: place.workingHours }].map((section) => {
                     const lines = displayLines(section.value);
@@ -161,6 +156,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                   {(place.photos || []).filter((item) => item && item !== photo).map((item, index) => <Image key={index} source={{ uri: item }} style={styles.extraPhoto} />)}
                 </View>
               </View>
+              {place.community && <CommunityReviews key={`reviews:${city}:${place.id}`} city={city} id={place.id} theme={theme} />}
               <GoogleReviews key={`${city}:${place.id}`} city={city} place={place} theme={theme} />
             </ScrollView>}
       {planPicker}
@@ -176,22 +172,22 @@ const styles = StyleSheet.create({
   backText: { fontSize: 17 },
   content: { paddingHorizontal: 20, paddingRight: 24, paddingBottom: 40 },
   card: { borderWidth: 2 },
-  cardContent: { padding: 12, gap: 12 },
+  cardContent: { padding: 16, gap: 12 },
   photoArea: { position: 'relative', marginTop: 8, marginHorizontal: 8 },
   photo: { width: '100%', aspectRatio: 1.6 },
   placeholder: { borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  favorite: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  heading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
-  title: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 180, fontSize: 24, lineHeight: 28 },
+  favorite: { position: 'absolute', top: 4, right: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  heading: { gap: 4 },
+  title: { fontSize: 26, lineHeight: 30 },
   intro: { fontSize: 17, lineHeight: 24 },
   body: { fontSize: 15, lineHeight: 22 },
   address: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   addressText: { flex: 1, fontSize: 14, lineHeight: 20 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingRight: 3, paddingBottom: 3 },
-  button: { flex: 1, minWidth: 140, minHeight: 48, borderWidth: 2, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  actions: { gap: 6, marginTop: 4 },
+  button: { marginRight: 3, minHeight: 48, borderWidth: 2, paddingHorizontal: 6, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   buttonText: { fontSize: 16, flexShrink: 1, textAlign: 'center' },
   link: { textDecorationLine: 'underline', paddingVertical: 6 },
-  info: { borderTopWidth: 2, paddingTop: 12, gap: 6 },
+  info: { borderTopWidth: 1, paddingTop: 12, gap: 6 },
   infoTitle: { fontSize: 20 },
   extraPhoto: { width: '100%', aspectRatio: 1.6 },
   credit: { fontSize: 13, lineHeight: 18, textDecorationLine: 'underline' },

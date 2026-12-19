@@ -1,5 +1,5 @@
 import React, { useContext, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import AppContext from '../../../core/context/AppContext';
 import StorageNotice from '../../../shared/components/StorageNotice';
 
@@ -9,6 +9,7 @@ import HeaderActions from './HeaderActions';
 
 export default function CityHeader({ city, navigation, showBack = false }) {
   const { theme, favoriteStorage, planStorage } = useContext(AppContext);
+  const { height } = useWindowDimensions();
   const triggerRef = useRef(null);
   const [menuAnchor, setMenuAnchor] = useState(null);
 
@@ -20,7 +21,7 @@ export default function CityHeader({ city, navigation, showBack = false }) {
 
   return (
     <>
-      <View style={styles.header}>
+      <View style={[styles.header, height < 620 && styles.shortHeader]}>
         {city ? <Pressable
           ref={triggerRef}
           collapsable={false}
@@ -45,5 +46,6 @@ export default function CityHeader({ city, navigation, showBack = false }) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: 8, marginHorizontal: 20, marginTop: 16, marginBottom: 24 },
+  shortHeader: { marginTop: 10, marginBottom: 14 },
   cityFrame: { flex: 1, minWidth: 0, borderWidth: 2 },
 });

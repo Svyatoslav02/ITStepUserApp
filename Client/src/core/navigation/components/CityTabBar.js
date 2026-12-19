@@ -17,7 +17,7 @@ export default function CityTabBar({ state, descriptors, navigation }) {
   const { theme } = useContext(AppContext);
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
-  const showLabels = width >= 360 && fontScale <= 1.25;
+  const showLabels = width >= 320 && fontScale <= (width < 360 ? 1.1 : 1.25);
 
   return (
     <View style={[styles.bar, { backgroundColor: theme.bg, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 6) }]}>
@@ -25,10 +25,8 @@ export default function CityTabBar({ state, descriptors, navigation }) {
         {state.routes.map((route, index) => {
           if (!ICONS[route.name]) return null;
           const selected = state.index === index;
-          const isPlan = route.name === 'DayPlan';
           const { options } = descriptors[route.key];
-          const color = isPlan ? (selected ? theme.onRed : theme.card) : theme.text;
-          const iconColor = isPlan ? color : selected ? theme.red : theme.text;
+          const color = selected ? theme.onAccent : theme.text2;
 
           const onPress = () => {
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -47,11 +45,10 @@ export default function CityTabBar({ state, descriptors, navigation }) {
             >
               <View style={[
                 styles.button,
-                isPlan ? styles.planButton : styles.standardButton,
-                isPlan && { backgroundColor: selected ? theme.red : theme.text },
+                selected && { backgroundColor: theme.accent },
               ]}>
-                <MaterialCommunityIcons name={ICONS[route.name]} size={27} color={iconColor} />
-                {showLabels ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.label, { color, fontFamily: theme.fonts.heading }]}>
+                <MaterialCommunityIcons name={ICONS[route.name]} size={25} color={color} />
+                {showLabels ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.label, width < 360 && styles.compactLabel, { color, fontFamily: theme.fonts.heading }]}>
                   {options.title.toLocaleUpperCase('uk-UA')}
                 </Text> : null}
               </View>
@@ -67,8 +64,7 @@ const styles = StyleSheet.create({
   bar: { paddingTop: 6, paddingHorizontal: 8, borderTopWidth: 2 },
   items: { flexDirection: 'row', width: '100%', maxWidth: 560, alignSelf: 'center' },
   tab: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
-  button: { alignItems: 'center', justifyContent: 'center', paddingVertical: 4 },
-  standardButton: { width: '100%', maxWidth: 66, height: 56 },
-  planButton: { width: '100%', maxWidth: 64, height: 60 },
+  button: { width: '100%', maxWidth: 64, minHeight: 54, alignItems: 'center', justifyContent: 'center', paddingVertical: 4 },
+  compactLabel: { fontSize: 11 },
   label: { fontSize: 12, lineHeight: 16, marginTop: 2, includeFontPadding: false },
 });

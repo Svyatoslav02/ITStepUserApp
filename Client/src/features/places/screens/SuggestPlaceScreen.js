@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather as Icon } from '@expo/vector-icons';
 import CityHeader from '../../cities/components/CityHeader';
+import ChoiceGrid from '../../../shared/components/ChoiceGrid';
 import PageIntro from '../../../shared/components/PageIntro';
 import RaisedPressable from '../../../shared/components/RaisedPressable';
 import Toast from '../../../shared/components/Toast';
@@ -198,7 +199,7 @@ export default function SuggestPlaceScreen({ navigation, route }) {
 
             <View style={styles.field}>
               <Text style={[styles.label, { color: theme.text, fontFamily: theme.fonts.heading }]}>Категорія *</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryGrid}>
+              <ChoiceGrid inset={false}>
                 {CATEGORIES.map((item) => {
                   const isSelected = category === item.id;
                   return (
@@ -224,7 +225,7 @@ export default function SuggestPlaceScreen({ navigation, route }) {
                     </RaisedPressable>
                   );
                 })}
-              </ScrollView>
+              </ChoiceGrid>
               {errors.category && <Text style={[styles.error, { color: theme.red, fontFamily: theme.fonts.body }]}>{errors.category}</Text>}
 
             </View>
@@ -301,9 +302,8 @@ const styles = StyleSheet.create({
   label: { fontSize: 17, marginBottom: 8 },
   input: { borderWidth: 2, minHeight: 48, paddingHorizontal: 12, paddingVertical: 12, fontSize: 16 },
   multilineInput: { minHeight: 160 },
-  categoryGrid: { gap: 12, paddingRight: 4, paddingBottom: 5 },
-  categoryOption: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  categoryText: { fontSize: 17 },
+  categoryOption: { flexDirection: 'row', flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 48, paddingHorizontal: 6, paddingVertical: 8, borderWidth: 2 },
+  categoryText: { fontSize: 16, lineHeight: 20, textAlign: 'center', flexShrink: 1 },
   submitButton: { minHeight: 48, marginTop: 4, marginRight: 3, paddingHorizontal: 12 },
   submitText: { fontSize: 18 },
 });

@@ -5,16 +5,16 @@ import AppContext from '../../../core/context/AppContext';
 
 export default function CityLabel({ city, expanded }) {
   const { theme } = useContext(AppContext);
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const compact = (width < 480 && city?.length > 12) || (width < 395 && city?.length > 6);
-  const showPin = expanded || width >= 370;
+  const showPin = expanded || width >= (compact ? 410 : 370) * Math.max(1, fontScale || 1);
 
   return (
     <View style={styles.row}>
       {showPin && <View style={[styles.pin, { backgroundColor: theme.accent, borderColor: theme.border }]}>
         <MaterialCommunityIcons name="map-marker" size={28} color={theme.onAccent} />
       </View>}
-      <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.name, compact && styles.compact, { color: theme.text, fontFamily: theme.fonts.heading }]}>
+      <Text style={[styles.name, compact && styles.compact, { color: theme.text, fontFamily: theme.fonts.heading }]}>
         {city?.toLocaleUpperCase('uk-UA')}
       </Text>
       <MaterialCommunityIcons name={expanded ? 'chevron-up' : 'chevron-down'} size={26} color={theme.text} />
@@ -23,7 +23,7 @@ export default function CityLabel({ city, expanded }) {
 }
 
 const styles = StyleSheet.create({
-  row: { height: 44, flexDirection: 'row', alignItems: 'center', paddingRight: 8 },
+  row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', paddingRight: 8 },
   pin: { width: 40, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', borderRightWidth: 2 },
   compact: { fontSize: 15, lineHeight: 18, marginHorizontal: 5 },
   name: { flex: 1, minWidth: 0, marginHorizontal: 8, fontSize: 20, lineHeight: 24, includeFontPadding: false },

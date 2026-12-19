@@ -19,6 +19,7 @@ import {
   submitFeedback, createSubmissionId,
 } from '../services/feedbackService';
 
+import ChoiceGrid from '../../../shared/components/ChoiceGrid';
 import PageIntro from '../../../shared/components/PageIntro';
 import Toast from '../../../shared/components/Toast';
 import { validateFeedback } from '../validation/feedbackValidation';
@@ -149,7 +150,7 @@ export default function FeedbackScreen({ navigation }) {
             <View style={styles.form}>
               <View style={styles.topicField}>
                 <Text style={[styles.label, styles.topicLabel, { color: theme.text, fontFamily: theme.fonts.heading }]}>Тема</Text>
-                <ScrollView horizontal style={styles.topicsScroll} contentContainerStyle={styles.topics} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" accessibilityRole="radiogroup" accessibilityLabel="Тема звернення">
+                <ChoiceGrid accessibilityRole="radiogroup" accessibilityLabel="Тема звернення">
                   {TOPICS.map((item) => {
                     const selected = topic === item.id;
                     const color = selected ? theme.card : theme.text;
@@ -177,7 +178,7 @@ export default function FeedbackScreen({ navigation }) {
                       </Pressable>
                     );
                   })}
-                </ScrollView>
+                </ChoiceGrid>
               </View>
               {detailFields.map((field, index) => (
                 <View key={field.name} style={styles.field}>
@@ -233,7 +234,7 @@ export default function FeedbackScreen({ navigation }) {
                         }}
                         style={styles.starButton}
                       >
-                        <MaterialCommunityIcons name="star" size={starSize} color={value <= rating ? theme.accent : theme.ratingEmpty} style={{ lineHeight: starSize, includeFontPadding: false }} />
+                        <MaterialCommunityIcons name="star" size={starSize} color={value <= rating ? theme.ratingFilled ?? theme.accent : theme.ratingEmpty} style={{ lineHeight: starSize, includeFontPadding: false }} />
                       </Pressable>
                     ))}
                   </View>
@@ -330,18 +331,16 @@ const styles = StyleSheet.create({
   field: { gap: 6, marginHorizontal: 20 },
   topicField: { gap: 6 },
   topicLabel: { marginHorizontal: 20 },
-  topicsScroll: { flexGrow: 0, flexShrink: 0 },
-  topics: { paddingHorizontal: 20, gap: 12, paddingBottom: 4 },
-  topic: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderWidth: 2 },
-  topicText: { fontSize: 17 },
-  stars: { width: '70%', alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  topic: { flexDirection: 'row', flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 48, paddingHorizontal: 6, paddingVertical: 8, borderWidth: 2 },
+  topicText: { fontSize: 16, lineHeight: 20, textAlign: 'center', flexShrink: 1 },
+  stars: { width: '100%', maxWidth: 252, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8 },
   starButton: { flex: 1, minWidth: 0, minHeight: 44, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 17, lineHeight: 22 },
   input: { borderWidth: 2, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, lineHeight: 22, minHeight: 48, ...Platform.select({ web: { outlineStyle: 'none', borderRadius: 0 } }) },
   messageInput: { minHeight: 168 },
   messageLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   counter: { fontSize: 12, lineHeight: 18 },
-  submitButton: { marginHorizontal: 20, minHeight: 48, borderWidth: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 },
+  submitButton: { marginLeft: 20, marginRight: 23, minHeight: 48, borderWidth: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 },
   submitText: { fontSize: 19, lineHeight: 24 },
   chooseCity: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   chooseCityText: { fontSize: 17 },

@@ -141,7 +141,7 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
                   accessibilityState={{ disabled: saving }}
                   style={({ pressed }) => [styles.option, { borderColor: theme.border, backgroundColor: pressed ? theme.pressed : theme.card }]}
                 >
-                  <Text numberOfLines={1} style={[styles.optionName, { color: theme.text, fontFamily: theme.fonts.heading }]}>{name}</Text>
+                  <Text style={[styles.optionName, { color: theme.text, fontFamily: theme.fonts.heading }]}>{name}</Text>
                   <MaterialCommunityIcons name="map-marker-outline" size={28} color={theme.text} />
                 </Pressable>
               );
@@ -159,7 +159,7 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
               transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
             }]}
           >
-            <Text numberOfLines={1} style={[styles.browseText, { color: theme.onRed, fontFamily: theme.fonts.heading }]}>Усі міста</Text>
+            <Text style={[styles.browseText, { color: theme.onRed, fontFamily: theme.fonts.heading }]}>Усі міста</Text>
             <MaterialCommunityIcons name="format-list-bulleted" size={24} color={theme.onRed} />
           </Pressable>
         </View>
@@ -184,6 +184,6 @@ const styles = StyleSheet.create({
   message: { fontSize: 14, lineHeight: 20 },
   retry: { alignSelf: 'flex-start', paddingVertical: 10 },
   retryText: { fontSize: 18 },
-  browse: { flexDirection: 'row', flexShrink: 0, alignItems: 'center', justifyContent: 'space-between', height: 44, borderWidth: 2, paddingHorizontal: 12, marginTop: 8 },
-  browseText: { fontSize: 20 },
+  browse: { flexDirection: 'row', flexShrink: 0, alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderWidth: 2, paddingHorizontal: 12, marginTop: 8 },
+  browseText: { flexShrink: 1, fontSize: 20 },
 });

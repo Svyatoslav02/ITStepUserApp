@@ -20,6 +20,7 @@ import {
 } from '../../../shared/components/StateViews';
 
 import FavoriteIcon from '../../favorites/components/FavoriteIcon';
+import CommunityReviews from '../components/CommunityReviews';
 import GoogleReviews from '../components/GoogleReviews';
 import StarRating from '../components/StarRating';
 import PlaceDistance from '../components/PlaceDistance';
@@ -41,7 +42,7 @@ const displayLines = (value) => {
 };
 
 export default function PlaceDetailsScreen({ navigation, route }) {
-  const { theme, selectedCity, savedPlacesByCity, setLikedPlaces, favoriteStorage, userLocation } = useContext(AppContext);
+  const { theme, reviewSummaries, selectedCity, savedPlacesByCity, setLikedPlaces, favoriteStorage, userLocation } = useContext(AppContext);
   const canLike = !favoriteStorage?.blocked;
   const { placeId } = route.params;
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
@@ -79,7 +80,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
       {isLoading ? <LoadingState message="Завантаження місця…" theme={theme} /> :
         error ? <ErrorState message="Не вдалося завантажити місце. Перевірте інтернет-з’єднання." onRetry={retry} theme={theme} /> :
           !place ? <EmptyState message="Це місце більше недоступне." theme={theme} /> :
-            <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
                 <View style={styles.photoArea}>
                   {photo && failedPhoto !== photo ? <Image source={{ uri: photo }} style={styles.photo} onError={() => setFailedPhoto(photo)} /> :
@@ -106,7 +107,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                     </Text>
                   ) : null}
                   <View style={styles.heading}>
-                    <StarRating rating={place.rating} theme={theme} />
+                    <StarRating rating={(reviewSummaries?.[city]?.[place.id] ?? place.community)?.rating ?? place.rating} theme={theme} />
                     <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{place.name || 'Місце без назви'}</Text>
                   </View>
                   {place.summary && place.summary !== place.description ? (
@@ -161,6 +162,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                   {(place.photos || []).filter((item) => item && item !== photo).map((item, index) => <Image key={index} source={{ uri: item }} style={styles.extraPhoto} />)}
                 </View>
               </View>
+              {place.community && <CommunityReviews key={`reviews:${city}:${place.id}`} city={city} id={place.id} theme={theme} />}
               <GoogleReviews key={`${city}:${place.id}`} city={city} place={place} theme={theme} />
             </ScrollView>}
       {planPicker}
@@ -188,7 +190,7 @@ const styles = StyleSheet.create({
   address: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   addressText: { flex: 1, fontSize: 14, lineHeight: 20 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingRight: 3, paddingBottom: 3 },
-  button: { flex: 1, minWidth: 140, minHeight: 48, borderWidth: 2, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  button: { flex: 1, minWidth: 132, minHeight: 48, borderWidth: 2, paddingHorizontal: 6, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   buttonText: { fontSize: 16, flexShrink: 1, textAlign: 'center' },
   link: { textDecorationLine: 'underline', paddingVertical: 6 },
   info: { borderTopWidth: 2, paddingTop: 12, gap: 6 },

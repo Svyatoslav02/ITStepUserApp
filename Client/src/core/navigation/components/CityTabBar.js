@@ -17,7 +17,7 @@ export default function CityTabBar({ state, descriptors, navigation }) {
   const { theme } = useContext(AppContext);
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
-  const showLabels = width >= 360 && fontScale <= 1.25;
+  const showLabels = width >= 320 && fontScale <= (width < 360 ? 1.1 : 1.25);
 
   return (
     <View style={[styles.bar, { backgroundColor: theme.bg, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 6) }]}>
@@ -51,7 +51,7 @@ export default function CityTabBar({ state, descriptors, navigation }) {
                 isPlan && { backgroundColor: selected ? theme.red : theme.text },
               ]}>
                 <MaterialCommunityIcons name={ICONS[route.name]} size={27} color={iconColor} />
-                {showLabels ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.label, { color, fontFamily: theme.fonts.heading }]}>
+                {showLabels ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.label, width < 360 && styles.compactLabel, { color, fontFamily: theme.fonts.heading }]}>
                   {options.title.toLocaleUpperCase('uk-UA')}
                 </Text> : null}
               </View>
@@ -70,5 +70,6 @@ const styles = StyleSheet.create({
   button: { alignItems: 'center', justifyContent: 'center', paddingVertical: 4 },
   standardButton: { width: '100%', maxWidth: 66, height: 56 },
   planButton: { width: '100%', maxWidth: 64, height: 60 },
+  compactLabel: { fontSize: 11 },
   label: { fontSize: 12, lineHeight: 16, marginTop: 2, includeFontPadding: false },
 });

@@ -18,11 +18,11 @@ export default function StarRating({ rating, theme }) {
         const clipId = `rating-half-${id}-${index}`;
         return (
           <Svg key={index} width={SIZE} height={SIZE} viewBox="0 0 512 512">
-            <Path d={STAR} fill={remaining >= 1 ? theme.accent : theme.ratingEmpty} />
+            <Path d={STAR} fill={remaining >= 1 ? theme.ratingFilled ?? theme.accent : theme.ratingEmpty} />
             {remaining === 0.5 ? (
               <>
                 <Defs><ClipPath id={clipId}><Rect x={0} y={0} width={256} height={512} /></ClipPath></Defs>
-                <Path d={STAR} fill={theme.accent} clipPath={`url(#${clipId})`} />
+                <Path d={STAR} fill={theme.ratingFilled ?? theme.accent} clipPath={`url(#${clipId})`} />
               </>
             ) : null}
           </Svg>

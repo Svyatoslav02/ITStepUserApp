@@ -41,9 +41,6 @@ function CityOption({ city, onSelect, disabled, isSelecting, fontSize, theme }) 
       }}
     >
       <Text
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.75}
         style={[cityStyles.cityName, { color: theme.text, fontFamily: theme.fonts.heading, fontSize }]}
       >
         {city.toLocaleUpperCase('uk-UA')}

@@ -1,23 +1,4 @@
-import { getApiBaseUrl } from '../../../shared/api/apiConfig';
-
-async function request(path, params = {}) {
-  const query = Object.entries(params)
-    .filter(([, value]) => value !== undefined && value !== null)
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-    .join('&');
-  const url = `${getApiBaseUrl()}/${path}${query ? `?${query}` : ''}`;
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
-  try {
-    const response = await fetch(url, { signal: controller.signal });
-    const body = await response.json();
-    if (!response.ok) throw new Error(body?.error || 'Не вдалося завантажити дані.');
-    return body;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
+import request from '../../../shared/api/request';
 
 function normalizePlace(place, categoryOverride) {
   return {

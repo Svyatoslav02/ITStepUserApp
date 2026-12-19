@@ -187,7 +187,7 @@ export default function DayPlansScreen({
           <View style={styles.planInfo}>
             <Text style={[styles.planTitle, {
               color: theme.text
-            }]} numberOfLines={2}>
+            }]}>
               {plan.title}
             </Text>
 

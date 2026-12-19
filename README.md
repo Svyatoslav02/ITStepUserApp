@@ -81,13 +81,21 @@ The admin panel is at `http://127.0.0.1:8000/admin/`; the public catalog API is 
 
 ### City guides and appearance
 
-After pulling the updated catalog, run `python manage.py seed_city_data` from `server/` and reload the app. It refreshes the managed places, lodging, history and event data. The picker includes Ivano-Frankivsk, Kyiv, Lviv, Odesa and Chernivtsi. City and theme selections are local to each device. The header sun or moon switches the palette. The initial choice follows the system.
+After pulling the updated catalog, run `python manage.py migrate` and `python manage.py seed_city_data` from `server/` and reload the app. It refreshes the managed places, lodging, history and event data. The picker includes Ivano-Frankivsk, Kyiv, Lviv, Odesa and Chernivtsi. City and theme selections are local to each device. The header sun or moon switches the palette. The initial choice follows the system.
 
-New place entries link to their photo sources on the [Kyiv](https://guide.kyivcity.gov.ua/places), [Visit Kyiv](https://visitkyiv.com/uk/), [Lviv](https://lviv.travel/ua/places), [Odesa](https://odesa365.omr.gov.ua/locations/map) and [Chernivtsi](https://travel.chernivtsi.ua/map) tourism portals and the [Odesa Opera](https://operahouse.od.ua/). Event dates come from the linked programs. The app hides expired events, so refresh the seed for later dates.
+Ivano-Frankivsk listings include material from the [city tourist portal](https://iftravel.com.ua/places/what-to-see/), [Ivano-Frankivsk Atlas](https://ivanofrankivskatlas.com/uk/mistsia/), [city parks service](https://recreation.if.ua/) and [IFCity calendar](https://www.ifcity.if.ua/events/2027-01/). Details link to individual sources. Photos load over the network. Check opening hours with venues before a visit.
+
+Other new place entries link to their photo sources on the [Kyiv](https://guide.kyivcity.gov.ua/places), [Visit Kyiv](https://visitkyiv.com/uk/), [Lviv](https://lviv.travel/ua/places), [Odesa](https://odesa365.omr.gov.ua/locations/map) and [Chernivtsi](https://travel.chernivtsi.ua/map) tourism portals and the [Odesa Opera](https://operahouse.od.ua/). Event dates come from the linked programs. The app hides expired events, so refresh the seed for later dates.
+
+### Reviews in the app
+
+Apply the Django migrations before opening a place or a hotel. Use **Написати відгук** to give it 1–5 stars and leave a comment. The name is optional. Everyone using the same Django database sees published comments. Catalog cards show the average, count and most recent excerpt. The full text appears on the details screen. Running the seed again preserves reviews for entries with the same city, type and ID.
+
+The guest endpoint `/api/community-reviews/?city=Київ&id=201` supports GET (including an optional `offset`), POST (publish or edit) and DELETE (remove your review). The client saves a random per-entry edit key locally before the first write. Only its digest is kept in Django. Clearing app data or changing browsers loses editing access. There is no account recovery or guarantee of one review per person. Staff can remove reviews in Django admin. Use HTTPS outside local development.
 
 ### Google Maps reviews
 
-The place screen always offers a Google Maps link. To display reviews inside the app, configure a server key for [Places API (New)](https://developers.google.com/maps/documentation/places/web-service/get-api-key). Check [billing and quotas](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing) before enabling it. Restrict the key to that API and, where supported, your server's egress IPs. Set `GOOGLE_PLACES_API_KEY` in the ignored `server/.env`, then restart Django and reopen the place. Keep this key out of Expo and Git.
+The place screen always offers a Google Maps link. To also display reviews from Google inside the app, configure a server key for [Places API (New)](https://developers.google.com/maps/documentation/places/web-service/get-api-key). Check [billing and quotas](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing) before enabling it. Restrict the key to that API and, where supported, your server's egress IPs. Set `GOOGLE_PLACES_API_KEY` in the ignored `server/.env`, then restart Django and reopen the place. Keep this key out of Expo and Git.
 
 The client calls `GET /api/place-reviews/?city=Одеса&id=401` only when someone requests reviews. The server uses a verified `googlePlaceId` from the entry's extra fields when available. Otherwise it searches by name and address and checks the result against the catalog coordinates. Uncertain matches use the Maps link. The endpoint limits requests to 30 per minute per Django cache instance. Set provider-side quotas for the deployment.
 

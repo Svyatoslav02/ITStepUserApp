@@ -2,6 +2,7 @@ import React, { memo } from 'react';
 import { View, Text, ScrollView, Image, StyleSheet } from 'react-native';
 import { Feather as Icon } from '@expo/vector-icons';
 import { openExternalLink } from '../../../shared/utils/placeActions';
+import ChoiceGrid from '../../../shared/components/ChoiceGrid';
 import PageIntro from '../../../shared/components/PageIntro';
 import RaisedPressable from '../../../shared/components/RaisedPressable';
 import { EmptyState } from '../../../shared/components/StateViews';
@@ -61,7 +62,7 @@ const EventsScreen = memo(({ events, theme, t, selectedFilter, onFilterChange })
       <View style={s.intro}>
         <PageIntro title="ПОДІЇ МІСТА" description="Концерти, виставки й вистави. Оберіть, куди піти під час подорожі." theme={theme} />
       </View>
-      {filters.length > 0 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filtersContent}>
+      {filters.length > 0 ? <ChoiceGrid>
         {[null, ...filters].map(filter => {
           const active = (selectedFilter || null) === filter;
           return <RaisedPressable
@@ -79,7 +80,7 @@ const EventsScreen = memo(({ events, theme, t, selectedFilter, onFilterChange })
             </Text>
           </RaisedPressable>;
         })}
-      </ScrollView> : null}
+      </ChoiceGrid> : null}
       <View style={s.listHeader}>
         <Text style={[s.listTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>НАЙБЛИЖЧІ ПОДІЇ</Text>
         <Text style={[s.count, { color: theme.text2, fontFamily: theme.fonts.heading }]}>Подій: {filteredEvents.length}</Text>
@@ -94,9 +95,8 @@ const EventsScreen = memo(({ events, theme, t, selectedFilter, onFilterChange })
 const s = StyleSheet.create({
   section: { flexGrow: 1, paddingBottom: 32 },
   intro: { marginHorizontal: 20, marginBottom: 24 },
-  filtersContent: { paddingHorizontal: 20, paddingBottom: 5, gap: 12 },
-  filter: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  filterText: { fontSize: 17 },
+  filter: { flexDirection: 'row', flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 48, paddingHorizontal: 6, paddingVertical: 8, borderWidth: 2 },
+  filterText: { fontSize: 16, lineHeight: 20, textAlign: 'center', flexShrink: 1 },
   listHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginHorizontal: 20, marginTop: 24, marginBottom: 16 },
   listTitle: { fontSize: 24 },
   count: { fontSize: 14 },

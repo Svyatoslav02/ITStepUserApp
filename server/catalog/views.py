@@ -1,6 +1,9 @@
 from django.http import Http404, JsonResponse
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_http_methods
+
+from . import community_reviews
 
 from .google_places import ReviewsUnavailable, fetch_reviews, reviews_enabled, within_request_limit
 from .models import Category, City, HistoryEntry, Hotel, Place
@@ -36,6 +39,7 @@ def _entry_payload(entry, hotel=False):
         "description": entry.description,
         "rating": float(entry.rating) if entry.rating is not None else None,
         "reviewCount": entry.review_count,
+        "community": community_reviews.summary(entry),
         "googleReviewsEnabled": reviews_enabled(entry),
         "address": entry.address,
         "coordinates": entry.coordinates,
@@ -80,7 +84,7 @@ def places(request):
     city = _city(request)
     if city is None:
         return JsonResponse({"error": "Потрібно вказати місто."}, status=400)
-    return JsonResponse([_entry_payload(item) for item in Place.objects.filter(city=city)], safe=False)
+    return JsonResponse([_entry_payload(item) for item in community_reviews.with_reviews(Place.objects.filter(city=city))], safe=False)
 
 
 @require_GET
@@ -88,7 +92,7 @@ def hotels(request):
     city = _city(request)
     if city is None:
         return JsonResponse({"error": "Потрібно вказати місто."}, status=400)
-    return JsonResponse([_entry_payload(item, hotel=True) for item in Hotel.objects.filter(city=city)], safe=False)
+    return JsonResponse([_entry_payload(item, hotel=True) for item in community_reviews.with_reviews(Hotel.objects.filter(city=city))], safe=False)
 
 
 def _find_entry(request):
@@ -97,7 +101,8 @@ def _find_entry(request):
     if city is None or not raw_id.isascii() or not raw_id.isdigit() or len(raw_id) > 10:
         raise ValueError
     for model in (Place, Hotel):
-        entry = model.objects.filter(city=city, legacy_id=int(raw_id)).first()
+        entries = model.objects.filter(city=city, legacy_id=int(raw_id))
+        entry = community_reviews.with_reviews(entries).first()
         if entry:
             return entry
     return None
@@ -112,6 +117,20 @@ def place(request):
     if entry is None:
         return JsonResponse(None, safe=False)
     return JsonResponse(_entry_payload(entry, hotel=isinstance(entry, Hotel)))
+
+
+# No cookies or session authentication. Only the per-entry bearer key can edit a review.
+@csrf_exempt
+@never_cache
+@require_http_methods(["GET", "POST", "DELETE"])
+def guest_reviews(request):
+    try:
+        entry = _find_entry(request)
+    except ValueError:
+        return JsonResponse({"error": "Вкажіть місто та місце."}, status=400)
+    if entry is None:
+        return JsonResponse({"error": "Місце не знайдено."}, status=404)
+    return community_reviews.respond(request, entry)
 
 
 @never_cache

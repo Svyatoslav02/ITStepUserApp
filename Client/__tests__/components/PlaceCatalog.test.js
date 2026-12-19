@@ -72,6 +72,23 @@ test('saved cards show the preview and place details add the full text', () => {
   expect(screen.getByText(place.description)).toBeTruthy();
 });
 
+test('saved cards show community reviews only for their city and update after deletion', () => {
+  const place = { id: 1, name: 'Ратуша', community: { count: 1, rating: 4, preview: 'Новий відгук' } };
+  const list = (reviewSummaries) => (
+    <AppContext.Provider value={{ reviewSummaries }}>
+      <FavoritesScreen places={[place]} categories={[]} city="Чернівці" theme={theme}
+        dayPlanKeys={new Set()} likedPlaces={new Set([1])} onPlacePress={jest.fn()} />
+    </AppContext.Provider>
+  );
+  const empty = { 1: { count: 0, rating: null, preview: null } };
+  const view = render(list({ Київ: empty }));
+  expect(screen.getByText('4 / 5 · 1 відгук')).toBeTruthy();
+  expect(screen.getByText('«Новий відгук»')).toBeTruthy();
+  view.rerender(list({ Чернівці: empty }));
+  expect(screen.queryByText('«Новий відгук»')).toBeNull();
+  expect(screen.queryByLabelText('Оцінка 4 з 5')).toBeNull();
+});
+
 test('details do not repeat a description supplied as the preview', () => {
   openDetails({ summary: 'Камерна сцена.', description: 'Камерна сцена.' });
   expect(screen.getAllByText('Камерна сцена.')).toHaveLength(1);

@@ -1,6 +1,6 @@
 process.env.EXPO_PUBLIC_CITY_API_URL = 'http://localhost:8000/api';
 
-const { getCities, getCityHistory, getPlace, getPlaces } = require('../../src/features/cities/services/cityService');
+const { getCities, getCityHistory, getPlace, getPlaceReviews, getPlaces } = require('../../src/features/cities/services/cityService');
 
 const place = { id: 1, name: 'Кафе', category: 'food' };
 const hotel = { id: 2, title: 'Готель', image: 'hotel.jpg', reviews: ['good'] };
@@ -22,6 +22,15 @@ beforeEach(() => {
     if (request.pathname.endsWith('/history/')) return response([{ title: 'Історія' }]);
     return response({ error: 'Not found' }, false);
   });
+});
+
+test('loads reviews only by catalog city and ID', async () => {
+  const details = { ratingCount: 1, reviews: [] };
+  global.fetch.mockResolvedValueOnce(response({ place: details }));
+  await expect(getPlaceReviews('Київ', 201)).resolves.toEqual(details);
+  const request = new URL(global.fetch.mock.calls[0][0]);
+  expect(request.pathname).toBe('/api/place-reviews/');
+  expect(Object.fromEntries(request.searchParams)).toEqual({ city: 'Київ', id: '201' });
 });
 
 test('lists available cities from the API', async () => {

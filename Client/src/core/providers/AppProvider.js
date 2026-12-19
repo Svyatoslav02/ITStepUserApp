@@ -5,13 +5,13 @@ import React, {
   useState,
 } from 'react';
 
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useColorScheme, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import AppContext from '../context/AppContext';
 import useStoredCollection from '../../shared/storage/useStoredCollection';
-import lightTheme from '../../shared/theme/theme';
+import lightTheme, { darkTheme } from '../../shared/theme/theme';
 
 import useUserLocation from '../../features/location/hooks/useUserLocation';
 import useDayPlans from '../../features/dayPlans/hooks/useDayPlans';
@@ -25,6 +25,7 @@ import {
 
 import { LoadingState } from '../../shared/components/StateViews';
 
+const THEME_KEY = '@ITStepUserApp:theme:v1';
 const SELECTED_CITY_KEY = 'selectedCity';
 const DEFAULT_CITY = 'Івано-Франківськ';
 
@@ -131,17 +132,40 @@ export default function AppProvider({ children }) {
     setSelectedCityState(city);
   }, []);
 
+  const systemTheme = useColorScheme();
+  const [preference, setPreference] = useState(undefined);
+  const [savingTheme, setSavingTheme] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(THEME_KEY)
+      .then((value) => {
+        if (active) setPreference(value === 'dark' || value === 'light' ? value : null);
+      })
+      .catch(() => {
+        if (active) setPreference(null);
+      });
+    return () => { active = false; };
+  }, []);
+
+  const palette = (preference ?? systemTheme) === 'dark' ? darkTheme : lightTheme;
+  const toggleTheme = useCallback(async () => {
+    if (savingTheme) return;
+    const next = palette.dark ? 'light' : 'dark';
+    setPreference(next);
+    setSavingTheme(true);
+    try {
+      await AsyncStorage.setItem(THEME_KEY, next);
+    } catch {
+      // The selected theme still works for the current session.
+    } finally {
+      setSavingTheme(false);
+    }
+  }, [palette, savingTheme]);
+
   const theme = useMemo(
-    () => fontsLoaded
-      ? lightTheme
-      : {
-          ...lightTheme,
-          fonts: {
-            heading: undefined,
-            body: undefined,
-          },
-        },
-    [fontsLoaded]
+    () => fontsLoaded ? palette : { ...palette, fonts: {} },
+    [fontsLoaded, palette]
   );
 
   const contextValue = useMemo(() => ({
@@ -166,6 +190,7 @@ export default function AppProvider({ children }) {
     setSelectedCity,
 
     theme,
+    toggleTheme,
   }), [
     likedPlaces,
     savedPlacesByCity,
@@ -183,9 +208,11 @@ export default function AppProvider({ children }) {
     selectedCity,
     setSelectedCity,
     theme,
+    toggleTheme,
   ]);
 
   const isAppReady =
+    preference !== undefined &&
     isCityReady &&
     isSavedPlacesReady &&
     isDayPlanReady &&

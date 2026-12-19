@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { Image, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AppContext from '../../../core/context/AppContext';
@@ -20,6 +20,7 @@ import {
 } from '../../../shared/components/StateViews';
 
 import FavoriteIcon from '../../favorites/components/FavoriteIcon';
+import GoogleReviews from '../components/GoogleReviews';
 import StarRating from '../components/StarRating';
 import PlaceDistance from '../components/PlaceDistance';
 
@@ -46,13 +47,10 @@ export default function PlaceDetailsScreen({ navigation, route }) {
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
   const { place, isLoading, error, retry } = usePlace(city, placeId, 'uk');
   const [failedPhoto, setFailedPhoto] = useState(null);
-  const [failedAvatars, setFailedAvatars] = useState([]);
   const { dayPlanKeys, openPlanPicker, planPicker } = usePlacePlans(navigation, city);
   const isInDayPlan = dayPlanKeys.has(getDayPlanStopKey(city, placeId));
   const liked = place ? (savedPlacesByCity?.[city] || []).includes(place.id) : false;
   const photo = place?.photos?.find(Boolean) || place?.image;
-  const reviews = Array.isArray(place?.reviews) ? place.reviews.filter((review) => review && typeof review === 'object') : [];
-  const reviewCount = Math.max(place?.reviewCount || 0, reviews.length);
   const buttonStyle = (pressed, background, shadow = theme.border) => [
     styles.button, {
       backgroundColor: background, borderColor: theme.border,
@@ -68,15 +66,15 @@ export default function PlaceDetailsScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
+
       <CityHeader city={city} navigation={navigation} />
       <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Повернутися назад" style={({ pressed }) => [styles.back, {
         backgroundColor: theme.text, borderColor: theme.border,
         boxShadow: pressed ? '0px 0px 0px transparent' : `3px 3px 0px ${theme.red}`,
         transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
       }]}>
-        <Icon name="arrow-left" size={21} color="#FFFFFF" />
-        <Text style={[styles.backText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>Назад</Text>
+        <Icon name="arrow-left" size={21} color={theme.card} />
+        <Text style={[styles.backText, { color: theme.card, fontFamily: theme.fonts.heading }]}>Назад</Text>
       </Pressable>
       {isLoading ? <LoadingState message="Завантаження місця…" theme={theme} /> :
         error ? <ErrorState message="Не вдалося завантажити місце. Перевірте інтернет-з’єднання." onRetry={retry} theme={theme} /> :
@@ -101,10 +99,19 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                   </Pressable>
                 </View>
                 <View style={styles.cardContent}>
+                  {place.imageCredit && place.imageSource?.startsWith('https://') && photo && failedPhoto !== photo ? (
+                    <Text accessibilityRole="link" onPress={() => openExternalLink(place.imageSource)}
+                      style={[styles.credit, { color: theme.text2, fontFamily: theme.fonts.body }]}>
+                      Фото · {place.imageCredit}
+                    </Text>
+                  ) : null}
                   <View style={styles.heading}>
                     <StarRating rating={place.rating} theme={theme} />
                     <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{place.name || 'Місце без назви'}</Text>
                   </View>
+                  {place.summary && place.summary !== place.description ? (
+                    <Text style={[styles.intro, { color: theme.text, fontFamily: theme.fonts.body }]}>{place.summary}</Text>
+                  ) : null}
                   {place.description ? <Text style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.description}</Text> : null}
                   {place.address ? <View style={styles.address}>
                     <Icon name="map-marker-outline" size={19} color={theme.red} />
@@ -122,8 +129,8 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                         !openPlanPicker && styles.disabled,
                       ]}
                     >
-                      <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color="#FFFFFF" />
-                      <Text style={[styles.buttonText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
+                      <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color={isInDayPlan ? theme.card : theme.onRed} />
+                      <Text style={[styles.buttonText, { color: isInDayPlan ? theme.card : theme.onRed, fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
                     </Pressable>
                     <Pressable onPress={() => openPlaceInMaps(place, city)} accessibilityRole="button" style={({ pressed }) => buttonStyle(pressed, theme.card)}>
                       <Icon name="map-marker-outline" size={20} color={theme.text} /><Text style={[styles.buttonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Google Maps</Text>
@@ -154,29 +161,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                   {(place.photos || []).filter((item) => item && item !== photo).map((item, index) => <Image key={index} source={{ uri: item }} style={styles.extraPhoto} />)}
                 </View>
               </View>
-              {reviewCount > 0 && <View style={styles.reviews}>
-                <View style={styles.reviewsHeading}>
-                  <Text style={[styles.reviewsTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>ВІДГУКИ</Text>
-                  <Text style={[styles.reviewNote, { color: theme.text2, fontFamily: theme.fonts.body }]}>Відгуків: {reviewCount}</Text>
-                </View>
-                {reviews.map((review, index) => {
-                  const author = review.author || review.name || 'Гість';
-                  const text = review.text || review.comment;
-                  return <View key={review.id || index} style={[styles.reviewCard, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
-                    <View style={styles.reviewHeader}>
-                      <View style={[styles.avatar, { backgroundColor: theme.bg, borderColor: theme.border }]}>
-                        {review.avatar && !failedAvatars.includes(review.avatar) ? <Image source={{ uri: review.avatar }} style={styles.avatarImage} onError={() => setFailedAvatars((current) => [...current, review.avatar])} /> :
-                          <Text style={[styles.avatarText, { color: theme.text, fontFamily: theme.fonts.heading }]}>{String(author).trim().charAt(0).toLocaleUpperCase('uk-UA')}</Text>}
-                      </View>
-                      <View style={styles.reviewAuthor}>
-                        <Text style={[styles.reviewName, { color: theme.text, fontFamily: theme.fonts.heading }]}>{author}</Text>
-                        <StarRating rating={review.rating} theme={theme} />
-                      </View>
-                    </View>
-                    {typeof text === 'string' && text.trim() ? <Text style={[styles.reviewText, { color: theme.text2, fontFamily: theme.fonts.body }]}>«{text.trim()}»</Text> : null}
-                  </View>;
-                })}
-              </View>}
+              <GoogleReviews key={`${city}:${place.id}`} city={city} place={place} theme={theme} />
             </ScrollView>}
       {planPicker}
     </SafeAreaView>
@@ -198,6 +183,7 @@ const styles = StyleSheet.create({
   favorite: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   heading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
   title: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 180, fontSize: 24, lineHeight: 28 },
+  intro: { fontSize: 17, lineHeight: 24 },
   body: { fontSize: 15, lineHeight: 22 },
   address: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   addressText: { flex: 1, fontSize: 14, lineHeight: 20 },
@@ -208,16 +194,5 @@ const styles = StyleSheet.create({
   info: { borderTopWidth: 2, paddingTop: 12, gap: 6 },
   infoTitle: { fontSize: 20 },
   extraPhoto: { width: '100%', aspectRatio: 1.6 },
-  reviews: { marginTop: 28, gap: 16 },
-  reviewsHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  reviewsTitle: { fontSize: 24, lineHeight: 28 },
-  reviewNote: { fontSize: 13, lineHeight: 18 },
-  reviewCard: { borderWidth: 2, padding: 14, gap: 12 },
-  reviewHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  avatarImage: { width: '100%', height: '100%' },
-  avatarText: { fontSize: 20 },
-  reviewAuthor: { flex: 1, minWidth: 0, gap: 2 },
-  reviewName: { fontSize: 18, lineHeight: 22 },
-  reviewText: { fontSize: 15, lineHeight: 22, fontStyle: 'italic' },
+  credit: { fontSize: 13, lineHeight: 18, textDecorationLine: 'underline' },
 });

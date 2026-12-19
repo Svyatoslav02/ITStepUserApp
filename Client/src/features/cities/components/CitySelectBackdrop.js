@@ -9,7 +9,7 @@ export default function CitySelectBackdrop({ height, theme }) {
     <View aria-hidden style={[styles.backdrop, { height: imageHeight, backgroundColor: theme.bg }]}>
       <Image
         source={require('../../../../assets/city-selection-map.png')}
-        style={styles.image}
+        style={[styles.image, theme.dark && { opacity: 0.38 }]}
         resizeMode="cover"
       />
       <Svg width="100%" height={imageHeight} viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>

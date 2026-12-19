@@ -25,6 +25,15 @@ function showRoute(coordinates) {
   );
 }
 
+test('stops use catalog previews and fall back to the original description', async () => {
+  getPlace.mockResolvedValueOnce({ summary: 'Стежка біля озера.', description: 'Довга розповідь про парк.' })
+    .mockResolvedValueOnce({ description: 'Експозиція музею.' });
+  showRoute(end);
+  expect(await screen.findByText('Стежка біля озера.')).toBeTruthy();
+  expect(screen.queryByText('Довга розповідь про парк.')).toBeNull();
+  expect(screen.getByText('Експозиція музею.')).toBeTruthy();
+});
+
 test('a missing stop has no made-up distance', async () => {
   getPlace.mockResolvedValueOnce({ description: 'Опис парку' }).mockResolvedValueOnce(null);
   showRoute(null);

@@ -26,12 +26,12 @@ function getStatus(location) {
     };
   }
   if (location.locationStatus === 'loading') {
-    return { title: 'Визначаємо місцезнаходження…', detail: '', icon: 'map-pin' };
+    return { title: 'Шукаємо вас на карті…', detail: '', icon: 'map-pin' };
   }
   if (location.locationStatus === 'available' && location.coordinates) {
     return {
-      title: 'Місцезнаходження визначено',
-      detail: 'Тепер біля місць відображається приблизна відстань від вас.',
+      title: 'Локацію знайдено',
+      detail: 'У картках видно відстань від вас.',
       icon: 'check-circle',
     };
   }
@@ -79,8 +79,8 @@ export default function LocationPermissionCard({ location, theme }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', borderWidth: 2, marginHorizontal: 20, marginBottom: 24, padding: 10, gap: 12 },
-  statusRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  card: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', borderWidth: 2, marginHorizontal: 20, marginBottom: 24, padding: 10, gap: 12 },
+  statusRow: { flexGrow: 1, flexBasis: 150, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   copy: { flex: 1, minWidth: 0 },
   title: { fontSize: 17, lineHeight: 20 },
   detail: { fontSize: 13, lineHeight: 18, marginTop: 2 },

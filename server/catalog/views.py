@@ -1,6 +1,8 @@
 from django.http import Http404, JsonResponse
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from .google_places import ReviewsUnavailable, fetch_reviews, reviews_enabled, within_request_limit
 from .models import Category, City, HistoryEntry, Hotel, Place
 from .weather import current_weather
 
@@ -34,6 +36,7 @@ def _entry_payload(entry, hotel=False):
         "description": entry.description,
         "rating": float(entry.rating) if entry.rating is not None else None,
         "reviewCount": entry.review_count,
+        "googleReviewsEnabled": reviews_enabled(entry),
         "address": entry.address,
         "coordinates": entry.coordinates,
         "contacts": entry.contacts,
@@ -88,19 +91,46 @@ def hotels(request):
     return JsonResponse([_entry_payload(item, hotel=True) for item in Hotel.objects.filter(city=city)], safe=False)
 
 
-@require_GET
-def place(request):
+def _find_entry(request):
     city = _city(request)
     raw_id = request.GET.get("id", "")
-    if city is None or not raw_id.isdigit():
+    if city is None or not raw_id.isascii() or not raw_id.isdigit() or len(raw_id) > 10:
+        raise ValueError
+    for model in (Place, Hotel):
+        entry = model.objects.filter(city=city, legacy_id=int(raw_id)).first()
+        if entry:
+            return entry
+    return None
+
+
+@require_GET
+def place(request):
+    try:
+        entry = _find_entry(request)
+    except ValueError:
         return JsonResponse({"error": "Потрібно вказати місто та коректний ID місця."}, status=400)
-    place_item = Place.objects.filter(city=city, legacy_id=int(raw_id)).first()
-    if place_item is not None:
-        return JsonResponse(_entry_payload(place_item))
-    hotel_item = Hotel.objects.filter(city=city, legacy_id=int(raw_id)).first()
-    if hotel_item is not None:
-        return JsonResponse(_entry_payload(hotel_item, hotel=True))
-    return JsonResponse(None, safe=False)
+    if entry is None:
+        return JsonResponse(None, safe=False)
+    return JsonResponse(_entry_payload(entry, hotel=isinstance(entry, Hotel)))
+
+
+@never_cache
+@require_GET
+def place_reviews(request):
+    try:
+        entry = _find_entry(request)
+    except ValueError:
+        return JsonResponse({"error": "Потрібно вказати місто та коректний ID місця."}, status=400)
+    if entry is None:
+        return JsonResponse({"error": "Місце не знайдено."}, status=404)
+    if not reviews_enabled(entry):
+        return JsonResponse({"place": None})
+    if not within_request_limit():
+        return JsonResponse({"error": "Спробуйте ще раз за хвилину."}, status=429)
+    try:
+        return JsonResponse({"place": fetch_reviews(entry)})
+    except ReviewsUnavailable:
+        return JsonResponse({"error": "Відгуки тимчасово недоступні."}, status=503)
 
 
 @require_GET

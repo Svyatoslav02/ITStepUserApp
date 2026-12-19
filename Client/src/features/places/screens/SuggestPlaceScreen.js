@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -159,7 +158,7 @@ export default function SuggestPlaceScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
+
       <CityHeader city={selectedCity} navigation={navigation} showBack />
       <KeyboardAvoidingView
         style={styles.container}

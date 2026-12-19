@@ -15,16 +15,44 @@ class CatalogDataTests(TestCase):
         call_command("seed_city_data")
         call_command("seed_city_data")
 
+    def test_five_complete_city_guides_without_seeded_google_content(self):
+        cities = self.client.get("/api/cities/").json()
+        self.assertEqual([city["slug"] for city in cities], [
+            "ivano-frankivsk", "kyiv", "lviv", "odesa", "chernivtsi",
+        ])
+        categories = {item["id"] for item in self.catalog["categories"]} - {"hotels"}
+        for city in cities:
+            name = city["name"]
+            with self.subTest(city=name):
+                guide = self.catalog["cities"][name]
+                self.assertGreaterEqual(len(guide["places"]["uk"]), 20)
+                self.assertEqual({p["category"] for p in guide["places"]["uk"]}, categories)
+                self.assertGreaterEqual(len(guide["hotels"]["uk"]), 4)
+                history = self.client.get("/api/history/", {"city": name}).json()
+                self.assertGreaterEqual(len(history), 3)
+                self.assertTrue(all(h["image"] and h["imageSource"] and h["imageCredit"] for h in history))
+                content = self.client.get("/api/city-content/", {"city": name}).json()
+                self.assertGreaterEqual(len(content["events"]), 3)
+                self.assertCountEqual(
+                    [(event["id"], event["description"]) for event in content["events"]],
+                    [(event["id"], event["description"]) for event in guide["events"]["uk"]],
+                )
+                for event in content["events"]:
+                    self.assertTrue(event["description"].strip(), event["id"])
+                self.assertEqual(content["coordinates"], city["coordinates"])
+                for item in guide["places"]["uk"] + guide["hotels"]["uk"]:
+                    self.assertFalse(item.get("reviews"))
+                    self.assertIsNone(item["rating"])
+                    self.assertEqual(item["reviewCount"], 0)
+
     def test_every_location_can_be_listed_and_opened_after_reseeding(self):
         categories = {item["id"] for item in self.client.get("/api/categories/").json()}
         for city, source in self.catalog["cities"].items():
             seen = set()
             for section in ("places", "hotels"):
                 rows = self.client.get(f"/api/{section}/", {"city": city}).json()
-                self.assertCountEqual(
-                    [row["id"] for row in rows],
-                    [row["id"] for row in source[section]["uk"]],
-                )
+                records = {item["id"]: item for item in source[section]["uk"]}
+                self.assertCountEqual([row["id"] for row in rows], records.keys())
                 for row in rows:
                     with self.subTest(city=city, section=section, place_id=row["id"]):
                         self.assertNotIn(row["id"], seen)
@@ -32,8 +60,10 @@ class CatalogDataTests(TestCase):
                         self.assertIn(row["category"], categories)
                         if section == "hotels":
                             self.assertIn(row["accommodationType"], {"hotel", "motel", "hostel"})
-                        for field in ("name", "address", "description"):
+                        for field in ("name", "address", "summary", "description"):
                             self.assertTrue(row[field].strip(), field)
+                            self.assertEqual(row[field], records[row["id"]][field])
+                        self.assertNotEqual(row["summary"].strip(), row["description"].strip())
                         self.assertTrue(row["photos"])
                         for photo in row["photos"]:
                             url = urlsplit(photo)

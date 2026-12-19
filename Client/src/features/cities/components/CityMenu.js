@@ -31,7 +31,7 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
   const menuLeft = Math.max(20, Math.min(anchor.x, width - menuWidth - 20));
   const search = query.trim().toLocaleLowerCase('uk-UA');
   const options = cities.filter((name) => name !== city && name.toLocaleLowerCase('uk-UA').includes(search));
-  const listHeight = isLoading || error || options.length === 0 ? 88 : Math.min(options.length, 3) * 56 - 8;
+  const listHeight = isLoading || error || options.length === 0 ? 88 : Math.min(options.length, 4) * 56 - 8;
   const bodyHeight = Math.min(136 + listHeight + (saveError ? 40 : 0), Math.max(0, height - anchor.y - anchor.height - 16));
 
   useEffect(() => {
@@ -139,7 +139,7 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
                   accessibilityRole="button"
                   accessibilityLabel={name}
                   accessibilityState={{ disabled: saving }}
-                  style={({ pressed }) => [styles.option, { borderColor: theme.border, backgroundColor: pressed ? theme.accent : theme.card }]}
+                  style={({ pressed }) => [styles.option, { borderColor: theme.border, backgroundColor: pressed ? theme.pressed : theme.card }]}
                 >
                   <Text numberOfLines={1} style={[styles.optionName, { color: theme.text, fontFamily: theme.fonts.heading }]}>{name}</Text>
                   <MaterialCommunityIcons name="map-marker-outline" size={28} color={theme.text} />
@@ -159,8 +159,8 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
               transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }],
             }]}
           >
-            <Text numberOfLines={1} style={[styles.browseText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>Усі міста</Text>
-            <MaterialCommunityIcons name="format-list-bulleted" size={24} color="#FFFFFF" />
+            <Text numberOfLines={1} style={[styles.browseText, { color: theme.onRed, fontFamily: theme.fonts.heading }]}>Усі міста</Text>
+            <MaterialCommunityIcons name="format-list-bulleted" size={24} color={theme.onRed} />
           </Pressable>
         </View>
       </Animated.View>

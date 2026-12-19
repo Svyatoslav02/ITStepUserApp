@@ -11,6 +11,8 @@ SLUGS = {
     "Івано-Франківськ": "ivano-frankivsk",
     "Київ": "kyiv",
     "Львів": "lviv",
+    "Одеса": "odesa",
+    "Чернівці": "chernivtsi",
 }
 LOCATION_FIELDS = {
     "id", "name", "title", "category", "type", "description", "rating", "reviewCount",

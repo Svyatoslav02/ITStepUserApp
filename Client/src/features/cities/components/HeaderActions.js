@@ -18,9 +18,14 @@ function HeaderButton({ label, icon, onPress }) {
 }
 
 export default function HeaderActions({ navigation, showBack }) {
-  const { selectedCity } = useContext(AppContext);
+  const { selectedCity, theme, toggleTheme } = useContext(AppContext);
   return (
     <View style={styles.actions}>
+      <HeaderButton
+        label={theme.dark ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'}
+        icon={theme.dark ? 'white-balance-sunny' : 'weather-night'}
+        onPress={toggleTheme}
+      />
       {showBack ? (
         <HeaderButton label="Повернутися назад" icon="arrow-left" onPress={() => navigation.goBack()} />
       ) : (

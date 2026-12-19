@@ -30,6 +30,7 @@ export const getPlaceCategory = (place) => (
 
 const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, onPlacePress, onToggleLike, theme, city, userCoordinates }) => {
   const name = place.name || place.title || 'Місце без назви';
+  const preview = place.summary || place.description;
   const photo = place.photos?.find(Boolean) || place.image;
   const [failedPhoto, setFailedPhoto] = useState(null);
 
@@ -58,12 +59,16 @@ const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, 
         </Pressable>
       </View>
       <View style={s.cardContent}>
-        <Pressable onPress={() => onPlacePress(place)} accessibilityRole="button" accessibilityLabel={'Детальніше: ' + name} style={s.descriptionBlock}>
+        <Pressable onPress={() => onPlacePress(place)} accessibilityRole="button" accessibilityLabel={'Детальніше: ' + name} accessibilityHint={preview} style={s.descriptionBlock}>
           <View style={s.cardHeading}>
             <StarRating rating={place.rating} theme={theme} />
-            <Text numberOfLines={2} style={[s.placeName, placeTypography.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{name}</Text>
+            <Text style={[s.placeName, placeTypography.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{name}</Text>
           </View>
-          {place.description ? <Text numberOfLines={2} style={[placeTypography.description, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.description}</Text> : null}
+          {preview ? (
+            <Text numberOfLines={place.summary ? undefined : 3} style={[placeTypography.description, { color: theme.text2, fontFamily: theme.fonts.body }]}>
+              {preview}
+            </Text>
+          ) : null}
           {category || place.address ? (
             <View style={s.metadata}>
               {category ? (
@@ -72,11 +77,10 @@ const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, 
                   <Text style={[s.category, { color: theme.red, fontFamily: theme.fonts.heading }]}>{category.name}</Text>
                 </View>
               ) : null}
-              {category && place.address ? <View accessible={false} style={[s.metadataDivider, { backgroundColor: theme.text2 }]} /> : null}
               {place.address ? (
                 <View style={s.addressRow}>
                   <Icon name="map-marker-outline" size={18} color={theme.text2} />
-                  <Text numberOfLines={1} style={[s.address, placeTypography.address, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.address}</Text>
+                  <Text style={[s.address, placeTypography.address, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.address}</Text>
                 </View>
               ) : null}
             </View>
@@ -95,8 +99,8 @@ const PlaceCard = memo(({ place, category, liked, isInDayPlan, onToggleDayPlan, 
             accessibilityState={{ selected: isInDayPlan, disabled: !onToggleDayPlan }}
             style={({ pressed }) => [s.cardButton, { backgroundColor: isInDayPlan ? theme.text : theme.red }, raisedStyle(pressed, theme, isInDayPlan ? theme.red : theme.border), !onToggleDayPlan && s.disabled]}
           >
-            <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color="#FFFFFF" />
-            <Text style={[s.cardButtonText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
+            <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color={isInDayPlan ? theme.card : theme.onRed} />
+            <Text style={[s.cardButtonText, { color: isInDayPlan ? theme.card : theme.onRed, fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
           </Pressable>
         </View>
         <View style={s.cardFooter}>
@@ -138,7 +142,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
     <ScrollView style={[s.scroll, { backgroundColor: theme.bg }]} contentContainerStyle={s.section} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
       <View style={s.intro}>
         {city === 'Івано-Франківськ' ? <Image source={require('../../../../assets/ivano-frankivsk-silhouette.png')} style={[s.citySilhouette, { width: silhouetteWidth, height: silhouetteWidth * 989 / 1590 }]} resizeMode="contain" aria-hidden /> : null}
-        <PageIntro title={saved ? 'ОБРАНІ МІСЦЯ' : accommodation ? 'ЗНАЙДІТЬ НОЧІВЛЮ' : 'ВІДКРИВАЙТЕ МІСТО'} description={saved ? 'Усі збережені місця для вашої наступної подорожі.' : accommodation ? 'Оберіть місце для комфортного відпочинку під час подорожі.' : 'Знайдіть, де поїсти, прогулятися, зайнятися спортом чи відпочити.'} theme={theme} />
+        <PageIntro title={saved ? 'ОБРАНІ МІСЦЯ' : accommodation ? 'ДЕ ЗУПИНИТИСЯ' : 'ВІДКРИВАЙТЕ МІСТО'} description={saved ? 'Усі збережені місця для вашої наступної подорожі.' : accommodation ? 'Оберіть житло й подивіться на карті, що є поруч.' : 'Знайдіть, де поїсти, прогулятися, зайнятися спортом чи відпочити.'} theme={theme} />
       </View>
       {header}
       <View style={[s.search, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -166,13 +170,13 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
             accessibilityState={{ selected: activeFilter === filter.id }}
             style={({ pressed }) => [s.filter, { backgroundColor: activeFilter === filter.id ? theme.text : theme.card }, raisedStyle(pressed, theme, activeFilter === filter.id ? theme.red : theme.border)]}
           >
-            <Icon name={filter.icon} size={21} color={activeFilter === filter.id ? '#FFFFFF' : theme.text} />
-            <Text style={[s.filterText, { color: activeFilter === filter.id ? '#FFFFFF' : theme.text, fontFamily: theme.fonts.heading }]}>{filter.name}</Text>
+            <Icon name={filter.icon} size={21} color={activeFilter === filter.id ? theme.card : theme.text} />
+            <Text style={[s.filterText, { color: activeFilter === filter.id ? theme.card : theme.text, fontFamily: theme.fonts.heading }]}>{filter.name}</Text>
           </Pressable>
         ))}
       </ScrollView>
       <View style={s.resultsHeading}>
-        <Text style={[s.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{activeFilter === 'all' ? (accommodation ? 'УСЯ НОЧІВЛЯ' : 'УСІ МІСЦЯ') : activeCategory?.name?.toLocaleUpperCase('uk-UA')}</Text>
+        <Text style={[s.sectionTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{activeFilter === 'all' ? (accommodation ? 'УСЕ ЖИТЛО' : 'УСІ МІСЦЯ') : activeCategory?.name?.toLocaleUpperCase('uk-UA')}</Text>
         <Text accessibilityLiveRegion="polite" style={[s.count, { color: theme.text2, fontFamily: theme.fonts.body }]}>{search ? 'Знайдено: ' : 'Місць: '}{filtered.length}</Text>
       </View>
       <View style={s.results}>
@@ -224,15 +228,14 @@ const s = StyleSheet.create({
   placeholder: { alignItems: 'center', justifyContent: 'center', gap: 8 },
   favorite: { position: 'absolute', top: 4, right: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   cardContent: { padding: 12 },
-  descriptionBlock: { gap: 6 },
+  descriptionBlock: { gap: 9 },
   cardHeading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
   category: { fontSize: 15 },
   placeName: { flex: 1, minWidth: 140 },
   smallText: { fontSize: 13, lineHeight: 18 },
-  metadata: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  metadataDivider: { width: 1, height: 14, opacity: 0.45 },
+  metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', columnGap: 14, rowGap: 4 },
   categoryGroup: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  addressRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  addressRow: { flexGrow: 1, flexShrink: 1, flexBasis: 200, flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
   address: { flex: 1 },
   cardFooter: { marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingBottom: 3, paddingRight: 3 },
   cardButton: { flex: 1, minWidth: 120, minHeight: 48, paddingHorizontal: 8, borderWidth: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },

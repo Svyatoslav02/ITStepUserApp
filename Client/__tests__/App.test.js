@@ -57,6 +57,7 @@ jest.mock('../src/core/navigation/RootNavigator', () => {
       setLikedPlaces,
       favoriteStorage,
       theme,
+      toggleTheme,
       selectedCity,
     } = React.useContext(AppContext);
 
@@ -71,6 +72,7 @@ jest.mock('../src/core/navigation/RootNavigator', () => {
     return (
       <View>
         <Text>{selectedCity}</Text>
+        <Button title={theme.dark ? 'Light mode' : 'Dark mode'} onPress={toggleTheme} />
         <StorageNotice storage={favoriteStorage} label="Обране" theme={theme} />
 
         <Text testID="favorites">
@@ -263,4 +265,18 @@ test('recovers malformed favorites without resurrecting stale legacy IDs', async
   expect(AsyncStorage.setItem).toHaveBeenCalledWith(expect.stringContaining(CITY_KEY + ':backup:'), '{broken');
   fireEvent.press(screen.getByText('Save place'));
   await waitFor(async () => expect(JSON.parse(await AsyncStorage.getItem(CITY_KEY))).toEqual({ City: ['place-2'] }));
+});
+
+test('a manual theme selection survives reopening the app', async () => {
+  const key = '@ITStepUserApp:theme:v1';
+  await AsyncStorage.setItem(key, 'light');
+  const app = render(<App />);
+  fireEvent.press(await screen.findByText('Dark mode'));
+  expect(await screen.findByText('Light mode')).toBeOnTheScreen();
+  await waitFor(() => expect(AsyncStorage.setItem).toHaveBeenCalledWith(key, 'dark'));
+  app.unmount();
+  render(<App />);
+  expect(await screen.findByText('Light mode')).toBeOnTheScreen();
+  fireEvent.press(screen.getByText('Light mode'));
+  await waitFor(() => expect(AsyncStorage.setItem).toHaveBeenCalledWith(key, 'light'));
 });

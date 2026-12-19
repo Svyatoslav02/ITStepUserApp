@@ -64,6 +64,11 @@ export async function getPlace(city, placeId, language = 'uk') {
   return place ? normalizePlace(place) : null;
 }
 
+export async function getPlaceReviews(city, id) {
+  const result = await request('place-reviews/', { city, id });
+  return result.place;
+}
+
 export async function getCityHistory(city, language = 'uk') {
   return request('history/', { city, lang: language });
 }

@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AppContext from '../../../core/context/AppContext';
@@ -41,8 +41,8 @@ function PlanButton({ theme, icon, label, onPress, disabled, primary, compact, a
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [styles.button, compact && styles.iconButton, raised(theme, pressed, accent ? theme.red : primary || destructive ? theme.text : theme.card, primary || destructive ? theme.red : theme.border), disabled && styles.disabled]}>
-      <Icon name={icon} size={compact ? 19 : 20} color={primary || accent || destructive ? '#FFFFFF' : theme.text} />
-      {!compact ? <Text style={[styles.buttonText, { color: primary || accent ? '#FFFFFF' : theme.text, fontFamily: theme.fonts.heading }]}>{label}</Text> : null}
+      <Icon name={icon} size={compact ? 19 : 20} color={accent ? theme.onRed : primary || destructive ? theme.card : theme.text} />
+      {!compact ? <Text style={[styles.buttonText, { color: accent ? theme.onRed : primary || destructive ? theme.card : theme.text, fontFamily: theme.fonts.heading }]}>{label}</Text> : null}
     </Pressable>
   );
 }
@@ -74,7 +74,7 @@ function DayPlanStop({ stop, index, totalStops, nextStop, theme, moveStop, remov
             <StarRating rating={stop.rating} theme={theme} />
             <Text style={[styles.placeName, placeTypography.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{stop.name}</Text>
           </View>
-          {stop.description ? <Text numberOfLines={2} style={[placeTypography.description, { color: theme.text2, fontFamily: theme.fonts.body }]}>{stop.description}</Text> : null}
+          {stop.description ? <Text style={[placeTypography.description, { color: theme.text2, fontFamily: theme.fonts.body }]}>{stop.description}</Text> : null}
           {stop.address ? <View style={styles.addressRow}><Icon name="map-marker-outline" size={18} color={theme.text2} /><Text style={[styles.address, placeTypography.address, { color: theme.text2, fontFamily: theme.fonts.body }]}>{stop.address}</Text></View> : null}
           <View style={styles.timeRow}>
             <View style={styles.timeLabel}><Icon name="clock-outline" size={20} color={theme.red} />
@@ -135,7 +135,7 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
       ...stop,
       coordinates: stop.coordinates ?? getCoordinates(details),
       photo: stop.photo || details?.photos?.find(Boolean),
-      description: details?.description,
+      description: details?.summary || details?.description,
       rating: details?.rating,
     };
   });
@@ -144,7 +144,7 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
+
       <CityHeader city={selectedCity} navigation={navigation} />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         <PlanButton theme={theme} icon="arrow-left" label="Мої плани" primary onPress={() => navigation.goBack()} />

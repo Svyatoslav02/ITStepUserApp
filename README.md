@@ -79,6 +79,20 @@ python manage.py runserver 0.0.0.0:8000
 
 The admin panel is at `http://127.0.0.1:8000/admin/`; the public catalog API is under `/api/` (`cities/`, `categories/`, `places/?city=Київ`, `hotels/?city=Київ`, `history/?city=Київ`, and `city-content/?city=Київ`). `python manage.py seed_city_data` imports the current app catalog and can be rerun to refresh it. SQLite is used if `DB_HOST` is unset; set the variables in `server/.env` to use the bundled PostgreSQL service. To use the API from an Android emulator, set `EXPO_PUBLIC_CITY_API_URL=http://10.0.2.2:8000/api` in `Client/.env`; on a physical phone, use the computer's LAN IP and add that IP to `DJANGO_ALLOWED_HOSTS` in `server/.env`.
 
+### City guides and appearance
+
+After pulling the updated catalog, run `python manage.py seed_city_data` from `server/` and reload the app. It refreshes the managed places, lodging, history and event data. The picker includes Ivano-Frankivsk, Kyiv, Lviv, Odesa and Chernivtsi. City and theme selections are local to each device. The header sun or moon switches the palette. The initial choice follows the system.
+
+New place entries link to their photo sources on the [Kyiv](https://guide.kyivcity.gov.ua/places), [Visit Kyiv](https://visitkyiv.com/uk/), [Lviv](https://lviv.travel/ua/places), [Odesa](https://odesa365.omr.gov.ua/locations/map) and [Chernivtsi](https://travel.chernivtsi.ua/map) tourism portals and the [Odesa Opera](https://operahouse.od.ua/). Event dates come from the linked programs. The app hides expired events, so refresh the seed for later dates.
+
+### Google Maps reviews
+
+The place screen always offers a Google Maps link. To display reviews inside the app, configure a server key for [Places API (New)](https://developers.google.com/maps/documentation/places/web-service/get-api-key). Check [billing and quotas](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing) before enabling it. Restrict the key to that API and, where supported, your server's egress IPs. Set `GOOGLE_PLACES_API_KEY` in the ignored `server/.env`, then restart Django and reopen the place. Keep this key out of Expo and Git.
+
+The client calls `GET /api/place-reviews/?city=Одеса&id=401` only when someone requests reviews. The server uses a verified `googlePlaceId` from the entry's extra fields when available. Otherwise it searches by name and address and checks the result against the catalog coordinates. Uncertain matches use the Maps link. The endpoint limits requests to 30 per minute per Django cache instance. Set provider-side quotas for the deployment.
+
+The app shows up to five relevant reviews with Google Maps and author attribution. Reviews and ratings from Google are never seeded or cached by the server. Before public distribution, review the [Google attribution, terms and privacy requirements](https://developers.google.com/maps/documentation/places/web-service/policies).
+
 ## Feedback submissions
 
 Run `python manage.py migrate` after updating the server. The contact form uses the same `EXPO_PUBLIC_CITY_API_URL` as the catalog and sends JSON to `POST /api/feedback/`. Successful delivery means the submission was saved in the database; it does not send email. There is no public list or detail endpoint.

@@ -19,9 +19,10 @@ import WeatherIcon from './WeatherIcon';
 import useWeather from '../hooks/useWeather';
 
 const WeatherWidget = ({ theme, t, city }) => {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
 
   const compact = width < 380;
+  const stackMetrics = width < 360 * (fontScale || 1);
 
   const {
     weatherData,
@@ -65,7 +66,7 @@ const WeatherWidget = ({ theme, t, city }) => {
               </Text>
             ) : null}
           </View>
-          <View style={[s.metrics, { gap: compact ? 8 : 12 }]}>
+          <View style={[s.metrics, stackMetrics ? s.stacked : { gap: compact ? 8 : 12 }]}>
             <View style={s.metric} accessibilityLabel={`${t.humidity}: ${weatherData.humidity}`}>
               <Icon name="droplet" size={compact ? 17 : 20} color={theme.text2} />
               <Text style={[s.value, { fontSize: compact ? 14 : 16, color: theme.text, fontFamily: theme.fonts.heading }]}>{weatherData.humidity}</Text>
@@ -90,6 +91,7 @@ const s = StyleSheet.create({
   temperature: { lineHeight: 32, includeFontPadding: false, flexShrink: 0 },
   condition: { fontSize: 14, lineHeight: 18 },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', maxWidth: '100%' },
+  stacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 2 },
   metric: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   value: { lineHeight: 22 },
 });

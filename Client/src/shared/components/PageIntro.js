@@ -12,10 +12,11 @@ export default function PageIntro({
   description,
   theme,
 }) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const compact = height < 620;
 
   const fontSize = Math.min(
-    40,
+    compact ? 32 : 40,
     Math.max(30, (width - 40) * 0.104)
   );
 
@@ -40,6 +41,7 @@ export default function PageIntro({
         <Text
           style={[
             styles.description,
+            compact && styles.shortDescription,
             {
               color: theme.text2,
               fontFamily: theme.fonts.body,
@@ -58,6 +60,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.6,
     includeFontPadding: false,
   },
+  shortDescription: { fontSize: 15, lineHeight: 20, marginTop: 4 },
   description: {
     fontSize: 16,
     lineHeight: 22,

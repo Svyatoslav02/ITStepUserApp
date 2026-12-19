@@ -14,6 +14,36 @@ jest.mock('../../src/features/cities/components/CityHeader', () => () => null);
 jest.mock('../../src/features/dayPlans/components/PlanPickerModal', () => () => null);
 jest.mock('../../src/features/places/hooks/usePlace', () => jest.fn());
 
+test('saved places show guidance only for an empty collection, and keep search available for no matches', () => {
+  const saved = (ids) => (
+    <FavoritesScreen
+      places={[{ id: 1, name: 'Ратуша' }, { id: 2, name: 'Парк' }]}
+      categories={[]}
+      city="Івано-Франківськ"
+      theme={theme}
+      dayPlanKeys={new Set()}
+      likedPlaces={new Set(ids)}
+    />
+  );
+  const view = render(saved([]));
+  expect(screen.getByText(/Натисніть сердечко/)).toBeOnTheScreen();
+  expect(screen.queryByPlaceholderText('Назва місця')).toBeNull();
+  expect(screen.getByText('Місто в Google Maps')).toBeOnTheScreen();
+
+  view.rerender(saved([1]));
+  fireEvent.changeText(screen.getByPlaceholderText('Назва місця'), 'Парк');
+  expect(screen.getByText(/Нічого не знайдено/)).toBeOnTheScreen();
+  expect(screen.queryByText(/Натисніть сердечко/)).toBeNull();
+  fireEvent.press(screen.getByLabelText('Очистити пошук'));
+  expect(screen.getByText('Ратуша')).toBeOnTheScreen();
+
+  fireEvent.changeText(screen.getByPlaceholderText('Назва місця'), 'Ратуша');
+  view.rerender(saved([]));
+  view.rerender(saved([2]));
+  expect(screen.getByText('Парк')).toBeOnTheScreen();
+  expect(screen.getByPlaceholderText('Назва місця').props.value).toBe('');
+});
+
 test('saved accommodation filters use the subtype returned by the hotels endpoint', () => {
   const places = [
     { id: 1, name: 'Hostel A', category: 'hotels', accommodationType: 'hostel' },

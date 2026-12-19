@@ -102,7 +102,7 @@ export default function LocationPermissionCard({ location, theme }) {
 }
 
 const styles = StyleSheet.create({
-  compact: { minHeight: 44, marginHorizontal: 20, marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  compact: { minHeight: 44, marginHorizontal: 20, marginBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
   summary: { flex: 1, fontSize: 14, lineHeight: 20 },
   refresh: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
   refreshText: { fontSize: 15, lineHeight: 20 },

@@ -2,9 +2,8 @@ import React, { memo } from 'react';
 import { View, Text, ScrollView, Image, StyleSheet } from 'react-native';
 import { Feather as Icon } from '@expo/vector-icons';
 import { openExternalLink } from '../../../shared/utils/placeActions';
-import ChoiceGrid from '../../../shared/components/ChoiceGrid';
+import FilterGrid from '../../../shared/components/FilterGrid';
 import PageIntro from '../../../shared/components/PageIntro';
-import RaisedPressable from '../../../shared/components/RaisedPressable';
 import { EmptyState } from '../../../shared/components/StateViews';
 
 const filterIcon = type => ({ concert: 'music', theatre: 'film', exhibition: 'image' }[type] || 'calendar');
@@ -53,7 +52,12 @@ const EventsScreen = memo(({ events, theme, t, selectedFilter, onFilterChange })
       const secondDate = getEventTimestamp(second) ?? Number.MAX_SAFE_INTEGER;
       return firstDate - secondDate;
     });
-  const filters = [...new Set(upcomingEvents.map((event) => event.type).filter(Boolean))];
+  const types = [...new Set(upcomingEvents.map((event) => event.type).filter(Boolean))];
+  const filters = [null, ...types].map((id) => ({
+    id,
+    name: id ? (t[id] || id) : t.allEvents,
+    icon: filterIcon(id),
+  }));
   const filteredEvents = upcomingEvents.filter((event) => !selectedFilter || event.type === selectedFilter);
 
 
@@ -62,25 +66,9 @@ const EventsScreen = memo(({ events, theme, t, selectedFilter, onFilterChange })
       <View style={s.intro}>
         <PageIntro title="ПОДІЇ МІСТА" description="Концерти, виставки й вистави. Оберіть, куди піти під час подорожі." theme={theme} />
       </View>
-      {filters.length > 0 ? <ChoiceGrid>
-        {[null, ...filters].map(filter => {
-          const active = (selectedFilter || null) === filter;
-          return <RaisedPressable
-            key={filter || 'all'}
-            theme={theme}
-            shadowColor={active ? theme.red : theme.border}
-            onPress={() => onFilterChange(filter)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            style={[s.filter, { backgroundColor: active ? theme.text : theme.card }]}
-          >
-            <Icon name={filterIcon(filter)} size={20} color={active ? theme.card : theme.text} />
-            <Text style={[s.filterText, { color: active ? theme.card : theme.text, fontFamily: theme.fonts.heading }]}>
-              {filter ? (t[filter] || filter) : t.allEvents}
-            </Text>
-          </RaisedPressable>;
-        })}
-      </ChoiceGrid> : null}
+      {filters.length > 1 && (
+        <FilterGrid items={filters} selected={selectedFilter || null} onSelect={onFilterChange} theme={theme} iconSet={Icon} />
+      )}
       <View style={s.listHeader}>
         <Text style={[s.listTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>НАЙБЛИЖЧІ ПОДІЇ</Text>
         <Text style={[s.count, { color: theme.text2, fontFamily: theme.fonts.heading }]}>Подій: {filteredEvents.length}</Text>
@@ -94,20 +82,18 @@ const EventsScreen = memo(({ events, theme, t, selectedFilter, onFilterChange })
 
 const s = StyleSheet.create({
   section: { flexGrow: 1, paddingBottom: 32 },
-  intro: { marginHorizontal: 20, marginBottom: 24 },
-  filter: { flexDirection: 'row', flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 48, paddingHorizontal: 6, paddingVertical: 8, borderWidth: 2 },
-  filterText: { fontSize: 16, lineHeight: 20, textAlign: 'center', flexShrink: 1 },
-  listHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginHorizontal: 20, marginTop: 24, marginBottom: 16 },
-  listTitle: { fontSize: 24 },
-  count: { fontSize: 14 },
-  card: { borderWidth: 2, padding: 8, marginHorizontal: 20, marginBottom: 24 },
+  intro: { marginHorizontal: 20, marginBottom: 18 },
+  listHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginHorizontal: 20, marginTop: 22, marginBottom: 12 },
+  listTitle: { fontSize: 24, flexShrink: 1 },
+  count: { fontSize: 15, lineHeight: 20 },
+  card: { borderWidth: 2, padding: 8, marginLeft: 20, marginRight: 24, marginBottom: 24 },
   image: { width: '100%', aspectRatio: 1.95 },
-  content: { padding: 4, paddingTop: 12, gap: 8 },
-  itemTitle: { fontSize: 24, lineHeight: 28 },
-  desc: { fontSize: 14, lineHeight: 20 },
+  content: { padding: 6, gap: 10 },
+  itemTitle: { fontSize: 23, lineHeight: 26 },
+  desc: { fontSize: 15, lineHeight: 22 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   date: { flex: 1, fontSize: 17, lineHeight: 21 },
-  detail: { flex: 1, fontSize: 13, lineHeight: 20 },
+  detail: { flex: 1, fontSize: 14, lineHeight: 20 },
 });
 
 export default EventsScreen;

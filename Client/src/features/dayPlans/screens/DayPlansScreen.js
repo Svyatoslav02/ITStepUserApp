@@ -105,7 +105,7 @@ export default function DayPlansScreen({
 
 
     <CityHeader city={selectedCity} navigation={navigation} />
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={styles.intro}><PageIntro
         title="МОЇ ПЛАНИ"
         description="Створіть подорож і зберіть місця для кожного дня."
@@ -139,7 +139,7 @@ export default function DayPlansScreen({
             <Text style={[styles.datePickerText, {
               color: date ? theme.text : theme.text2
             }]}>
-              {date ? formatDateDisplay(date) : 'Оберіть дату подорожі (необов’язково)'}
+              {date ? formatDateDisplay(date) : 'Дата (необов’язково)'}
             </Text>
 
             <Icon name="chevron-down" size={19} color={theme.text2} />
@@ -166,11 +166,11 @@ export default function DayPlansScreen({
         ) : null}
       </View>
 
-      <Text style={[styles.sectionTitle, styles.listTitle, {
-        color: theme.text
-      }]}>
-        Ваші подорожі ({dayPlans.length})
-      </Text>
+      {dayPlans.length > 0 && (
+        <Text style={[styles.sectionTitle, styles.listTitle, { color: theme.text }]}>
+          Ваші подорожі ({dayPlans.length})
+        </Text>
+      )}
 
       {dayPlans.length === 0 ? <EmptyState message="У вас поки немає планів. Створіть свій перший план подорожі!" theme={theme} framed={false} /> : dayPlans.map(plan => <View key={plan.id} style={[styles.planCard, {
         backgroundColor: theme.card
@@ -351,9 +351,9 @@ const createStyles = (theme) => StyleSheet.create({
     paddingBottom: 35
   },
   card: {
-    padding: 17,
-    marginHorizontal: 20,
-    marginVertical: 10,
+    padding: 14,
+    marginLeft: 20,
+    marginRight: 24,
     borderRadius: 0,
     borderWidth: 2,
     borderColor: theme.border,
@@ -367,8 +367,9 @@ const createStyles = (theme) => StyleSheet.create({
   input: {
     borderWidth: 2,
     borderRadius: 0,
-    paddingHorizontal: 13,
-    paddingVertical: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    minHeight: 48,
     marginBottom: 12,
     fontSize: 15,
     fontFamily: theme.fonts.body
@@ -379,6 +380,8 @@ const createStyles = (theme) => StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 13,
     minHeight: 48,
+    marginRight: 3,
+    marginBottom: 3,
     marginTop: 4
   },
   createButtonText: {
@@ -395,11 +398,13 @@ const createStyles = (theme) => StyleSheet.create({
   },
   listTitle: {
     marginHorizontal: 20,
-    marginTop: 20
+    marginTop: 26,
+    marginBottom: 12
   },
   planCard: {
-    marginHorizontal: 20,
-    marginVertical: 7,
+    marginLeft: 20,
+    marginRight: 24,
+    marginBottom: 20,
     padding: 14,
     borderRadius: 0,
     borderWidth: 2,
@@ -515,8 +520,9 @@ const createStyles = (theme) => StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 13,
-    gap: 10
+    paddingVertical: 10,
+    minHeight: 44,
+    gap: 8
   },
   datePickerText: {
     flex: 1,
@@ -536,7 +542,7 @@ const createStyles = (theme) => StyleSheet.create({
   calendarDialog: {
     width: '100%',
     maxWidth: 380,
-    padding: 18,
+    padding: 14,
     borderRadius: 0,
     borderWidth: 2,
     borderColor: theme.border,
@@ -590,13 +596,14 @@ const createStyles = (theme) => StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 15,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(128,128,128,0.3)',
+    borderTopColor: theme.border,
+    flexWrap: 'wrap',
     paddingTop: 12
   },
   calendarFooterButton: {
     minHeight: 44,
     justifyContent: 'center',
-    padding: 8
+    padding: 6
   },
   footerText: {
     fontSize: 17,
@@ -604,6 +611,6 @@ const createStyles = (theme) => StyleSheet.create({
   },
   intro: {
     marginHorizontal: 20,
-    marginBottom: 24
+    marginBottom: 18
   }
 });

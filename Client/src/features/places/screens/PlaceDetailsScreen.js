@@ -106,15 +106,15 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                     </Text>
                   ) : null}
                   <View style={styles.heading}>
-                    <StarRating rating={(reviewSummaries?.[city]?.[place.id] ?? place.community)?.rating ?? place.rating} theme={theme} />
                     <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{place.name || 'Місце без назви'}</Text>
+                    <StarRating rating={(reviewSummaries?.[city]?.[place.id] ?? place.community)?.rating ?? place.rating} theme={theme} />
                   </View>
                   {place.summary && place.summary !== place.description ? (
                     <Text style={[styles.intro, { color: theme.text, fontFamily: theme.fonts.body }]}>{place.summary}</Text>
                   ) : null}
                   {place.description ? <Text style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.description}</Text> : null}
                   {place.address ? <View style={styles.address}>
-                    <Icon name="map-marker-outline" size={19} color={theme.red} />
+                    <Icon name="map-marker-outline" size={18} color={theme.red} />
                     <Text style={[styles.addressText, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.address}</Text>
                   </View> : null}
                   <PlaceDistance place={place} userCoordinates={userLocation?.coordinates} theme={theme} />
@@ -176,9 +176,9 @@ const styles = StyleSheet.create({
   photoArea: { position: 'relative', marginTop: 8, marginHorizontal: 8 },
   photo: { width: '100%', aspectRatio: 1.6 },
   placeholder: { borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  favorite: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  heading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
-  title: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 180, fontSize: 26, lineHeight: 30 },
+  favorite: { position: 'absolute', top: 4, right: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  heading: { gap: 4 },
+  title: { fontSize: 26, lineHeight: 30 },
   intro: { fontSize: 17, lineHeight: 24 },
   body: { fontSize: 15, lineHeight: 22 },
   address: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },

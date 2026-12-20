@@ -21,17 +21,22 @@ import CityLabel from './CityLabel';
 export default function CityMenu({ anchor, city, navigation, onClose }) {
   const { theme, setSelectedCity } = useContext(AppContext);
   const { cities, isLoading, error, retry } = useCities();
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const [query, setQuery] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const busy = useRef(false);
   const progress = useRef(new Animated.Value(0)).current;
-  const menuWidth = Math.min(Math.max(anchor.width, 280), width - 40);
+  const preferredMenuWidth = width <= 350 ? Math.max(anchor.width, 280) : anchor.width;
+  const menuWidth = Math.min(preferredMenuWidth, width - 40);
   const menuLeft = Math.max(20, Math.min(anchor.x, width - menuWidth - 20));
   const search = query.trim().toLocaleLowerCase('uk-UA');
   const options = cities.filter((name) => name !== city && name.toLocaleLowerCase('uk-UA').includes(search));
-  const listHeight = isLoading || error || options.length === 0 ? 88 : Math.min(options.length, 3) * 56 - 8;
+  const listHeight = isLoading || error
+    ? 88
+    : options.length
+      ? Math.min(options.length, 3) * 56 - 8
+      : Math.ceil(40 * fontScale) + 4;
   const bodyHeight = Math.min(136 + listHeight + (saveError ? 40 : 0), Math.max(0, height - anchor.y - anchor.height - 16));
 
   useEffect(() => {
@@ -125,11 +130,9 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
                 </Pressable>
               </View>
             ) : options.length === 0 ? (
-              <View style={styles.empty}>
-                <Text style={[styles.emptyText, { color: theme.text, fontFamily: theme.fonts.heading }]}>
-                  {search ? 'Міст не знайдено. Спробуйте іншу назву.' : 'Міста поки недоступні.'}
-                </Text>
-              </View>
+              <Text accessibilityLiveRegion="polite" style={[styles.message, styles.emptyMessage, { color: theme.text2, fontFamily: theme.fonts.body }]}>
+                {search ? 'Міст не знайдено. Перевірте назву.' : 'Інших міст поки немає.'}
+              </Text>
             ) : options.map((name) => {
               return (
                 <Pressable
@@ -160,7 +163,7 @@ export default function CityMenu({ anchor, city, navigation, onClose }) {
             }]}
           >
             <Text numberOfLines={1} style={[styles.browseText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>Усі міста</Text>
-            <MaterialCommunityIcons name="format-list-bulleted" size={24} color="#FFFFFF" />
+            <MaterialCommunityIcons name="logout" size={24} color="#FFFFFF" />
           </Pressable>
         </View>
       </Animated.View>
@@ -180,7 +183,7 @@ const styles = StyleSheet.create({
   optionName: { flex: 1, fontSize: 21, marginRight: 10 },
   loading: { paddingVertical: 24 },
   empty: { paddingVertical: 8 },
-  emptyText: { fontSize: 20, lineHeight: 24 },
+  emptyMessage: { paddingVertical: 2 },
   message: { fontSize: 14, lineHeight: 20 },
   retry: { alignSelf: 'flex-start', paddingVertical: 10 },
   retryText: { fontSize: 18 },

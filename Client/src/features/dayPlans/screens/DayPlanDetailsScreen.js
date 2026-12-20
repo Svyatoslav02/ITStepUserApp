@@ -6,6 +6,8 @@ import AppContext from '../../../core/context/AppContext';
 
 import CityHeader from '../../cities/components/CityHeader';
 import PageIntro from '../../../shared/components/PageIntro';
+import Toast from '../../../shared/components/Toast';
+import useToast from '../../../shared/components/useToast';
 
 import placeTypography from '../../places/utils/placeTypography';
 import StarRating from '../../places/components/StarRating';
@@ -49,7 +51,7 @@ function PlanButton({ theme, icon, label, onPress, disabled, primary, compact, a
   );
 }
 
-function DayPlanStop({ stop, index, totalStops, nextStop, theme, moveStop, removeStop, updateVisitMinutes, order }) {
+function DayPlanStop({ stop, index, totalStops, nextStop, theme, moveStop, removeStop, updateVisitMinutes, order, onError }) {
   const [draft, setDraft] = useState(String(stop.visitMinutes));
   const [photoFailed, setPhotoFailed] = useState(false);
   const [timeFocused, setTimeFocused] = useState(false);
@@ -68,7 +70,7 @@ function DayPlanStop({ stop, index, totalStops, nextStop, theme, moveStop, remov
   const active = order.selected === index;
   const openMap = () => {
     order.cancel();
-    openPlaceInMaps(stop, stop.city);
+    openPlaceInMaps(stop, stop.city, onError);
   };
 
   return (
@@ -123,6 +125,7 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
   const { width } = useWindowDimensions();
   const silhouetteWidth = Math.min(240, (width - 40) * 0.58) * 0.7;
   const { dayPlans, moveDayPlanStopInPlan, removeDayPlanStopFromPlan, updateDayPlanVisitMinutesInPlan, theme, selectedCity } = useContext(AppContext);
+  const { notice, show, dismiss } = useToast();
   const plan = dayPlans.find((item) => item.id === route.params?.planId);
   const dayPlan = plan?.stops || [];
   const moveDayPlanStop = (city, id, offset) => moveDayPlanStopInPlan(plan.id, city, id, offset);
@@ -158,6 +161,7 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
       <CityHeader city={selectedCity} navigation={navigation} />
+      <View style={styles.body}>
       <ScrollView {...order.scrollProps} style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         <PlanButton theme={theme} icon="arrow-left" label="Мої плани" primary onPress={() => navigation.goBack()} />
         <View style={styles.intro}>
@@ -185,6 +189,7 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
                   moveStop={moveDayPlanStop}
                   removeStop={removeDayPlanStop}
                   updateVisitMinutes={updateDayPlanVisitMinutes}
+                  onError={show}
                 />
               ))}
             </View>
@@ -197,11 +202,14 @@ export default function DayPlanDetailsScreen({ navigation, route }) {
           <PlanButton theme={theme} icon="plus" label="Знайти місця" primary onPress={() => navigation.popTo('Main', { screen: 'Places' })} />
         </View>}
       </ScrollView>
+      <Toast notice={notice} onDismiss={dismiss} theme={theme} />
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  body: { flex: 1, minHeight: 0 },
   container: { flex: 1, minHeight: 0 },
   scroll: { flex: 1, minHeight: 0 },
   content: { paddingHorizontal: 20, paddingRight: 24, paddingBottom: 40, gap: 24 },
@@ -234,7 +242,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 4, paddingRight: 7, paddingBottom: 3 },
   button: { minHeight: 44, flex: 1, minWidth: 130, paddingHorizontal: 10, borderWidth: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   iconButton: { flex: 0, width: 44, minWidth: 44, paddingHorizontal: 0 },
-  buttonText: { fontSize: 18 },
+  buttonText: { fontSize: 19 },
   disabled: { opacity: 0.4 },
   connection: { marginTop: 12, paddingHorizontal: 6, paddingBottom: 4, flexDirection: 'row', alignItems: 'center', gap: 8 },
   connectionText: { flex: 1, fontSize: 14, lineHeight: 20 },

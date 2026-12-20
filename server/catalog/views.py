@@ -1,4 +1,5 @@
 from django.http import Http404, JsonResponse
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods
@@ -6,8 +7,15 @@ from django.views.decorators.http import require_GET, require_http_methods
 from . import community_reviews
 
 from .google_places import ReviewsUnavailable, fetch_reviews, reviews_enabled, within_request_limit
-from .models import Category, City, HistoryEntry, Hotel, Place
+from .models import Announcement, Category, City, HistoryEntry, Hotel, Place
 from .weather import current_weather
+
+
+@never_cache
+@require_GET
+def announcements(request):
+    published = Announcement.objects.filter(is_published=True, published_at__lte=timezone.now())
+    return JsonResponse({"announcements": list(published.values("id", "title", "message", "published_at")[:50])})
 
 
 def _language(request):

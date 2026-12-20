@@ -1,4 +1,20 @@
 from django.db import models
+from django.utils import timezone
+
+
+class Announcement(models.Model):
+    title = models.CharField("заголовок", max_length=120)
+    message = models.TextField("текст", max_length=3000)
+    is_published = models.BooleanField("опубліковано", default=False)
+    published_at = models.DateTimeField("показувати з", default=timezone.now)
+
+    class Meta:
+        verbose_name = "оголошення"
+        verbose_name_plural = "оголошення"
+        ordering = ("-published_at", "-id")
+
+    def __str__(self):
+        return self.title
 
 
 class City(models.Model):

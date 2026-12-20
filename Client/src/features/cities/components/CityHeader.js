@@ -7,7 +7,7 @@ import CityMenu from './CityMenu';
 import CityLabel from './CityLabel';
 import HeaderActions from './HeaderActions';
 
-export default function CityHeader({ city, navigation, showBack = false }) {
+export default function CityHeader({ city, navigation, contactsActive = false, favoritesActive = false }) {
   const { theme, favoriteStorage, planStorage } = useContext(AppContext);
   const triggerRef = useRef(null);
   const [menuAnchor, setMenuAnchor] = useState(null);
@@ -32,7 +32,7 @@ export default function CityHeader({ city, navigation, showBack = false }) {
         >
           <CityLabel city={city} expanded={false} />
         </Pressable> : null}
-        <HeaderActions navigation={navigation} showBack={showBack} />
+        <HeaderActions city={city} navigation={navigation} contactsActive={contactsActive} favoritesActive={favoritesActive} />
       </View>
       <StorageNotice storage={favoriteStorage} label="Обране" theme={theme} />
       <StorageNotice storage={planStorage} label="Плани" theme={theme} />
@@ -45,5 +45,5 @@ export default function CityHeader({ city, navigation, showBack = false }) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: 8, marginHorizontal: 20, marginTop: 16, marginBottom: 24 },
-  cityFrame: { flex: 1, minWidth: 0, borderWidth: 2 },
+  cityFrame: { flex: 1, minWidth: 0, maxWidth: 256, borderWidth: 2 },
 });

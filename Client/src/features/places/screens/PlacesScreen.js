@@ -1,5 +1,5 @@
-import React, { memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import React, { memo, useContext, useMemo, useState } from 'react';
+import { FlatList, Image, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import {
   getDayPlanStopKey,
@@ -8,6 +8,9 @@ import {
 import AppContext from '../../../core/context/AppContext';
 import reviewSummary from '../utils/reviewSummary';
 import PageIntro from '../../../shared/components/PageIntro';
+import FilterRow from '../../../shared/components/FilterRow';
+import Toast from '../../../shared/components/Toast';
+import useToast from '../../../shared/components/useToast';
 
 import FavoriteIcon from '../../favorites/components/FavoriteIcon';
 import StarRating from '../components/StarRating';
@@ -30,7 +33,7 @@ export const getPlaceCategory = (place) => (
   place.accommodationType || (place.category === 'hotels' ? 'hotel' : place.category || place.type)
 );
 
-const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onToggleDayPlan, onPlacePress, onToggleLike, theme, city, userCoordinates }) => {
+const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onToggleDayPlan, onPlacePress, onToggleLike, theme, city, userCoordinates, onError }) => {
   const name = place.name || place.title || 'Місце без назви';
   const rating = community?.rating ?? place.rating;
   const preview = place.summary || place.description;
@@ -64,25 +67,22 @@ const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onTogg
       <View style={s.cardContent}>
         <Pressable onPress={() => onPlacePress(place)} accessibilityRole="button" accessibilityLabel={'Детальніше: ' + name} accessibilityHint={preview} style={s.descriptionBlock}>
           <View style={s.cardHeading}>
-            <StarRating rating={rating} theme={theme} />
             <Text style={[s.placeName, placeTypography.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{name}</Text>
+            {category ? (
+              <View style={s.categoryGroup}>
+                <Icon name={category.icon} size={18} color={theme.red} />
+                <Text style={[s.category, s.categoryLabel, { color: theme.red, fontFamily: theme.fonts.heading }]}>{category.name}</Text>
+              </View>
+            ) : <StarRating rating={rating} theme={theme} />}
           </View>
+          {category && Number.isFinite(rating) ? (
+            <View style={s.cardRating}><StarRating rating={rating} theme={theme} /></View>
+          ) : null}
           {preview ? <Text style={[placeTypography.description, { color: theme.text2, fontFamily: theme.fonts.body }]}>{preview}</Text> : null}
-          {category || place.address ? (
-            <View style={s.metadata}>
-              {category ? (
-                <View style={s.categoryGroup}>
-                  <Icon name={category.icon} size={18} color={theme.red} />
-                  <Text style={[s.category, { color: theme.red, fontFamily: theme.fonts.heading }]}>{category.name}</Text>
-                </View>
-              ) : null}
-              {category && place.address ? <View accessible={false} style={[s.metadataDivider, { backgroundColor: theme.text2 }]} /> : null}
-              {place.address ? (
-                <View style={s.addressRow}>
-                  <Icon name="map-marker-outline" size={18} color={theme.text2} />
-                  <Text style={[s.address, placeTypography.address, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.address}</Text>
-                </View>
-              ) : null}
+          {place.address ? (
+            <View style={s.addressRow}>
+              <Icon name="map-marker-outline" size={18} color={theme.text2} />
+              <Text style={[s.address, placeTypography.address, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.address}</Text>
             </View>
           ) : null}
           {!!community?.count && (
@@ -114,11 +114,11 @@ const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onTogg
           </Pressable>
         </View>
         <View style={s.cardFooter}>
-          <Pressable onPress={() => openPlaceInMaps(place, city)} accessibilityRole="button" accessibilityLabel={'Відкрити в Google Maps: ' + name} style={({ pressed }) => [s.cardButton, { backgroundColor: theme.card }, raisedStyle(pressed, theme)]}>
+          <Pressable onPress={() => openPlaceInMaps(place, city, onError)} accessibilityRole="button" accessibilityLabel={'Відкрити в Google Maps: ' + name} style={({ pressed }) => [s.cardButton, { backgroundColor: theme.card }, raisedStyle(pressed, theme)]}>
             <Icon name="map-marker-outline" size={20} color={theme.text} />
             <Text style={[s.cardButtonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Google Maps</Text>
           </Pressable>
-          <Pressable onPress={() => sharePlace(place, city)} accessibilityRole="button" accessibilityLabel={'Поділитися: ' + name} style={({ pressed }) => [s.cardButton, { backgroundColor: theme.card }, raisedStyle(pressed, theme)]}>
+          <Pressable onPress={() => sharePlace(place, city, onError)} accessibilityRole="button" accessibilityLabel={'Поділитися: ' + name} style={({ pressed }) => [s.cardButton, { backgroundColor: theme.card }, raisedStyle(pressed, theme)]}>
             <Icon name="share-variant-outline" size={20} color={theme.text} />
             <Text style={[s.cardButtonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Поділитися</Text>
           </Pressable>
@@ -128,32 +128,8 @@ const PlaceCard = memo(({ place, community, category, liked, isInDayPlan, onTogg
   );
 });
 
-function FilterRow({ children }) {
-  const row = useRef(null);
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const node = row.current?.getScrollableNode();
-    if (!node) return;
-    // A mouse wheel scrolls the row until its edge, then the page as usual.
-    const scrollRow = (event) => {
-      if (event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY) return;
-      const before = node.scrollLeft;
-      node.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
-      if (before !== node.scrollLeft) event.preventDefault();
-    };
-    node.addEventListener('wheel', scrollRow, { passive: false });
-    return () => node.removeEventListener('wheel', scrollRow);
-  }, []);
-
-  return (
-    <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false}
-      style={s.filtersScroll} contentContainerStyle={s.filters} keyboardShouldPersistTaps="handled">
-      {children}
-    </ScrollView>
-  );
-}
-
 const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPlanKeys, onToggleDayPlan, onToggleLike, onPlacePress, header, accommodation = false, saved = false, userCoordinates }) => {
+  const { notice, show, dismiss } = useToast();
   const { width } = useWindowDimensions();
   const silhouetteWidth = Math.min(240, (width - 40) * 0.58) * 0.7;
   const { reviewSummaries } = useContext(AppContext) || {};
@@ -177,6 +153,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
   const emptyFavorites = saved && !places?.length;
   const activeCategory = filters.find((filter) => filter.id === activeFilter);
   return (
+    <View style={s.scroll}>
     <FlatList
       style={[s.scroll, { backgroundColor: theme.bg }]}
       contentContainerStyle={s.section}
@@ -255,6 +232,7 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
             theme={theme}
             city={city}
             userCoordinates={userCoordinates}
+            onError={show}
           />
         </View>
       )}
@@ -272,6 +250,8 @@ const PlacesScreen = memo(({ places, city, categories, theme, likedPlaces, dayPl
         </Text>
       )}
     />
+    <Toast notice={notice} onDismiss={dismiss} theme={theme} />
+    </View>
   );
 });
 
@@ -287,13 +267,11 @@ const s = StyleSheet.create({
     ...Platform.select({ web: { outlineStyle: 'none' } }),
   },
   clearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  filtersScroll: { flexGrow: 0, flexShrink: 0 },
-  filters: { paddingHorizontal: 20, paddingBottom: 4, gap: 12 },
   filter: { flexDirection: 'row', flexShrink: 0, alignItems: 'center', gap: 8, borderWidth: 2, minHeight: 44, paddingHorizontal: 12 },
   filterText: { fontSize: 17 },
   resultsHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginHorizontal: 20, marginTop: 24, marginBottom: 16 },
   sectionTitle: { fontSize: 24, flexShrink: 1 },
-  count: { fontSize: 13, lineHeight: 18, fontWeight: '700' },
+  count: { fontSize: 16, lineHeight: 20 },
   results: { marginHorizontal: 20, paddingBottom: 24, paddingRight: 4 },
   review: { borderTopWidth: 1, gap: 5, paddingTop: 10 },
   quote: { fontSize: 15, lineHeight: 21 },
@@ -304,18 +282,18 @@ const s = StyleSheet.create({
   favorite: { position: 'absolute', top: 4, right: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   cardContent: { padding: 12 },
   descriptionBlock: { gap: 6 },
-  cardHeading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
+  cardHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  cardRating: { alignSelf: 'flex-end' },
   category: { fontSize: 15 },
-  placeName: { flex: 1, minWidth: 140 },
+  categoryLabel: { flexShrink: 1, lineHeight: 20, includeFontPadding: false, textAlign: 'right' },
+  placeName: { flex: 1, minWidth: 0, includeFontPadding: false },
   smallText: { fontSize: 13, lineHeight: 18 },
-  metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  metadataDivider: { width: 1, height: 14, opacity: 0.45 },
-  categoryGroup: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  addressRow: { flex: 1, minWidth: 120, flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
+  categoryGroup: { maxWidth: '46%', flexDirection: 'row', alignItems: 'center', gap: 4 },
+  addressRow: { width: '100%', marginTop: 4, flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
   address: { flex: 1 },
   cardFooter: { marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingBottom: 3, paddingRight: 3 },
   cardButton: { flex: 1, minWidth: 120, minHeight: 48, paddingHorizontal: 8, borderWidth: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  cardButtonText: { flexShrink: 1, fontSize: 16, textAlign: 'center' },
+  cardButtonText: { flexShrink: 1, fontSize: 18, textAlign: 'center' },
   emptyFavorites: { alignItems: 'center', gap: 8, marginHorizontal: 20, paddingVertical: 24 },
   emptyHint: { maxWidth: 300, textAlign: 'center', fontSize: 15, lineHeight: 22 },
   emptyDescription: { marginHorizontal: 20, fontSize: 15, lineHeight: 22 },

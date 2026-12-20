@@ -6,6 +6,7 @@ const theme = {
   ratingEmpty: '#C7C1B8',
   accent: '#FFCC00',
   red: '#C85B4B',
+  link: '#24568A',
   border: '#111111',
   favBtnText: '#111111',
   fonts: {

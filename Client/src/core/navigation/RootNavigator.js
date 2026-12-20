@@ -17,7 +17,7 @@ import CitySelectScreen from '../../features/cities/screens/CitySelectScreen';
 import PlaceDetailsScreen from '../../features/places/screens/PlaceDetailsScreen';
 import FeedbackScreen from '../../features/feedback/screens/FeedbackScreen';
 import DayPlanDetailsScreen from '../../features/dayPlans/screens/DayPlanDetailsScreen';
-import SuggestPlaceScreen from '../../features/places/screens/SuggestPlaceScreen';
+import AnnouncementsProvider from '../../features/announcements/AnnouncementsProvider';
 
 const Stack = createStackNavigator();
 
@@ -38,48 +38,46 @@ export default function RootNavigator() {
   const { selectedCity } = useContext(AppContext);
 
   return (
-    <NavigationContainer theme={navigationTheme}>
-      <View style={styles.viewport}>
-        <Stack.Navigator
-          initialRouteName={selectedCity ? 'Main' : 'CitySelect'}
-          screenOptions={{
-            headerShown: false,
-            headerMode: 'float',
-          }}
-        >
-          <Stack.Screen
-            name="CitySelect"
-            component={CitySelectScreen}
-          />
+    <AnnouncementsProvider theme={lightTheme}>
+      <NavigationContainer theme={navigationTheme}>
+        <View style={styles.viewport}>
+          <Stack.Navigator
+            initialRouteName={selectedCity ? 'Main' : 'CitySelect'}
+            screenOptions={{
+              headerShown: false,
+              headerMode: 'float',
+            }}
+          >
+            <Stack.Screen
+              name="CitySelect"
+              component={CitySelectScreen}
+            />
 
-          <Stack.Screen
-            name="Main"
-            component={MainTabsNavigator}
-            initialParams={{ city: selectedCity }}
-          />
+            <Stack.Screen
+              name="Main"
+              component={MainTabsNavigator}
+              initialParams={{ city: selectedCity }}
+            />
 
-          <Stack.Screen
-            name="PlaceDetails"
-            component={PlaceDetailsScreen}
-          />
+            <Stack.Screen
+              name="PlaceDetails"
+              component={PlaceDetailsScreen}
+            />
 
-          <Stack.Screen
-            name="Contacts"
-            component={FeedbackScreen}
-          />
+            <Stack.Screen
+              name="StandaloneContacts"
+              component={FeedbackScreen}
+            />
 
-          <Stack.Screen
-            name="PlanDetails"
-            component={DayPlanDetailsScreen}
-          />
+            <Stack.Screen
+              name="PlanDetails"
+              component={DayPlanDetailsScreen}
+            />
 
-          <Stack.Screen
-            name="SuggestPlace"
-            component={SuggestPlaceScreen}
-          />
-        </Stack.Navigator>
-      </View>
-    </NavigationContainer>
+          </Stack.Navigator>
+        </View>
+      </NavigationContainer>
+    </AnnouncementsProvider>
   );
 }
 

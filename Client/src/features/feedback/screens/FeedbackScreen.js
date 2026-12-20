@@ -25,6 +25,7 @@ import Toast from '../../../shared/components/Toast';
 import { validateFeedback } from '../validation/feedbackValidation';
 
 import CityHeader from '../../cities/components/CityHeader';
+import FilterRow from '../../../shared/components/FilterRow';
 
 const TOPICS = [
   { id: 'bug', label: 'Помилка', icon: 'alert-circle-outline', placeholder: 'Що сталося і на якому екрані?' },
@@ -133,7 +134,7 @@ export default function FeedbackScreen({ navigation }) {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: theme.bg }]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.bg} />
-      <CityHeader city={selectedCity} navigation={navigation} showBack />
+      <CityHeader city={selectedCity} navigation={navigation} contactsActive />
       <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           style={styles.scroll}
@@ -150,7 +151,7 @@ export default function FeedbackScreen({ navigation }) {
             <View style={styles.form}>
               <View style={styles.topicField}>
                 <Text style={[styles.label, styles.topicLabel, { color: theme.text, fontFamily: theme.fonts.heading }]}>Тема</Text>
-                <View style={styles.topics} accessibilityRole="radiogroup" accessibilityLabel="Тема звернення">
+                <FilterRow accessibilityRole="radiogroup" accessibilityLabel="Тема звернення">
                   {TOPICS.map((item) => {
                     const selected = topic === item.id;
                     const color = selected ? '#FFFFFF' : theme.text;
@@ -178,7 +179,7 @@ export default function FeedbackScreen({ navigation }) {
                       </Pressable>
                     );
                   })}
-                </View>
+                </FilterRow>
               </View>
               {detailFields.map((field, index) => (
                 <View key={field.name} style={styles.field}>
@@ -331,8 +332,7 @@ const styles = StyleSheet.create({
   field: { gap: 6, marginHorizontal: 20 },
   topicField: { gap: 6 },
   topicLabel: { marginHorizontal: 20 },
-  topics: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 20, gap: 12, paddingBottom: 4 },
-  topic: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderWidth: 2 },
+  topic: { flexDirection: 'row', flexShrink: 0, alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderWidth: 2 },
   topicText: { fontSize: 17 },
   stars: { width: '70%', alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8 },
   starButton: { flex: 1, minWidth: 0, minHeight: 44, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },

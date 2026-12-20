@@ -103,7 +103,7 @@ function Photo({ uri, label, onError, change, open, color, full = false }) {
   );
 }
 
-export default function PlaceGallery({ place, theme, children }) {
+export default function PlaceGallery({ place, theme, children, onLinkError }) {
   const [current, setCurrent] = useState(0);
   const [failed, setFailed] = useState([]);
   const [open, setOpen] = useState(false);
@@ -120,7 +120,7 @@ export default function PlaceGallery({ place, theme, children }) {
   const source = place.photoSources?.[uri] || (uri === place.photos?.[0] ? place.imageSource : null);
   const author = uri === place.photos?.[0] && place.imageCredit
     ? place.imageCredit
-    : place.photoCredits?.[uri] || source?.split('/')[2];
+    : place.photoCredits?.[uri];
   const props = { uri, change, onError, color: theme.red, label: `${place.name} · ${count}` };
   const controls = photos.length > 1 && (
     <>
@@ -139,7 +139,7 @@ export default function PlaceGallery({ place, theme, children }) {
             <Control icon="arrow-expand" label="Відкрити фото на весь екран" onPress={() => setOpen(true)} />
           </View>
           {source?.startsWith('https://') && author && (
-            <Text accessibilityRole="link" onPress={() => openExternalLink(source)}
+            <Text accessibilityRole="link" onPress={() => openExternalLink(source, onLinkError)}
               style={[s.credit, { color: theme.text2, fontFamily: theme.fonts.body }]}>
               Фото · {author}
             </Text>

@@ -37,7 +37,7 @@ function getStatus(location) {
   }
   return {
     title: 'Відстань до місць',
-    detail: 'Увімкніть геолокацію, щоб бачити відстані. Координати залишаються на пристрої.',
+    detail: 'Приблизна відстань від вас.',
     icon: 'map-pin',
   };
 }
@@ -79,11 +79,11 @@ export default function LocationPermissionCard({ location, theme }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', borderWidth: 2, marginHorizontal: 20, marginBottom: 24, padding: 10, gap: 12 },
+  card: { flexDirection: 'row', alignItems: 'center', borderWidth: 2, marginHorizontal: 20, marginBottom: 24, paddingHorizontal: 10, paddingVertical: 8, gap: 10 },
   statusRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   copy: { flex: 1, minWidth: 0 },
   title: { fontSize: 17, lineHeight: 20 },
-  detail: { fontSize: 13, lineHeight: 18, marginTop: 2 },
+  detail: { fontSize: 13, lineHeight: 16, marginTop: 2 },
   button: { paddingHorizontal: 10, flexShrink: 0 },
   buttonText: { fontSize: 16 },
 });

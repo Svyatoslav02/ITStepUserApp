@@ -6,7 +6,7 @@ import DayPlans from '../../src/features/dayPlans/screens/DayPlansScreen';
 
 import theme from '../../src/shared/theme/theme';
 
-jest.mock('@expo/vector-icons', () => ({ Feather: () => null }));
+jest.mock('@expo/vector-icons', () => ({ Feather: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('../../src/features/cities/components/CityHeader', () => () => null);
 
 function renderPlans(plans = []) {

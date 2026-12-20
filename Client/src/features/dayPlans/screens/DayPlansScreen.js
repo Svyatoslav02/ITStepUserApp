@@ -16,13 +16,15 @@ import {
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Feather as Icon } from '@expo/vector-icons';
+import { Feather as Icon, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import AppContext from '../../../core/context/AppContext';
 
 import CityHeader from '../../cities/components/CityHeader';
 import RaisedPressable from '../../../shared/components/RaisedPressable';
 import PageIntro from '../../../shared/components/PageIntro';
+import Toast from '../../../shared/components/Toast';
+import useToast from '../../../shared/components/useToast';
 
 import { EmptyState } from '../../../shared/components/StateViews';
 
@@ -52,13 +54,13 @@ export default function DayPlansScreen({
   );
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
-  const [createError, setCreateError] = useState('');
+  const { notice, show, dismiss } = useToast();
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date());
   const [planToDelete, setPlanToDelete] = useState(null);
   const handleCreatePlan = () => {
     if (!title.trim() && !date.trim()) {
-      setCreateError('Вкажіть назву плану або дату подорожі.');
+      show('Вкажіть назву плану або дату подорожі.');
       return;
     }
     const newPlan = createDayPlan({
@@ -66,10 +68,10 @@ export default function DayPlansScreen({
       date
     });
     if (!newPlan) {
-      setCreateError('Не вдалося створити план.');
+      show('Не вдалося створити план.');
       return;
     }
-    setCreateError('');
+    dismiss();
     setTitle('');
     setDate('');
   };
@@ -89,7 +91,7 @@ export default function DayPlansScreen({
   const selectCalendarDate = day => {
     const selectedDate = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day);
     setDate(formatDateKey(selectedDate));
-    setCreateError('');
+    dismiss();
     setIsDatePickerVisible(false);
   };
   const calendarDays = getCalendarDays(calendarMonth);
@@ -106,6 +108,7 @@ export default function DayPlansScreen({
     <StatusBar barStyle="dark-content" />
 
     <CityHeader city={selectedCity} navigation={navigation} />
+    <View style={styles.body}>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.intro}><PageIntro
         title="МОЇ ПЛАНИ"
@@ -127,7 +130,7 @@ export default function DayPlansScreen({
           borderColor: theme.border
         }]} placeholder="Назва подорожі..." placeholderTextColor={theme.text2} value={title} onChangeText={value => {
           setTitle(value);
-          setCreateError('');
+          dismiss();
         }} maxLength={60} />
 
         <View style={[styles.dateField, {
@@ -162,9 +165,6 @@ export default function DayPlansScreen({
             Створити план
           </Text>
         </RaisedPressable>
-        {createError ? (
-          <Text accessibilityRole="alert" style={styles.createError}>{createError}</Text>
-        ) : null}
       </View>
 
       <Text style={[styles.sectionTitle, styles.listTitle, {
@@ -198,12 +198,6 @@ export default function DayPlansScreen({
               {formatDateDisplay(plan.date)}
             </Text>
 
-            <Text style={[styles.planSubtitle, {
-              color: theme.text2
-            }]}>
-              {plan.stops.length}{' '}
-              {plan.stops.length === 1 ? 'місце' : 'місць'}
-            </Text>
           </View>
 
           <Icon name="chevron-right" size={22} color={theme.text2} />
@@ -212,24 +206,21 @@ export default function DayPlansScreen({
         <View style={[styles.planActions, {
           borderTopColor: theme.text2
         }]}>
+          <Text style={styles.placeCount}>Місць: {plan.stops.length}</Text>
           <Pressable onPress={() => handleDeletePlan(plan)} style={styles.deleteButton} accessibilityRole="button" accessibilityLabel={`Видалити план ${plan.title}`}>
-            <Icon name="trash-2" size={17} color={theme.red} />
+            <MaterialCommunityIcons name="trash-can-outline" size={18} color="#9B3E31" />
             <Text style={styles.deleteText}>Видалити план</Text>
           </Pressable>
         </View>
       </View>)}
     </ScrollView>
+    <Toast notice={notice} onDismiss={dismiss} theme={theme} />
+    </View>
     <Modal transparent animationType="fade" visible={isDatePickerVisible} onRequestClose={() => setIsDatePickerVisible(false)}>
       <View style={styles.calendarOverlay}>
         <View style={[styles.calendarDialog, {
           backgroundColor: theme.card
         }]}>
-          <Text style={[styles.dialogTitle, {
-            color: theme.text
-          }]}>
-            Оберіть дату подорожі
-          </Text>
-
           <View style={styles.calendarHeader}>
             <Pressable accessibilityRole="button" accessibilityLabel="Попередній місяць" onPress={() => setCalendarMonth(current => new Date(current.getFullYear(), current.getMonth() - 1, 1))} style={styles.monthButton}>
               <Icon name="chevron-left" size={24} color={theme.text} />
@@ -287,16 +278,6 @@ export default function DayPlansScreen({
               </Text>
             </Pressable>
 
-            <Pressable onPress={() => {
-              setDate('');
-              setIsDatePickerVisible(false);
-            }} style={styles.calendarFooterButton}>
-              <Text style={[styles.footerText, {
-                color: theme.text2
-              }]}>
-                Очистити дату
-              </Text>
-            </Pressable>
           </View>
         </View>
       </View>
@@ -345,6 +326,7 @@ export default function DayPlansScreen({
 }
 
 const createStyles = (theme) => StyleSheet.create({
+  body: { flex: 1, minHeight: 0 },
   container: {
     flex: 1
   },
@@ -354,7 +336,6 @@ const createStyles = (theme) => StyleSheet.create({
   card: {
     padding: 17,
     marginHorizontal: 20,
-    marginVertical: 10,
     borderRadius: 0,
     borderWidth: 2,
     borderColor: "#111111",
@@ -387,13 +368,6 @@ const createStyles = (theme) => StyleSheet.create({
     fontFamily: theme.fonts.heading,
     marginLeft: 8
   },
-  createError: {
-    color: theme.text,
-    fontFamily: theme.fonts.body,
-    fontSize: 14,
-    lineHeight: 20,
-    marginTop: 12,
-  },
   listTitle: {
     marginHorizontal: 20,
     marginTop: 20
@@ -412,12 +386,12 @@ const createStyles = (theme) => StyleSheet.create({
     alignItems: 'center'
   },
   planIcon: {
-    width: 45,
-    height: 45,
+    width: 36,
+    height: 44,
     borderRadius: 0,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12
+    marginRight: 8
   },
   planInfo: {
     flex: 1
@@ -428,26 +402,33 @@ const createStyles = (theme) => StyleSheet.create({
     fontFamily: theme.fonts.heading
   },
   planSubtitle: {
-    fontSize: 13,
+    fontSize: 14,
     marginTop: 4,
     fontFamily: theme.fonts.body
   },
   planActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     borderTopWidth: StyleSheet.hairlineWidth,
     marginTop: 12,
-    paddingTop: 10,
-    alignItems: 'flex-end'
+    paddingTop: 4,
+    alignItems: 'center',
+    gap: 8,
   },
+  placeCount: { fontSize: 15, fontFamily: theme.fonts.body, color: theme.text2 },
   deleteButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 5
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 4
   },
   deleteText: {
-    color: theme.red,
-    fontSize: 13,
-    fontFamily: theme.fonts.heading,
-    marginLeft: 6
+    color: '#9B3E31',
+    fontSize: 15,
+    lineHeight: 20,
+    fontFamily: theme.fonts.body,
+    includeFontPadding: false,
   },
   modalOverlay: {
     flex: 1,
@@ -588,7 +569,7 @@ const createStyles = (theme) => StyleSheet.create({
   },
   calendarFooter: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     marginTop: 15,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: 'rgba(128,128,128,0.3)',

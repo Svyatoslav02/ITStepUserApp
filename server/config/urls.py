@@ -8,6 +8,7 @@ from feedback.views import submit as submit_feedback
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", views.health, name="health"),
+    path("api/announcements/", views.announcements, name="announcements"),
     path("api/feedback/", submit_feedback, name="feedback-submit"),
     path("api/cities/", views.cities, name="cities"),
     path("api/categories/", views.categories, name="categories"),

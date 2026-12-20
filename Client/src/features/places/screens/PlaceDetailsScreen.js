@@ -25,6 +25,8 @@ import CommunityReviews from '../components/CommunityReviews';
 import GoogleReviews from '../components/GoogleReviews';
 import StarRating from '../components/StarRating';
 import PlaceDistance from '../components/PlaceDistance';
+import Toast from '../../../shared/components/Toast';
+import useToast from '../../../shared/components/useToast';
 
 import {
   getContactUrl,
@@ -44,6 +46,7 @@ const displayLines = (value) => {
 
 export default function PlaceDetailsScreen({ navigation, route }) {
   const { theme, reviewSummaries, selectedCity, savedPlacesByCity, setLikedPlaces, favoriteStorage, userLocation } = useContext(AppContext);
+  const { notice, show, dismiss } = useToast();
   const canLike = !favoriteStorage?.blocked;
   const { placeId } = route.params;
   const city = route.params?.city || selectedCity || 'Івано-Франківськ';
@@ -51,6 +54,10 @@ export default function PlaceDetailsScreen({ navigation, route }) {
   const { dayPlanKeys, openPlanPicker, planPicker } = usePlacePlans(navigation, city);
   const isInDayPlan = dayPlanKeys.has(getDayPlanStopKey(city, placeId));
   const liked = place ? (savedPlacesByCity?.[city] || []).includes(place.id) : false;
+  const infoSections = [
+    { title: 'КОНТАКТИ', lines: displayLines(place?.contacts), isContact: true },
+    { title: 'ГОДИНИ РОБОТИ', lines: displayLines(place?.workingHours) },
+  ].filter(section => section.lines.length);
   const buttonStyle = (pressed, background, shadow = theme.border) => [
     styles.button, {
       backgroundColor: background, borderColor: theme.border,
@@ -76,12 +83,13 @@ export default function PlaceDetailsScreen({ navigation, route }) {
         <Icon name="arrow-left" size={21} color={theme.card} />
         <Text style={[styles.backText, { color: theme.card, fontFamily: theme.fonts.heading }]}>Назад</Text>
       </Pressable>
+      <View style={styles.screenBody}>
       {isLoading ? <LoadingState message="Завантаження місця…" theme={theme} /> :
         error ? <ErrorState message="Не вдалося завантажити місце. Перевірте інтернет-з’єднання." onRetry={retry} theme={theme} /> :
           !place ? <EmptyState message="Це місце більше недоступне." theme={theme} /> :
             <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, boxShadow: `4px 4px 0px ${theme.border}` }]}>
-                <PlaceGallery key={`${city}:${place.id}`} place={place} theme={theme}>
+                <PlaceGallery key={`${city}:${place.id}`} place={place} theme={theme} onLinkError={show}>
                   <Pressable
                     disabled={!canLike}
                     onPress={toggleLike}
@@ -99,7 +107,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                     <Text style={[styles.title, { color: theme.text, fontFamily: theme.fonts.heading }]}>{place.name || 'Місце без назви'}</Text>
                   </View>
                   {place.summary && place.summary !== place.description ? (
-                    <Text style={[styles.intro, { color: theme.text, fontFamily: theme.fonts.body }]}>{place.summary}</Text>
+                    <Text style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.summary}</Text>
                   ) : null}
                   {place.description ? <Text style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }]}>{place.description}</Text> : null}
                   {place.address ? <View style={styles.address}>
@@ -121,37 +129,38 @@ export default function PlaceDetailsScreen({ navigation, route }) {
                       <Icon name={isInDayPlan ? 'check' : 'plus'} size={21} color="#FFFFFF" />
                       <Text style={[styles.buttonText, { color: '#FFFFFF', fontFamily: theme.fonts.heading }]}>{isInDayPlan ? 'У плані' : 'До плану'}</Text>
                     </Pressable>
-                    <Pressable onPress={() => openPlaceInMaps(place, city)} accessibilityRole="button" accessibilityLabel="Відкрити в Google Maps" style={({ pressed }) => buttonStyle(pressed, theme.card)}>
+                    <Pressable onPress={() => openPlaceInMaps(place, city, show)} accessibilityRole="button" accessibilityLabel="Відкрити в Google Maps" style={({ pressed }) => buttonStyle(pressed, theme.card)}>
                       <Icon name="map-marker-outline" size={20} color={theme.text} /><Text style={[styles.buttonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Google Maps</Text>
                     </Pressable>
-                    <Pressable onPress={() => sharePlace(place, city)} accessibilityRole="button" accessibilityLabel="Поділитися" style={({ pressed }) => buttonStyle(pressed, theme.card)}>
+                    <Pressable onPress={() => sharePlace(place, city, show)} accessibilityRole="button" accessibilityLabel="Поділитися" style={({ pressed }) => buttonStyle(pressed, theme.card)}>
                       <Icon name="share-variant-outline" size={20} color={theme.text} /><Text style={[styles.buttonText, { color: theme.text, fontFamily: theme.fonts.heading }]}>Поділитися</Text>
                     </Pressable>
                   </View>
-                  {[{ title: 'КОНТАКТИ', value: place.contacts, isContact: true }, { title: 'ГОДИНИ РОБОТИ', value: place.workingHours }].map((section) => {
-                    const lines = displayLines(section.value);
-                    return lines.length ? <View key={section.title} style={[styles.info, { borderColor: theme.border }]}>
+                  {infoSections.length > 0 && <View style={[styles.info, { borderColor: theme.border }]}>
+                    {infoSections.map((section) => <View key={section.title} style={styles.infoSection}>
                       <Text style={[styles.infoTitle, { color: theme.text, fontFamily: theme.fonts.heading }]}>{section.title}</Text>
-                      {lines.map((line, index) => {
+                      {section.lines.map((line, index) => {
                         const url = section.isContact && getContactUrl(line);
                         return (
                           <Text
                             key={index}
-                            style={[styles.body, { color: theme.text2, fontFamily: theme.fonts.body }, url && styles.link]}
+                            style={[styles.body, { color: url ? theme.link : theme.text2, fontFamily: theme.fonts.body }]}
                             accessibilityRole={url ? 'link' : undefined}
-                            onPress={url ? () => openExternalLink(url) : undefined}
+                            onPress={url ? () => openExternalLink(url, show) : undefined}
                           >
                             {line}
                           </Text>
                         );
                       })}
-                    </View> : null;
-                  })}
+                    </View>)}
+                  </View>}
                 </View>
               </View>
-              {place.community && <CommunityReviews key={`reviews:${city}:${place.id}`} city={city} id={place.id} theme={theme} />}
-              <GoogleReviews key={`${city}:${place.id}`} city={city} place={place} theme={theme} />
+              {place.community && <CommunityReviews key={`reviews:${city}:${place.id}`} city={city} id={place.id} theme={theme} onError={show} clearError={dismiss} />}
+              <GoogleReviews key={`${city}:${place.id}`} city={city} place={place} theme={theme} onError={show} />
             </ScrollView>}
+      <Toast notice={notice} onDismiss={dismiss} theme={theme} />
+      </View>
       {planPicker}
     </SafeAreaView>
   );
@@ -160,6 +169,7 @@ export default function PlaceDetailsScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   container: { flex: 1, minHeight: 0 },
+  screenBody: { flex: 1, minHeight: 0 },
   scroll: { flex: 1, minHeight: 0 },
   back: { marginHorizontal: 20, marginBottom: 16, minHeight: 44, paddingHorizontal: 12, borderWidth: 2, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8 },
   backText: { fontSize: 17 },
@@ -169,14 +179,13 @@ const styles = StyleSheet.create({
   favorite: { position: 'absolute', top: 4, right: 4, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   heading: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-start', gap: 8 },
   title: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 180, fontSize: 24, lineHeight: 28 },
-  intro: { fontSize: 17, lineHeight: 24 },
   body: { fontSize: 15, lineHeight: 22 },
   address: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   addressText: { flex: 1, fontSize: 14, lineHeight: 20 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingRight: 3, paddingBottom: 3 },
   button: { flex: 1, minWidth: 140, minHeight: 48, borderWidth: 2, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  buttonText: { fontSize: 16, flexShrink: 1, textAlign: 'center' },
-  link: { textDecorationLine: 'underline', paddingVertical: 6 },
-  info: { borderTopWidth: 1, paddingTop: 12, gap: 6 },
-  infoTitle: { fontSize: 20 },
+  buttonText: { fontSize: 18, flexShrink: 1, textAlign: 'center' },
+  info: { borderTopWidth: 1, paddingTop: 10, gap: 10 },
+  infoSection: { gap: 3 },
+  infoTitle: { fontSize: 19, lineHeight: 22 },
 });

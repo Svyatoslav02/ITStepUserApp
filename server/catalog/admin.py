@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import Category, City, CommunityReview, HistoryEntry, Hotel, Place
+from .models import Announcement, Category, City, CommunityReview, HistoryEntry, Hotel, Place
+
+
+@admin.register(Announcement)
+class AnnouncementAdmin(admin.ModelAdmin):
+    list_display = ("title", "is_published", "published_at")
+    list_filter = ("is_published",)
+    search_fields = ("title", "message")
 
 
 @admin.register(City)

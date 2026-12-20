@@ -9,7 +9,7 @@ import StarRating from './StarRating';
 
 function Action({ theme, children, primary, ...props }) {
   return (
-    <RaisedPressable theme={theme} accessibilityRole="button" {...props}
+    <RaisedPressable theme={theme} shadowColor={primary ? theme.red : theme.border} accessibilityRole="button" {...props}
       style={[s.action, { backgroundColor: primary ? theme.text : theme.card }]}>
       <Text style={[s.actionText, { fontFamily: theme.fonts.heading, color: primary ? theme.card : theme.text }]}>
         {children}
@@ -18,11 +18,10 @@ function Action({ theme, children, primary, ...props }) {
   );
 }
 
-function ReviewEditor({ theme, mine, busy, onSave, onCancel }) {
+function ReviewEditor({ theme, mine, busy, onSave, onCancel, onError }) {
   const [rating, setRating] = useState(mine?.rating || 0);
   const [author, setAuthor] = useState(mine?.author || '');
   const [text, setText] = useState(mine?.text || '');
-  const [attempted, setAttempted] = useState(false);
   const error = !rating ? 'Оберіть оцінку від 1 до 5.' : !text.trim() ? 'Напишіть кілька слів про місце.' : '';
   const field = [s.field, s.body, { color: theme.text, backgroundColor: theme.card, borderColor: theme.border, fontFamily: theme.fonts.body }];
   const label = [s.author, { fontFamily: theme.fonts.heading, color: theme.text }];
@@ -46,11 +45,10 @@ function ReviewEditor({ theme, mine, busy, onSave, onCancel }) {
         accessibilityLabel="Ваш відгук" maxLength={1000} placeholder="Що варто знати перед візитом?" placeholderTextColor={theme.text2} />
       <Text style={[note, s.counter]}>{text.length} / 1000</Text>
       <Text style={note}>Відгук бачитимуть усі. Змінити або видалити його можна на цьому пристрої, доки збережено дані застосунку.</Text>
-      {attempted && !!error && <Text accessibilityRole="alert" style={[note, { color: theme.red }]}>{error}</Text>}
       <View style={s.actions}>
         <Action theme={theme} disabled={busy} primary onPress={() => {
-          setAttempted(true);
-          if (!error) onSave({ rating, author: author.trim(), text: text.trim() });
+          if (error) onError(error);
+          else onSave({ rating, author: author.trim(), text: text.trim() });
         }}>{busy ? 'Зберігаємо…' : mine ? 'Зберегти зміни' : 'Опублікувати'}</Action>
         <Action theme={theme} disabled={busy} onPress={onCancel}>Скасувати</Action>
       </View>
@@ -74,12 +72,12 @@ function Review({ review, theme, own }) {
   );
 }
 
-export default function CommunityReviews({ city, id, theme }) {
+export default function CommunityReviews({ city, id, theme, onError, clearError }) {
   const { updateReviewSummary } = useContext(AppContext) || {};
   const [page, setPage] = useState(null);
   const [mode, setMode] = useState('read');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [failed, setFailed] = useState(false);
   const pending = useRef(false);
   const mounted = useRef(false);
 
@@ -87,7 +85,8 @@ export default function CommunityReviews({ city, id, theme }) {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
-    setError('');
+    setFailed(false);
+    if (editKey || offset) clearError();
     try {
       const next = editKey
         ? await writeReview(city, id, editKey, fields)
@@ -102,14 +101,17 @@ export default function CommunityReviews({ city, id, theme }) {
       });
       setMode('read');
     } catch (err) {
-      if (mounted.current) setError(err.status === 429 ? 'Забагато спроб. Зачекайте хвилину.' : editKey
-        ? 'Не вдалося зберегти зміни. Перевірте з’єднання і спробуйте ще раз.'
-        : 'Не вдалося завантажити відгуки. Спробуйте ще раз.');
+      if (mounted.current) {
+        setFailed(true);
+        onError(err.status === 429 ? 'Забагато спроб. Зачекайте хвилину.' : editKey
+          ? 'Не вдалося зберегти зміни. Перевірте з’єднання і спробуйте ще раз.'
+          : 'Не вдалося завантажити відгуки. Спробуйте ще раз.');
+      }
     } finally {
       pending.current = false;
       if (mounted.current) setBusy(false);
     }
-  }, [city, id, updateReviewSummary]);
+  }, [city, id, updateReviewSummary, onError, clearError]);
 
   useEffect(() => {
     mounted.current = true;
@@ -117,7 +119,7 @@ export default function CommunityReviews({ city, id, theme }) {
     return () => { mounted.current = false; };
   }, [sync]);
 
-  const cancel = () => { setMode('read'); setError(''); };
+  const cancel = () => { setMode('read'); clearError(); };
   const title = { color: theme.text, fontFamily: theme.fonts.heading };
   const note = [s.note, { color: theme.text2, fontFamily: theme.fonts.body }];
   return (
@@ -128,12 +130,12 @@ export default function CommunityReviews({ city, id, theme }) {
           {reviewSummary(page.summary)}
         </Text>}
       </View>
-      {!page && !error && <ActivityIndicator color={theme.text} accessibilityLabel="Завантажуємо відгуки" />}
+      {!page && !failed && <ActivityIndicator color={theme.text} accessibilityLabel="Завантажуємо відгуки" />}
       {page && (
         <>
           {!page.summary.count && mode === 'read' && <Text style={note}>Тут ще немає відгуків. Були в цьому місці? Поділіться враженнями.</Text>}
           {mode === 'edit' ? (
-            <ReviewEditor theme={theme} mine={page.mine} busy={busy} onSave={(fields) => sync({ editKey: page.editKey, fields })} onCancel={cancel} />
+            <ReviewEditor theme={theme} mine={page.mine} busy={busy} onSave={(fields) => sync({ editKey: page.editKey, fields })} onCancel={cancel} onError={onError} />
           ) : page.mine ? (
             <>
               <Review review={page.mine} theme={theme} own />
@@ -157,8 +159,7 @@ export default function CommunityReviews({ city, id, theme }) {
           ) : <Text style={note}>Щоб написати відгук, дозвольте зберігати дані на пристрої.</Text>}
         </>
       )}
-      {!!error && <Text accessibilityRole="alert" style={[note, { color: theme.red }]}>{error}</Text>}
-      {((!page && error) || (page && !page.editKey)) ? <Action theme={theme} disabled={busy} onPress={() => sync()}>Повторити</Action> : null}
+      {((!page && failed) || (page && !page.editKey)) ? <Action theme={theme} disabled={busy} onPress={() => { clearError(); sync(); }}>Повторити</Action> : null}
       {page?.reviews.map((review) => <Review key={review.id} theme={theme} review={review} />)}
       {page?.nextOffset != null && mode === 'read' && (
         <Action theme={theme} disabled={busy} onPress={() => sync({ offset: page.nextOffset })}>

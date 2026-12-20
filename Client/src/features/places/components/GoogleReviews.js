@@ -50,7 +50,7 @@ function Review({ review, theme }) {
   );
 }
 
-export default function GoogleReviews({ city, place, theme }) {
+export default function GoogleReviews({ city, place, theme, onError }) {
   const [status, setStatus] = useState('idle');
   const [details, setDetails] = useState(null);
   const fallback = getMapUrl({ name: place.name, address: place.address }, city);
@@ -66,11 +66,12 @@ export default function GoogleReviews({ city, place, theme }) {
       setStatus(result ? 'ready' : 'unmatched');
     } catch {
       setStatus('error');
+      onError?.('Відгуки тимчасово недоступні. Спробуйте пізніше.');
     }
   };
 
   const mapLink = (
-    <RaisedPressable theme={theme} accessibilityRole="link" onPress={() => openExternalLink(url)} style={styles.row}>
+    <RaisedPressable theme={theme} accessibilityRole="link" onPress={() => openExternalLink(url, onError)} style={styles.row}>
       <Text style={[styles.action, heading]}>{details ? 'Усі відгуки в Google Maps' : 'Відгуки в Google Maps'}</Text>
       <MaterialCommunityIcons name="open-in-new" size={18} color={theme.text} />
     </RaisedPressable>
@@ -108,7 +109,6 @@ export default function GoogleReviews({ city, place, theme }) {
         </>
       )}
       {status === 'unmatched' && <Text style={note}>Не вдалося точно визначити місце. Перевірте його на карті.</Text>}
-      {status === 'error' && <Text accessibilityRole="alert" style={note}>Відгуки тимчасово недоступні. Спробуйте пізніше.</Text>}
       {status === 'loading' && <ActivityIndicator accessibilityLabel="Завантаження відгуків" color={theme.text} />}
       {(status === 'idle' || status === 'error') && (
         <RaisedPressable accessibilityRole="button" onPress={load} theme={theme} style={{ backgroundColor: theme.text }}>
@@ -123,7 +123,7 @@ export default function GoogleReviews({ city, place, theme }) {
 }
 
 const styles = StyleSheet.create({
-  fallback: { marginTop: 20, paddingRight: 3 },
+  fallback: { marginTop: 12, paddingRight: 3 },
   section: { marginTop: 28, padding: 16, paddingBottom: 19, borderWidth: 2, gap: 14 },
   header: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 },
   title: { fontSize: 24, lineHeight: 28 },

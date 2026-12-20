@@ -6,6 +6,8 @@ import CommunityReviews from '../../src/features/places/components/CommunityRevi
 import { readReviews, writeReview } from '../../src/features/places/services/communityReviews';
 import reviewSummary from '../../src/features/places/utils/reviewSummary';
 import theme from '../../src/shared/theme/theme';
+import Toast from '../../src/shared/components/Toast';
+import useToast from '../../src/shared/components/useToast';
 
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: () => null }));
 
@@ -22,11 +24,21 @@ function reply(data) {
   global.fetch.mockResolvedValueOnce({ ok: true, json: async () => data });
 }
 
+function ReviewsWithToast() {
+  const { notice, show, dismiss } = useToast();
+  return (
+    <>
+      <CommunityReviews city={city} id={id} theme={theme} onError={show} clearError={dismiss} />
+      <Toast notice={notice} onDismiss={dismiss} theme={theme} />
+    </>
+  );
+}
+
 function show() {
   const updateReviewSummary = jest.fn();
   render(
     <AppContext.Provider value={{ updateReviewSummary }}>
-      <CommunityReviews city={city} id={id} theme={theme} />
+      <ReviewsWithToast />
     </AppContext.Provider>
   );
   return updateReviewSummary;
@@ -99,7 +111,7 @@ test('public comments show inline, page without duplication and cannot be edited
 
 test('retry loading, keep draft after a failed save, and reuse the key on the same entry only', async () => {
   global.fetch.mockRejectedValueOnce(new Error('internal data'));
-  const mounted = render(<CommunityReviews city={city} id={id} theme={theme} />);
+  const mounted = render(<ReviewsWithToast />);
   reply({ ...empty, newKey: key });
   fireEvent.press(await screen.findByText('Повторити'));
   fireEvent.press(await screen.findByText('Написати відгук'));

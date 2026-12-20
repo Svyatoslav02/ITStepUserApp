@@ -28,6 +28,7 @@ import DayPlansScreen from '../../features/dayPlans/screens/DayPlansScreen';
 import usePlacePlans from '../../features/dayPlans/hooks/usePlacePlans';
 
 import FavoritesScreen from '../../features/favorites/screens/FavoritesScreen';
+import FeedbackScreen from '../../features/feedback/screens/FeedbackScreen';
 
 import WeatherWidget from '../../features/weather/components/WeatherWidget';
 import LocationPermissionCard from '../../features/location/components/LocationPermissionCard';
@@ -63,12 +64,12 @@ async function loadCatalog(city) {
   };
 }
 
-function CitySection({ request, children }) {
+function CitySection({ request, children, favoritesActive }) {
   const { selectedCity, theme, navigation } = useContext(CityTabsContext);
   const { isLoading, error, retry } = request;
   return (
     <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: theme.bg }]}>
-      <CityHeader city={selectedCity} navigation={navigation} />
+      <CityHeader city={selectedCity} navigation={navigation} favoritesActive={favoritesActive} />
       {isLoading ? <LoadingState message="Завантаження даних міста…" theme={theme} /> : error ? (
         <ErrorState message="Не вдалося завантажити дані. Перевірте з’єднання та спробуйте ще раз." onRetry={retry} theme={theme} />
       ) : children}
@@ -107,7 +108,7 @@ function AccommodationTabScreen() {
 function SavedTabScreen() {
   const { catalog, placeProps, favoriteStorage } = useContext(CityTabsContext);
   return (
-    <CitySection request={catalog}>
+    <CitySection request={catalog} favoritesActive>
       {!favoriteStorage?.blocked && (
         <FavoritesScreen {...placeProps} places={catalog.data?.all} categories={catalog.data?.categories} />
       )}
@@ -193,6 +194,7 @@ export default function MainTabsNavigator({ navigation, route }) {
           <Tab.Screen name="History" component={HistoryTabScreen} options={{ title: 'Історія' }} />
           <Tab.Screen name="Events" component={EventsTabScreen} options={{ title: 'Події' }} />
           <Tab.Screen name="Saved" component={SavedTabScreen} options={{ title: 'Обране' }} />
+          <Tab.Screen name="Contacts" component={FeedbackScreen} options={{ title: 'Контакти' }} />
         </Tab.Navigator>
       </CityTabsContext.Provider>
       {planPicker}
